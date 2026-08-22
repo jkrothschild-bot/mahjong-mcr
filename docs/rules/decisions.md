@@ -1616,6 +1616,70 @@ corrected to match. See each item's status.
     requiring the recommended discard's own `route.shanten` stay within margin of its own
     `resultingShanten`; `RouteRow.viable` itself (the table's own display) is unchanged — still
     group-wide, per `kickoffLiveHand`'s existing, deliberately-preserved fixture.
+40. **`estimateAllPungs` silently withheld a 0-shanten estimate — a tilesNeeded-naming failure
+    used as a distance proxy, not a rulebook question (2026-08-22).** Found from a real exported
+    live hand (East round, hand 4, seat 0): concealed West Wind x3, 1 Dots, Red Dragon, with
+    exposed pung 3 Characters, exposed pung 6 Bamboo, exposed kong 7 Dots. `estimateAllPungs`
+    returned `null` for this hand — verified directly (`estimateAllPungs(hand)` called against
+    the reconstructed real hand, not inferred), and traced to confirm which of the function's
+    three possible exits fired: not the chow-meld guard (no chow present), not `shanten ===
+    Infinity` (the function's own `allPungsShantenFromCounts` computes shanten 0 for this hand —
+    three melded pung/kong-equivalent sets plus the concealed West Wind triplet as a fourth,
+    missing only the pair, since neither 1 Dots nor Red Dragon has a second copy). The actual
+    exit was a THIRD condition: `if (status === 'inProgress' && tilesNeeded.length === 0) return
+    null`. `tilesNeeded` is built only from concealed counts at exactly 2 (an existing
+    pair-toward-pung's next copy) — a hand missing its pair ENTIRELY, from two untouched singles,
+    has nothing to name there even at shanten 0. The guard conflated "I couldn't name a specific
+    tile" with "this is too far off to bother," when the real distance metric (shanten) was
+    already computed one line above it and simply went unconsulted.
+
+    **Genuinely close, not genuinely impossible** — the estimator's own shanten math (correct)
+    said one tile away; only its separate, best-effort tile-naming heuristic came up empty, and
+    the guard let that empty result overrule the real answer.
+
+    **Fix: removed the tilesNeeded-based skip entirely; `shanten === Infinity` (unchanged, already
+    present) is the only "too far" gate this function needs.** `tilesNeeded` is now explicitly
+    best-effort, including empty, for both possible reasons: a genuinely `'locked'` (complete)
+    hand, or an `'inProgress'` hand whose distance is real but has no single tile to point at yet.
+    `completionProbability` already decays smoothly with real shanten distance without needing an
+    extra hard cutoff — same posture `estimateSevenPairs` already has (it never had an analogous
+    tilesNeeded-driven skip at all, one of the findings from the audit below).
+
+    **Audited every other estimator in `fan-targets.ts` for the same conflation (a real distance
+    metric computed and then ignored in favor of a tilesNeeded-emptiness proxy) — `estimateAllPungs`
+    was the only one with it.** `estimateHalfFullFlush` (fan 22/50) and `estimateSimplesAndHonors`
+    (fan 68/76) also derive `status` from `tilesNeeded.length === 0`, but for those two families
+    `tilesNeeded` genuinely IS the distance metric (a count of predicate-violating tiles still
+    present) — zero violations really does mean complete, so the equivalence is correct there, not
+    a conflation. `estimateSevenPairs`, `estimateDragonTargets`/windTarget's "too speculative"
+    skips are gated on `concealedCount === 0` (a real zero-progress signal), not on tilesNeeded
+    naming. Only `estimateAllPungs` had an independently-computed exact distance sitting unused
+    next to a naming-based skip standing in for it.
+
+    **Resulting ambiguity, handled:** `tilesNeeded: []` no longer implies `status === 'locked'`
+    for any caller who might have assumed the reverse of the field's documented guarantee
+    (`'locked'` always empties it, but empty does not always mean `'locked'`). `FanTargetEstimate`'s
+    own doc comment corrected to say so explicitly — never infer `'locked'` from `tilesNeeded`,
+    always read `.status`. Checked every consumer of `tilesNeeded.length` in `packages/engine` and
+    `packages/ui`: `passesCredibilityGate` (`hints.ts`) never special-cases fan 49 (falls to its
+    `default: return true`, unaffected either way); `RouteToPointsTab.tsx` already reads `.status`
+    for its `locked` flag and only separately checks `tilesNeeded.length > 0` to decide whether to
+    render a "Helpful tiles" line — so the new `inProgress` + empty-`tilesNeeded` combination now
+    simply renders without that line, correctly, with no UI change required.
+
+    **Two existing fixtures were passing BECAUSE of the bug, not despite it** — both updated
+    rather than left green on the old assumption: `fan-targets.test.ts`'s "returns null when
+    nothing is even a pair yet" (13 singles, shanten 8 — now correctly reports `inProgress`,
+    empty `tilesNeeded`, `completionProbability` 0, not withheld) and `estimateFanTargets`'s
+    "returns an empty array for a hand with no reachable v1 targets" (4 melded pungs across
+    suits/honors + 1 concealed single — this is ALSO a genuine, maximally-distant All Pungs
+    target under the same "four sets, missing only the pair" shape, independently confirming the
+    bug wasn't specific to one hand). New regression fixture reproduces the real exported hand
+    verbatim, asserting `status: 'inProgress'`, `tilesNeeded: []`, `completionProbability` ≈ 2/3
+    (shanten 0 against this hand's own `worst = 8 - 2×3 = 2` scale).
+
+    **Validation:** full engine suite green (571 tests, 1 pre-existing skip), typecheck clean
+    across all three workspaces.
 
 ## Open follow-up work
 

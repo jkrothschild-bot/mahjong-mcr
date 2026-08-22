@@ -47,8 +47,14 @@ export interface FanTargetEstimate {
   // Exhaustiveness isn't the bar (KICKOFF-phase10-strategy-coach.md Stage
   // 3); an empty result for a given family on a given hand is normal.
   status: 'locked' | 'inProgress'
-  // Distinct tile types that would help, deduped. Empty when status is
-  // 'locked' (nothing left to do for this specific fan).
+  // Distinct tile types that would help, deduped. ALWAYS empty when status
+  // is 'locked' (nothing left to do) — but the reverse does NOT hold.
+  // 'inProgress' with an empty array is a real, valid combination for a
+  // family whose target-naming is best-effort (estimateAllPungs, decisions.md
+  // #40): the hand can be genuinely close, even 0-shanten, with no single
+  // named tile to point at (e.g. four complete pung/kong sets, no pair
+  // anywhere yet — nothing at count 2 to name as the pair's next copy).
+  // NEVER infer 'locked' from `tilesNeeded.length === 0` — read `.status`.
   tilesNeeded: TileTypeId[]
   // 0-1. See probabilityBasis below for what this number actually means —
   // it is NOT a uniform statistical quantity across every FanTargetEstimate.
@@ -313,18 +319,29 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
   const fanId = 49
   const points = FAN_REGISTRY[fanId]!.points
   // The direct completion target for each existing pair-toward-pung group —
-  // its own third copy. Doesn't attempt to also account for hands still
-  // missing pairs entirely (too far off to name a specific tile yet); an
-  // empty result there is treated as "too speculative for v1" and the whole
-  // estimate is skipped below, same posture as Dragon Pung's own
-  // concealedCount === 0 skip.
+  // its own third copy. Best-effort only: a hand missing a pair ENTIRELY
+  // (four complete pung/kong-equivalent sets, no type at count 2 anywhere —
+  // the real live case that caught this, decisions.md #40) has nothing to
+  // name here even at shanten 0, one tile from complete. tilesNeeded is
+  // allowed to come out empty; that is not itself a reason to withhold the
+  // estimate — see the removed guard below.
   const tilesNeeded = (Object.entries(counts) as [TileTypeId, number][])
     .filter(([, count]) => count === 2)
     .map(([id]) => id)
     .sort()
 
   const status: 'locked' | 'inProgress' = shanten < 0 ? 'locked' : 'inProgress'
-  if (status === 'inProgress' && tilesNeeded.length === 0) return null
+  // NO tilesNeeded-based skip here (decisions.md #40 — a prior version
+  // returned null whenever inProgress && tilesNeeded.length === 0, using
+  // "could I name a tile" as a proxy for "is this too far off," while the
+  // real, already-validated distance metric (shanten, computed above) was
+  // sitting right there unused. A hand can be genuinely 0-shanten from All
+  // Pungs with an empty tilesNeeded (the missing-pair case above) — the old
+  // guard discarded exactly that estimate. shanten === Infinity (checked
+  // above) is the only "too far to bother" gate this function needs;
+  // completionProbability already decays smoothly with real distance
+  // without an extra hard cutoff, same posture as estimateSevenPairs, which
+  // never had an analogous tilesNeeded-driven skip at all.
 
   // Worst case for a fresh, meldless hand is shanten 8 (n=4, zero pung/pair
   // blocks available); the additive formula's own "8 - 2*meldCount" baseline

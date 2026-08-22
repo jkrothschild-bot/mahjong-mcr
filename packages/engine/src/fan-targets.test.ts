@@ -25,6 +25,10 @@ function chowMeld(id: string, typeIds: [TileTypeId, TileTypeId, TileTypeId]): Me
   return { id, kind: 'chow', exposure: 'exposed', tiles: typeIds.map((t) => idsFor(t, 1)[0]!), ownerSeat: 0 }
 }
 
+function kongMeld(id: string, typeId: TileTypeId): Meld {
+  return { id, kind: 'kong', exposure: 'exposed', kongSource: 'exposedFromDiscard', tiles: idsFor(typeId, 4), ownerSeat: 0 }
+}
+
 describe('estimateSevenPairs', () => {
   it('returns null when the hand has any meld (structurally impossible)', () => {
     const hand = handWith([...idsFor('C1', 2), ...idsFor('C2', 2)], [pungMeld('0-0', 'D5')])
@@ -162,14 +166,46 @@ describe('estimateAllPungs', () => {
     expect(estimateAllPungs(hand)).toBeNull()
   })
 
-  it('returns null when nothing is even a pair yet (too speculative for v1)', () => {
+  // Was "returns null ... too speculative for v1" — decisions.md #40:
+  // that guard used tilesNeeded's naming success as a proxy for distance
+  // instead of the real shanten computed one line above it, and got
+  // deleted for exactly that reason. This hand (13 singles, worst case,
+  // shanten 8) still correctly gets no candidate tile to name — but it's
+  // no longer withheld entirely; it reports honestly instead, at
+  // completionProbability 0 (maximally far, not fabricated as impossible).
+  it('reports inProgress with empty tilesNeeded and zero probability when nothing is even a pair yet', () => {
     const hand = handWith([
       ...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1),
       ...idsFor('D1', 1), ...idsFor('D4', 1), ...idsFor('D7', 1),
       ...idsFor('B1', 1), ...idsFor('B4', 1), ...idsFor('B7', 1),
       ...idsFor('WE', 1), ...idsFor('WS', 1), ...idsFor('WW', 1), ...idsFor('WN', 1),
     ])
-    expect(estimateAllPungs(hand)).toBeNull()
+    const estimate = estimateAllPungs(hand)
+    expect(estimate).not.toBeNull()
+    expect(estimate!.status).toBe('inProgress')
+    expect(estimate!.tilesNeeded).toEqual([])
+    expect(estimate!.completionProbability).toBe(0)
+    expect(estimate!.value).toBe(0)
+  })
+
+  // The live hand decisions.md #40 was found from: three complete
+  // pung/kong-equivalent sets already melded, plus a concealed West Wind
+  // TRIPLET (a fourth complete set, never declared) — four full sets, with
+  // NEITHER remaining single (1 Dots, Red Dragon) paired up yet. Genuinely
+  // 0-shanten (one tile from complete), but the old "can I name a
+  // pair-toward-pung target" heuristic had nothing at count 2 to point at
+  // and silently returned null on a hand this close.
+  it('reports 0-shanten with empty tilesNeeded for a hand missing only the pair, four sets already complete', () => {
+    const hand = handWith(
+      [...idsFor('WW', 3), ...idsFor('D1', 1), ...idsFor('DR', 1)],
+      [pungMeld('0-0', 'C3'), pungMeld('0-1', 'B6'), kongMeld('0-2', 'D7')],
+    )
+    const estimate = estimateAllPungs(hand)
+    expect(estimate).not.toBeNull()
+    expect(estimate!.status).toBe('inProgress')
+    expect(estimate!.tilesNeeded).toEqual([])
+    // worst = 8 - 2*3 = 2; completionProbability = (worst - shanten) / (worst + 1) = (2 - 0) / 3
+    expect(estimate!.completionProbability).toBeCloseTo(2 / 3)
   })
 
   it('reports inProgress with each pair-toward-pung as tilesNeeded, for one pung + five pairs', () => {
@@ -297,14 +333,20 @@ describe('estimateFanTargets', () => {
     expect(results.some((r) => r.fanId === 59)).toBe(true)
   })
 
-  it('returns an empty array for a hand with no reachable v1 targets', () => {
-    // 4 distinct melded pungs across suits/honors, one concealed tile left:
-    // seven pairs is impossible (has melds), flush is impossible (melds
-    // span multiple suits), and no dragon has any copy.
+  // Was "returns an empty array for a hand with no reachable v1 targets" —
+  // decisions.md #40 caught this fixture on the wrong side of its own bug:
+  // 4 melded pungs + 1 concealed single IS a genuine (if maximally-distant)
+  // All Pungs target — four complete sets, missing only the pair, exactly
+  // the shape estimateAllPungs' old tilesNeeded-based skip discarded. Seven
+  // Pairs/flush/dragons genuinely have nothing here, as the comment says.
+  it('reports only the maximally-distant All Pungs target for a hand with no OTHER reachable v1 target', () => {
     const hand = handWith(
       [...idsFor('C1', 1)],
       [pungMeld('0-0', 'D2'), pungMeld('0-1', 'B3'), pungMeld('0-2', 'WE'), pungMeld('0-3', 'WS')],
     )
-    expect(estimateFanTargets(hand)).toEqual([])
+    const results = estimateFanTargets(hand)
+    expect(results).toEqual([
+      { fanId: 49, points: 6, status: 'inProgress', tilesNeeded: [], completionProbability: 0, probabilityBasis: 'shanten', value: 0 },
+    ])
   })
 })
