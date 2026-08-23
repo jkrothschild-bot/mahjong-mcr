@@ -310,6 +310,13 @@ function allPungsShantenFromCounts(counts: Readonly<Record<TileTypeId, number>>,
   return best
 }
 
+// Worst case for a fresh, meldless hand: n=4, zero pung/pair blocks
+// available -> 8 - 2*0 - 0 = 8 (allPungsShantenFromCounts's own formula).
+// Used as a FIXED denominator regardless of meldCount (decisions.md #41,
+// carry-over 1b) — shanten is already an absolute distance-to-complete
+// count; melds reduce it, they don't change what "one tile away" means.
+const ALL_PUNGS_WORST_SHANTEN = 8
+
 export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
   if (hand.melds.some((m) => m.kind === 'chow')) return null
   const counts = groupConcealedByType(hand.concealedTiles)
@@ -325,10 +332,31 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
   // name here even at shanten 0, one tile from complete. tilesNeeded is
   // allowed to come out empty; that is not itself a reason to withhold the
   // estimate — see the removed guard below.
-  const tilesNeeded = (Object.entries(counts) as [TileTypeId, number][])
+  let tilesNeeded = (Object.entries(counts) as [TileTypeId, number][])
     .filter(([, count]) => count === 2)
     .map(([id]) => id)
     .sort()
+
+  // Missing-pair fallback (decisions.md #41, carry-over 1a): when four
+  // pung/kong-equivalent sets (melded or concealed) are already complete
+  // and NOTHING sits at count 2, every remaining concealed single IS a real
+  // pair candidate — discard the others, wait on this one, a genuine
+  // single-wait tenpai. This is the exact live hand decisions.md #40 was
+  // found from (concealed West Wind pung + 1 Dots + Red Dragon): both 1
+  // Dots and Red Dragon are valid winning tiles, not "nothing to name."
+  // Scoped tightly to the four-complete-sets shape rather than "tilesNeeded
+  // is empty" in general — a hand merely far from complete (e.g. 13
+  // singles, shanten 8) has no pair candidate to name either, and naming
+  // every single there would misrepresent distance as near-completion.
+  if (tilesNeeded.length === 0) {
+    const completeSets = hand.melds.length + Object.values(counts).filter((count) => count >= 3).length
+    if (completeSets === 4) {
+      tilesNeeded = (Object.entries(counts) as [TileTypeId, number][])
+        .filter(([, count]) => count === 1)
+        .map(([id]) => id)
+        .sort()
+    }
+  }
 
   const status: 'locked' | 'inProgress' = shanten < 0 ? 'locked' : 'inProgress'
   // NO tilesNeeded-based skip here (decisions.md #40 — a prior version
@@ -336,19 +364,15 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
   // "could I name a tile" as a proxy for "is this too far off," while the
   // real, already-validated distance metric (shanten, computed above) was
   // sitting right there unused. A hand can be genuinely 0-shanten from All
-  // Pungs with an empty tilesNeeded (the missing-pair case above) — the old
-  // guard discarded exactly that estimate. shanten === Infinity (checked
-  // above) is the only "too far to bother" gate this function needs;
-  // completionProbability already decays smoothly with real distance
-  // without an extra hard cutoff, same posture as estimateSevenPairs, which
-  // never had an analogous tilesNeeded-driven skip at all.
-
-  // Worst case for a fresh, meldless hand is shanten 8 (n=4, zero pung/pair
-  // blocks available); the additive formula's own "8 - 2*meldCount" baseline
-  // scales that worst case down as melds accumulate, so the same proportion
-  // is used as the denominator here rather than a fixed constant.
-  const worst = 8 - 2 * hand.melds.length
-  const completionProbability = status === 'locked' ? 1 : clamp01((worst - shanten) / (worst + 1))
+  // Pungs with an empty tilesNeeded (a shape the fallback above doesn't
+  // cover, e.g. mid-distance hands with no count-2 or count-1 structure to
+  // point at) — the old guard discarded exactly that estimate. shanten ===
+  // Infinity (checked above) is the only "too far to bother" gate this
+  // function needs; completionProbability already decays smoothly with real
+  // distance without an extra hard cutoff, same posture as
+  // estimateSevenPairs, which never had an analogous tilesNeeded-driven
+  // skip at all.
+  const completionProbability = status === 'locked' ? 1 : clamp01((ALL_PUNGS_WORST_SHANTEN - shanten) / (ALL_PUNGS_WORST_SHANTEN + 1))
   return { fanId, points, status, tilesNeeded: status === 'locked' ? [] : tilesNeeded, completionProbability, probabilityBasis: 'shanten', value: completionProbability * points }
 }
 

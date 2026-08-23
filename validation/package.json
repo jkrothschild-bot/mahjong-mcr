@@ -8,7 +8,11 @@
     "generate": "tsx src/generate.ts",
     "selfplay:sample": "tsx src/selfplay/sample.ts",
     "selfplay:report": "tsx src/selfplay/report.ts",
-    "selfplay:tiebreak": "tsx src/selfplay/tiebreak-measure.ts"
+    "selfplay:tiebreak": "tsx src/selfplay/tiebreak-measure.ts",
+    "selfplay:simples-honors-gate": "tsx src/selfplay/simples-honors-gate-measure.ts",
+    "selfplay:raw-count-recalibrate": "tsx src/selfplay/raw-count-recalibrate.ts",
+    "selfplay:best-move-bullets": "tsx src/selfplay/best-move-bullets-measure.ts",
+    "selfplay:best-move-bullets-report": "tsx src/selfplay/best-move-bullets-report.ts"
   },
   "dependencies": {
     "@mahjong-mcr/engine": "*"

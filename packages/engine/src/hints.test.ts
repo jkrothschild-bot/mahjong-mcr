@@ -189,6 +189,122 @@ describe('computeBestMoveHint', () => {
     expect(hint.features.some((f) => /Seven Pairs|Thirteen Orphans/.test(`${f.title} ${f.detail}`))).toBe(false)
   })
 
+  // Live playtesting defect, decisions.md #42: the deleted shapeLeanFeature
+  // counted "types with 2+ actual copies" against "types with ANY same-suit
+  // tile 1-2 ranks away" (and only checked forward, delta 1..2) — not
+  // comparable units. On this exact live hand (5m5m 8m9m 6p6p 1s4s6s8s9s +
+  // an exposed pung of 3 Bamboo), four scattered singletons (8m connects to
+  // 9m; 4s/6s/8s each connect forward to their own neighbour) outscored two
+  // real completed pairs (5m5m, 6p6p), producing "leans towards chows" while
+  // the 8-point route tab — computeRouteToPoints on the SAME hand — named
+  // All Pungs as the current route. routeLeanFeature reads that exact
+  // credibleSelected[0] instead of a re-derived shape count, so the two can
+  // no longer disagree.
+  function chowLookingButPungRoutedHand(): TileInstanceId[] {
+    return [
+      ...idsFor('C5', 2), ...idsFor('C8', 1), ...idsFor('C9', 1),
+      ...idsFor('D6', 2),
+      ...idsFor('B1', 1), ...idsFor('B4', 1), ...idsFor('B6', 1), ...idsFor('B8', 1), ...idsFor('B9', 1),
+    ]
+  }
+
+  it('grounds the route-lean bullet in credibleSelected, not a raw shape count', () => {
+    const meldedPung: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('B3', 3), ownerSeat: 0 }
+    const hand: Hand = { ...emptyHand(), concealedTiles: chowLookingButPungRoutedHand(), melds: [meldedPung] }
+
+    // Sanity: this hand really is the live "8-point tab says All Pungs" case
+    // (Full Flush/All Simples both score higher on a naive value but fail
+    // their own credibility gate — see fan-targets.test.ts/decisions.md #41).
+    expect(computeRouteToPoints(hand).credibleSelected[0]?.fanId).toBe(49)
+
+    const hint = computeBestMoveHint(hand)!
+    const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))
+    expect(routeFeature).toBeDefined()
+    expect(`${routeFeature!.title} ${routeFeature!.detail}`).not.toMatch(/chow/i)
+  })
+
+  // decisions.md #43's copy addition: the named fan's own points (6, All
+  // Pungs) clear the 8-point minimum only 2.5% of the time on their own
+  // (#43's own measurement) — the bullet must also carry the hand's real
+  // running total (crediblePointsTotal: 0 lockedInPoints + 6 All Pungs + 1
+  // No Honors, locked) so a beginner reading "6 points" doesn't mistake the
+  // named fan alone for the whole case.
+  it('names the credible running total alongside the fan\'s own points', () => {
+    const meldedPung: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('B3', 3), ownerSeat: 0 }
+    const hand: Hand = { ...emptyHand(), concealedTiles: chowLookingButPungRoutedHand(), melds: [meldedPung] }
+    expect(computeRouteToPoints(hand).crediblePointsTotal).toBe(7)
+
+    const hint = computeBestMoveHint(hand)!
+    const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))!
+    expect(routeFeature.detail).toMatch(/Credible total so far: 7 of 8\./)
+  })
+
+  // Correction, decisions.md #43: the first version of this fix read
+  // `credibleSelected[0]` raw. RouteToPointsTab.tsx's own `routeRole` never
+  // labels a LOCKED candidate "Current route" (it gets "Locked into this
+  // shape" instead, even while also sitting in credibleSelected) — so a
+  // locked, low-value family topping the sort could still win Best Move's
+  // bullet, reintroducing the exact tab-disagreement #42 existed to close.
+  // This hand makes Half Flush genuinely LOCKED (all-Bamboo + one Red
+  // Dragon single — tilesNeeded is already empty) at a higher `value` than
+  // Dragon Pung's own in-progress candidate, so `credibleSelected[0]` really
+  // is the locked one — proving isCurrentRouteCandidate must actively skip
+  // it, not just happen to land on a non-locked entry already at index 0.
+  it('skips a locked candidate to name the first non-locked current route (decisions.md #43)', () => {
+    const hand = handWith([
+      ...idsFor('B1', 1), ...idsFor('B2', 1), ...idsFor('B3', 1), ...idsFor('B4', 1), ...idsFor('B5', 1),
+      ...idsFor('B6', 1), ...idsFor('B7', 1), ...idsFor('B8', 1), ...idsFor('B9', 1),
+      ...idsFor('DR', 1),
+    ])
+    const routeToPoints = computeRouteToPoints(hand)
+    expect(routeToPoints.credibleSelected[0]?.fanId).toBe(50) // Half Flush — locked, sorts first
+    expect(routeToPoints.credibleSelected[0]?.status).toBe('locked')
+
+    const hint = computeBestMoveHint(hand)!
+    const routeFeature = hint.features.find((f) => f.title.includes('current route'))
+    expect(routeFeature).toBeDefined()
+    expect(routeFeature!.title).toBe('Your hand already leans toward Dragon Pung, your current route')
+    expect(`${routeFeature!.title} ${routeFeature!.detail}`).not.toMatch(/Half Flush/)
+  })
+
+  // A hand whose ONLY credible candidate is locked (a genuinely honor-free
+  // scattered hand trivially locks No Honors at 1 point, per fan-targets.ts,
+  // with nothing else surviving the credibility gate) — no non-locked
+  // candidate exists at all, so the route-lean bullet must stay silent
+  // rather than fall back to naming the locked one.
+  it('shows no route-lean bullet when the only credible candidate is locked', () => {
+    const hand = handWith([
+      ...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1),
+      ...idsFor('D2', 1), ...idsFor('D5', 1), ...idsFor('D8', 1),
+      ...idsFor('B3', 1), ...idsFor('B6', 1), ...idsFor('B9', 1),
+    ])
+    const routeToPoints = computeRouteToPoints(hand)
+    expect(routeToPoints.credibleSelected).toHaveLength(1)
+    expect(routeToPoints.credibleSelected[0]?.fanId).toBe(76) // No Honors — locked
+    expect(routeToPoints.credibleSelected[0]?.status).toBe('locked')
+
+    const hint = computeBestMoveHint(hand)!
+    expect(hint.features.some((f) => f.title.includes('current route'))).toBe(false)
+  })
+
+  it('shows no route-lean bullet when nothing has cleared the credibility gate yet (decisions.md #42: silence beats a wrong claim)', () => {
+    // Two isolated winds (no wind context supplied, so Prevalent/Seat Wind
+    // never become candidates either) push both No Honors and All Simples'
+    // raw offending-tile count to 2, past their {1} gate — and every other
+    // family sits at completionProbability 0 or has no concealed dragon tile
+    // to anchor on. Nothing survives into credibleSelected.
+    const hand = handWith([
+      ...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1),
+      ...idsFor('D2', 1), ...idsFor('D5', 1), ...idsFor('D8', 1),
+      ...idsFor('B3', 1), ...idsFor('B6', 1),
+      ...idsFor('WE', 1), ...idsFor('WS', 1),
+    ])
+    expect(computeRouteToPoints(hand).credibleSelected).toEqual([])
+
+    const hint = computeBestMoveHint(hand)!
+    expect(hint.features.some((f) => /leans toward|locked in/.test(f.title))).toBe(false)
+  })
+
   it('alternatives lists exactly rankDiscards(evaluateDiscards(hand)) minus the top pick, same order, each with a relativeScore in [0,1]', () => {
     const hand = handWith(tenpaiPlusIsolated())
     const hint = computeBestMoveHint(hand)!
@@ -407,12 +523,21 @@ describe('computeRouteToPoints', () => {
   })
 
   // The other genuinely-grounded state: a tenpai hand where BOTH win methods
-  // score under 8, AND the Stage 3 families correctly find nothing either.
-  // Two exposed pungs in different suits (Characters/Dots, rank 2) block
-  // Seven Pairs (any meld) and Half/Full Flush (2 meld suits) structurally;
+  // score under 8, and the tenpai-exact answer stays authoritative even
+  // though the Stage 3 family estimate is NOT actually silent here. Two
+  // exposed pungs in different suits (Characters/Dots, rank 2) block Seven
+  // Pairs (any meld) and Half/Full Flush (2 meld suits) structurally, and
   // the tanki wait on East Wind (a single concealed copy, never count===2)
-  // keeps All Pungs' own estimator from firing too (its tilesNeeded is
-  // built from exact-count-2 types, and this hand has none until it wins).
+  // keeps All Pungs' tilesNeeded empty (its missing-pair fallback,
+  // decisions.md #41, needs FOUR complete sets — this hand only has 2
+  // melded, so it doesn't apply) — but decisions.md #41's fixed-denominator
+  // completionProbability fix means All Pungs is no longer silent the way
+  // it used to be at this same shanten (4, the worst case for a 2-meld
+  // hand): it now contributes a real nonzero probability (4/9) with no
+  // named tile, pushing bestCaseTotal to 12, well past the minimum — same
+  // "inflated but not authoritative" shape as the next test below,
+  // confirming the tenpai-exact grounding stays authoritative regardless of
+  // which direction the (documented, ceiling-only) estimate moves.
   // Unlike the pre-tenpai fixture above, computeHandPlan DOES have a
   // tenpai-exact answer here, and it's a real, grounded "no" — this is the
   // one state CLAUDE.md's fixture rule requires never being inferred from
@@ -420,7 +545,7 @@ describe('computeRouteToPoints', () => {
   // "unreachable" — see MinimumPointsStatus's own doc comment for why a
   // tenpai hand's CURRENT waits falling short is not a permanent claim
   // (the hand could still be broken and rebuilt toward something bigger).
-  it('is currentWaitsFallShort when computeHandPlan’s tenpai-exact answer is a grounded no, and the family estimate agrees', () => {
+  it('is currentWaitsFallShort when computeHandPlan’s tenpai-exact answer is a grounded no, even though the (inflated) family estimate alone would suggest reachable', () => {
     const pungChar2: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('C2', 3), ownerSeat: 0 }
     const pungDot2: Meld = { id: '0-1', kind: 'pung', exposure: 'exposed', tiles: idsFor('D2', 3), ownerSeat: 0 }
     const hand: Hand = {
@@ -433,8 +558,8 @@ describe('computeRouteToPoints', () => {
     expect(plan.bestCaseReachesMinimum).toBe(false) // both discard (4pts) and self-draw (5pts) stay under 8
 
     const result = computeRouteToPoints(hand)
-    expect(result.bestCaseTotal).toBeLessThan(8)
-    expect(result.minimumPointsStatus).toBe('currentWaitsFallShort')
+    expect(result.bestCaseTotal).toBe(12) // inflated past the minimum (decisions.md #41) — see comment above
+    expect(result.minimumPointsStatus).toBe('currentWaitsFallShort') // tenpai-exact grounding wins regardless
   })
 
   // Regression fixture for the precedence bug found in review (2026-08-16,
@@ -582,6 +707,55 @@ describe('computeRouteToPoints', () => {
     expect(result.crediblePointsTotal).toBeLessThan(8)
     expect(result.credibleSelected.map((c) => c.fanId)).not.toEqual(expect.arrayContaining([22, 19, 68]))
     expect(result.minimumPointsStatus).toBe('unknown')
+  })
+
+  // decisions.md #41 (Part 2): the All Simples/No Honors gate reads a RAW
+  // physical offending-tile count now, not candidate.tilesNeeded.length —
+  // which dedupes by TYPE. A concealed pung of a single offending honor
+  // dedupes to ONE type and used to pass the {1} gate exactly as easily as
+  // a genuinely-isolated single tile, even though 3 physical tiles stand in
+  // the way, not 1. Two melds in different suits (kills Half/Full Flush's
+  // own candidacy outright, isolating this from an unrelated competing
+  // route) plus a concealed East Wind PUNG: All Simples' tilesNeeded is
+  // still `['WE']` (deduped naming is unaffected, still correct for the
+  // "Helpful tiles" display) but the raw offending count is 3, so it's
+  // excluded from credibleSelected even though it's admitted into the
+  // ungated `selected` — before this fix, the deduped count (1) would have
+  // passed the gate exactly like a real single-tile case.
+  it('excludes All Simples from credibleSelected via the raw physical count even though tilesNeeded dedupes to one type', () => {
+    const pungChar2: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('C2', 3), ownerSeat: 0 }
+    const pungDot5: Meld = { id: '0-1', kind: 'pung', exposure: 'exposed', tiles: idsFor('D5', 3), ownerSeat: 0 }
+    const hand: Hand = {
+      ...emptyHand(),
+      concealedTiles: [...idsFor('WE', 3), ...idsFor('C6', 1), ...idsFor('C7', 1), ...idsFor('C8', 1), ...idsFor('B4', 1)],
+      melds: [pungChar2, pungDot5],
+    }
+    const result = computeRouteToPoints(hand)
+    const allSimples = result.candidates.find((c) => c.fanId === 68)!
+    expect(allSimples.tilesNeeded).toEqual(['WE']) // deduped naming: unaffected by this fix
+    expect(result.selected.some((c) => c.fanId === 68)).toBe(true) // ungated bestCaseTotal walk: still admitted
+    expect(result.credibleSelected.some((c) => c.fanId === 68)).toBe(false) // raw count 3 > threshold 1: excluded
+  })
+
+  // Same fix, the OTHER family it applies to (decisions.md #41, Part 2):
+  // Half/Full Flush was measured on the same 2,000-hand harness to have an
+  // EVEN HIGHER proportional dedup/raw divergence than All Simples/No
+  // Honors among its (much rarer) gate-passers — not a smaller, safely
+  // ignorable defect. Nine Characters (no pair among them, so this isn't
+  // also brushing against Seven Pairs) plus a concealed Dots PAIR: Full
+  // Flush's tilesNeeded dedupes to `['D5']` (one type) but the raw
+  // offending count is 2.
+  it('excludes Full Flush from credibleSelected via the raw physical count even though tilesNeeded dedupes to one type', () => {
+    const hand = handWith([
+      ...idsFor('C1', 1), ...idsFor('C2', 2), ...idsFor('C3', 1), ...idsFor('C4', 2), ...idsFor('C5', 1),
+      ...idsFor('C6', 1), ...idsFor('C7', 1), ...idsFor('C8', 1), ...idsFor('C9', 1),
+      ...idsFor('D5', 2),
+    ])
+    const result = computeRouteToPoints(hand)
+    const fullFlush = result.candidates.find((c) => c.fanId === 22)!
+    expect(fullFlush.tilesNeeded).toEqual(['D5']) // deduped naming: unaffected by this fix
+    expect(result.selected.some((c) => c.fanId === 22)).toBe(true) // ungated bestCaseTotal walk: still admitted
+    expect(result.credibleSelected.some((c) => c.fanId === 22)).toBe(false) // raw count 2 > threshold 1: excluded
   })
 
   // The gate is a proximity requirement, not a blanket exclusion — Seven

@@ -183,7 +183,7 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
         </div>
 
         <div role="tabpanel">
-          {tab === 'bestMove' && <BestMoveTab hand={hand} />}
+          {tab === 'bestMove' && <BestMoveTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} />}
           {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} />}
           {tab === 'routeToPoints' && (
             <RouteToPointsTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} onFanClick={onOpenEncyclopedia} />

@@ -1,4 +1,4 @@
-import { computeBestMoveHint, typeIdOfInstance, type Hand, type TileTypeId } from '@mahjong-mcr/engine'
+import { computeBestMoveHint, typeIdOfInstance, type Hand, type TileTypeId, type Wind } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
 import { TileFaceContent } from '../tiles/TileFaceContent.js'
@@ -6,6 +6,8 @@ import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
 
 export interface BestMoveTabProps {
   hand: Hand
+  prevailingWind: Wind
+  seatWind: Wind
 }
 
 const SHAPE_LABEL: Record<'standard' | 'sevenPairs' | 'thirteenOrphans', string> = {
@@ -88,9 +90,17 @@ const MAX_ALTERNATIVES_SHOWN = 6
 // its visual styling is aspirational per that doc; this keeps the current
 // app's own panel look (matches HandPlanTab/TileSafetyTab) where they'd
 // conflict.
-export function BestMoveTab({ hand }: BestMoveTabProps) {
+//
+// prevailingWind/seatWind (decisions.md #42, item 1) — before this, this
+// call and RouteToPointsTab's own `computeRouteToPoints` call ran on
+// DIFFERENT contexts (this one always `{}`), so Prevalent/Seat Wind could
+// never appear as a Best Move candidate even when RouteToPointsTab showed
+// them as the hand's current route. Grounding Best Move's route-lean bullet
+// in `computeRouteToPoints` (routeLeanFeature, hints.ts) is worthless if the
+// two tabs don't call it with the same arguments.
+export function BestMoveTab({ hand, prevailingWind, seatWind }: BestMoveTabProps) {
   const { tileScale } = useSettingsContext()
-  const hint = computeBestMoveHint(hand)
+  const hint = computeBestMoveHint(hand, { prevailingWind, seatWind })
   if (!hint) return <p className="text-sm text-neutral-400">No discard decision to make right now.</p>
 
   const recommendedType = typeIdOfInstance(hint.recommendedDiscard)

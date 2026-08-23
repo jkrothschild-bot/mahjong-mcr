@@ -192,10 +192,12 @@ describe('estimateAllPungs', () => {
   // pung/kong-equivalent sets already melded, plus a concealed West Wind
   // TRIPLET (a fourth complete set, never declared) — four full sets, with
   // NEITHER remaining single (1 Dots, Red Dragon) paired up yet. Genuinely
-  // 0-shanten (one tile from complete), but the old "can I name a
-  // pair-toward-pung target" heuristic had nothing at count 2 to point at
-  // and silently returned null on a hand this close.
-  it('reports 0-shanten with empty tilesNeeded for a hand missing only the pair, four sets already complete', () => {
+  // 0-shanten (one tile from complete). decisions.md #41's missing-pair
+  // fallback now names both singles as pair candidates (each is a real
+  // single-wait tenpai target), and the fixed-denominator completionProbability
+  // (#41, carry-over 1b) no longer penalizes this melded hand relative to an
+  // equally-0-shanten concealed one.
+  it('reports 0-shanten with both singles as tilesNeeded for a hand missing only the pair, four sets already complete', () => {
     const hand = handWith(
       [...idsFor('WW', 3), ...idsFor('D1', 1), ...idsFor('DR', 1)],
       [pungMeld('0-0', 'C3'), pungMeld('0-1', 'B6'), kongMeld('0-2', 'D7')],
@@ -203,9 +205,10 @@ describe('estimateAllPungs', () => {
     const estimate = estimateAllPungs(hand)
     expect(estimate).not.toBeNull()
     expect(estimate!.status).toBe('inProgress')
-    expect(estimate!.tilesNeeded).toEqual([])
-    // worst = 8 - 2*3 = 2; completionProbability = (worst - shanten) / (worst + 1) = (2 - 0) / 3
-    expect(estimate!.completionProbability).toBeCloseTo(2 / 3)
+    expect(estimate!.tilesNeeded).toEqual(['D1', 'DR'])
+    // Fixed denominator (worst=8, decisions.md #41): (8 - 0) / 9, same as an
+    // equally-0-shanten meldless hand would get.
+    expect(estimate!.completionProbability).toBeCloseTo(8 / 9)
   })
 
   it('reports inProgress with each pair-toward-pung as tilesNeeded, for one pung + five pairs', () => {
@@ -335,18 +338,20 @@ describe('estimateFanTargets', () => {
 
   // Was "returns an empty array for a hand with no reachable v1 targets" —
   // decisions.md #40 caught this fixture on the wrong side of its own bug:
-  // 4 melded pungs + 1 concealed single IS a genuine (if maximally-distant)
-  // All Pungs target — four complete sets, missing only the pair, exactly
-  // the shape estimateAllPungs' old tilesNeeded-based skip discarded. Seven
-  // Pairs/flush/dragons genuinely have nothing here, as the comment says.
-  it('reports only the maximally-distant All Pungs target for a hand with no OTHER reachable v1 target', () => {
+  // 4 melded pungs + 1 concealed single IS a genuine All Pungs target — four
+  // complete sets, missing only the pair. It's not maximally distant either:
+  // this is the SAME "four sets, one single" shape as decisions.md #41's
+  // missing-pair fallback, so C1 is a real single-wait tenpai target
+  // (shanten 0), not the "nothing to name" case. Seven Pairs/flush/dragons
+  // genuinely have nothing here, as the comment says.
+  it('reports the 0-shanten All Pungs target for a hand with no OTHER reachable v1 target', () => {
     const hand = handWith(
       [...idsFor('C1', 1)],
       [pungMeld('0-0', 'D2'), pungMeld('0-1', 'B3'), pungMeld('0-2', 'WE'), pungMeld('0-3', 'WS')],
     )
     const results = estimateFanTargets(hand)
     expect(results).toEqual([
-      { fanId: 49, points: 6, status: 'inProgress', tilesNeeded: [], completionProbability: 0, probabilityBasis: 'shanten', value: 0 },
+      { fanId: 49, points: 6, status: 'inProgress', tilesNeeded: ['C1'], completionProbability: 8 / 9, probabilityBasis: 'shanten', value: (8 / 9) * 6 },
     ])
   })
 })

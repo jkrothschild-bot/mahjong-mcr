@@ -36,18 +36,18 @@ function tenpaiPlusIsolated(): TileInstanceId[] {
 
 describe('BestMoveTab', () => {
   it('recommends discarding the isolated North Wind, with a headline', () => {
-    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} />)
+    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} prevailingWind="east" seatWind="east" />)
     expect(screen.getByText(/Discard North Wind/)).toBeInTheDocument()
     expect(screen.getByText(/Completes your wait/)).toBeInTheDocument()
   })
 
   it('shows a numbered "why" feature list', () => {
-    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} />)
+    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} prevailingWind="east" seatWind="east" />)
     expect(screen.getByText('It has no support')).toBeInTheDocument()
   })
 
   it('shows the route table with Standard at Tenpai and a non-viable special shape dimmed', () => {
-    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} />)
+    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} prevailingWind="east" seatWind="east" />)
     const routeList = screen.getByRole('list', { name: 'Route table' })
     expect(routeList).toHaveTextContent('Standard')
     expect(routeList).toHaveTextContent('Tenpai')
@@ -55,14 +55,14 @@ describe('BestMoveTab', () => {
   })
 
   it('shows a confidence chip', () => {
-    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} />)
+    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} prevailingWind="east" seatWind="east" />)
     // The isolated North Wind is the UNIQUE way to stay at shanten 0 — no
     // second candidate, so confidence is 100%.
     expect(screen.getByTestId('best-move-confidence')).toHaveTextContent('100% confidence')
   })
 
   it('shows no alternatives list when the recommended discard is uniquely best', () => {
-    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} />)
+    render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} prevailingWind="east" seatWind="east" />)
     expect(screen.queryByRole('list', { name: 'Other reasonable discards' })).not.toBeInTheDocument()
   })
 
@@ -80,7 +80,7 @@ describe('BestMoveTab', () => {
   }
 
   it('shows alternatives with a relative percentage when several candidates tie', () => {
-    render(<BestMoveTab hand={handWith(kickoffLiveHand())} />)
+    render(<BestMoveTab hand={handWith(kickoffLiveHand())} prevailingWind="east" seatWind="east" />)
     const list = screen.getByRole('list', { name: 'Other reasonable discards' })
     expect(list.querySelectorAll('[role="listitem"]').length).toBeGreaterThan(0)
     expect(list).toHaveTextContent('%')
@@ -106,7 +106,7 @@ describe('BestMoveTab', () => {
   })
 
   it('caps the alternatives list and notes how many more there were, rather than overflowing', () => {
-    render(<BestMoveTab hand={handWith(kickoffLiveHand())} />)
+    render(<BestMoveTab hand={handWith(kickoffLiveHand())} prevailingWind="east" seatWind="east" />)
     const list = screen.getByRole('list', { name: 'Other reasonable discards' })
     // 9 distinct alternative types tie in this hand — more than the 6-card
     // cap, so the list itself must stay capped and say "+N more".
@@ -115,14 +115,14 @@ describe('BestMoveTab', () => {
   })
 
   it('shows a qualitative "close call" label instead of a bare 0% when candidates are genuinely tied', () => {
-    render(<BestMoveTab hand={handWith(kickoffLiveHand())} />)
+    render(<BestMoveTab hand={handWith(kickoffLiveHand())} prevailingWind="east" seatWind="east" />)
     const chip = screen.getByTestId('best-move-confidence')
     expect(chip).toHaveTextContent('Close call among ties')
     expect(chip).not.toHaveTextContent('0%')
   })
 
   it('shows a message when there is no discard decision to make', () => {
-    render(<BestMoveTab hand={handWith([])} />)
+    render(<BestMoveTab hand={handWith([])} prevailingWind="east" seatWind="east" />)
     expect(screen.getByText(/No discard decision/)).toBeInTheDocument()
   })
 })

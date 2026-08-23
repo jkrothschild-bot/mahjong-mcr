@@ -2,6 +2,7 @@ import {
   computeHandPlan,
   computeRouteToPoints,
   FAN_REGISTRY,
+  isCurrentRouteCandidate,
   type FanProgress,
   type FanTargetEstimate,
   type Hand,
@@ -46,9 +47,14 @@ const STATUS_COPY: Record<MinimumPointsStatus, { headline: string; detail: strin
   },
 }
 
+// `isCurrentRouteCandidate` (hints.ts) is the SAME predicate Best Move's
+// route-lean bullet uses to pick its own candidate (decisions.md #43) — a
+// locked candidate is checked first and separately here only because this
+// row also needs its OWN distinct label ("Locked into this shape"), not
+// because the two checks could disagree about locked status.
 function routeRole(candidate: FanTargetEstimate, result: RouteToPointsResult): string {
   if (candidate.status === 'locked') return 'Locked into this shape'
-  if (result.credibleSelected.includes(candidate)) return 'Current route'
+  if (isCurrentRouteCandidate(candidate, result)) return 'Current route'
   if (result.selected.includes(candidate)) return 'Ceiling only'
   return 'Alternative'
 }

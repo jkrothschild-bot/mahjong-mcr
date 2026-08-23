@@ -1438,6 +1438,15 @@ corrected to match. See each item's status.
     sample count, and the shanten-1 5.4-point gap carries no error bar; the `{1,1,1}` threshold
     rests on the reachable-rate correction above, not on that gap.
 
+    **Amendment (2026-08-22, item #41 Part 2):** the `SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX`
+    threshold above (`= 1`) was calibrated against `candidate.tilesNeeded.length` — DEDUPED by
+    tile type — not a raw physical tile count. Item #41 found this currency choice itself was a
+    bug (a concealed pung of one offending honor dedupes to the same "1" as a genuinely-isolated
+    single tile) and re-swept the threshold against the corrected raw-physical-count currency for
+    fans 68/76; see item #41 for the new number and its own measured justification.
+    `FLUSH_CREDIBLE_TILES_NEEDED_MAX` (fans 22/50) was measured the same pass and knowingly left on
+    the deduped currency — see item #41 for why.
+
     **Recorded, explicitly NOT addressed this pass (scoped instruction: gate three families,
     not ten):** of pre-tenpai samples still `crediblePointsTotal`-'reachable' after the `{1,1,1}`
     gate, 95.2% would flip to non-reachable if the other 7 families (All Pungs 49, Dragon Pung
@@ -1680,9 +1689,378 @@ corrected to match. See each item's status.
 
     **Validation:** full engine suite green (571 tests, 1 pre-existing skip), typecheck clean
     across all three workspaces.
+41. **Two more `estimateAllPungs` gaps on the SAME live hand item #40 was found from — a
+    naming gap item #40's own fallback didn't cover, and a probability-monotonicity bug in the
+    formula right below it (2026-08-22).**
+
+    **1a — missing-pair naming, still incomplete after item #40.** Item #40 removed the guard
+    that discarded the estimate outright, but left `tilesNeeded` computed only from concealed
+    counts at exactly 2 (an existing pair-toward-pung's next copy). On the real hand itself
+    (concealed West Wind pung + 1 Dots + Red Dragon, three sets melded) neither remaining single
+    has a count-2 partner, so `tilesNeeded` stayed empty even after item #40's fix — the estimate
+    was no longer withheld, but still named nothing on a hand at genuine 0-shanten, where BOTH
+    singles are real single-wait tenpai targets (discard one, wait on the other). Fixed by a
+    scoped fallback: when no count-2 group exists AND four pung/kong-equivalent sets (melded or
+    concealed) are already complete, every remaining concealed single is named as a pair
+    candidate. Deliberately scoped to that exact shape rather than "tilesNeeded is empty" in
+    general — a hand merely far from complete (13 singles, shanten 8) has no real pair candidate
+    to name, and naming every single there would misrepresent distance as near-completion the
+    same way item #40's own guard once misrepresented naming failure as distance.
+
+    **1b — `completionProbability`'s denominator penalized melds instead of ignoring them.** The
+    formula used `worst = 8 - 2*meldCount` as both the shanten ceiling AND the probability
+    denominator: `(worst - shanten) / (worst + 1)`. shanten is already an absolute distance-to-
+    complete count — 0-shanten means "one tile away" whether that tile budget came from 3 melds
+    or 0 — but scaling the denominator down with meldCount made the SAME shanten value score
+    LOWER confidence the more melds a hand had. On the item #40 hand itself (meldCount 3,
+    shanten 0): old formula gave `(2-0)/3 = 2/3`, while an equally-0-shanten concealed hand (0
+    melds) gave `8/9` — same distance, different confidence, purely from how much of that
+    distance was already locked in as melds, which is backwards: more committed progress should
+    never score less confident than the same distance un-committed. Fixed by using a FIXED
+    denominator (`ALL_PUNGS_WORST_SHANTEN = 8`, the true meldless worst case) regardless of
+    `meldCount`, so `completionProbability` now depends only on shanten. The item #40 hand now
+    reads `8/9`, matching what a concealed hand at the same shanten would show.
+
+    **Audited every other `'shanten'`-basis estimator for the same meldCount-scaled-denominator
+    pattern — `estimateAllPungs` was the only one with it.** `estimateSevenPairs` is structurally
+    concealed-only (`hand.melds.length > 0` returns `null` immediately), so its fixed `(6 -
+    shanten) / 7` denominator was never exposed to a meld-scaling choice in the first place.
+    `estimateDragonTargets`/Big Three Dragons use `concealedCount / 3` and a discrete "how many
+    of 3 dragons are already complete" count — neither is a shanten-scaled ratio at all, so
+    there's no analogous denominator to get wrong.
+
+    **Both fixes found on the SAME hand, not two unrelated bugs stacked coincidentally** — item
+    #40's fixture (`fan-targets.test.ts`, the four-melded-pungs-plus-one-single case) was ALSO
+    silently on the wrong side of 1a (empty `tilesNeeded` where a real target exists) and 1b
+    (`completionProbability: 0` where the fixed-denominator formula gives `8/9`) the whole time;
+    both existing fixtures updated in place rather than left green on the old assumption, same
+    posture item #40 itself used for its own predecessor fixtures.
+
+    **Part 2 — `passesCredibilityGate`'s admission bar for the OTHER two gated families
+    (item #37's own Half/Full Flush 22/50 and All Simples/No Honors 68/76) was reading the
+    wrong CURRENCY, not just an uncalibrated threshold.** `hints.ts`'s gate compared
+    `candidate.tilesNeeded.length` against `SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX` /
+    `FLUSH_CREDIBLE_TILES_NEEDED_MAX` (both `= 1`, item #37) — but `tilesNeeded` is deduped by
+    tile TYPE (`FanTargetEstimate`'s own documented contract: it names distinct tiles to show a
+    player, not a distance count). A concealed PUNG of a single offending type — three West Winds
+    for No Honors, or three off-suit Dots for a Characters flush — dedupes to ONE type and passed
+    the `{1}` gate exactly as easily as a hand with one genuinely-isolated offending tile, even
+    though a pung represents 3 physical tiles standing in the way, not 1.
+
+    **Measured before fixing (`validation/src/selfplay/raw-count-recalibrate.ts`, the same
+    2,000-hand harness as item #37, reusing its `samples.jsonl`/`outcomes.jsonl`, seeds
+    [5000,7000)):** among candidates that pass the deduped `{1}` gate, the real raw physical
+    count is >1 for **48.0%** of All Simples/No Honors candidates (4,651/9,696) and **60.8%** of
+    Half/Full Flush candidates (424/697). The standalone live-harness check
+    (`selfplay:simples-honors-gate`, a fresh, independent 2,000-hand self-play run rather than a
+    replay of the same dataset) found a smaller but still substantial 28.6%/30.0% split for fans
+    68/76 respectively — the exact number moves with the dataset (expected, no error bar per
+    item #37's own non-independence note) but the conclusion doesn't: this was never a rare edge
+    case. Flush candidates are far rarer overall (697 vs. 9,696 gate-passers in the same
+    dataset) so the ABSOLUTE volume of mis-admitted flush candidates is much smaller, but the
+    PROPORTION affected is not smaller — an earlier draft of this fix assumed it would be
+    ("few distinct off-suit types repeat identically") and that assumption was WRONG, caught by
+    running the measurement instead of shipping the assumption. Both families are fixed together.
+
+    **Fix:** `rawOffendingTileCount(concealedCounts, tilesNeeded)` — sums `concealedCounts` back
+    over exactly the types already named in `tilesNeeded`. This works for both families without
+    re-deriving either one's own offending predicate a second time in `hints.ts`: each
+    estimator's own `tilesNeeded` is already exactly "every offending type, deduped" (see each
+    family's own `tilesNeeded` line in `fan-targets.ts`), so re-expanding it against
+    `concealedCounts` recovers the raw physical count directly. One shared helper, not two
+    family-specific ones (an earlier draft had a `isHonorTypeId`/`isTerminalTypeId`-based
+    predicate specific to 68/76 — replaced once the shared-helper approach was found, simpler and
+    covering flush for free).
+
+    **Re-swept `{1,1,1}` / `{2,2,2}` / `{3,3,3}` on the corrected raw currency, same dataset, same
+    method as item #37 (Seven Pairs' gate held at 1 throughout — untouched by this currency
+    question):**
+
+    | flushMax / simplesHonorsMax | pre-tenpai reachable-rate | shanten-1 PPV | shanten-2 PPV | shanten-3 PPV |
+    |---|---|---|---|---|
+    | deduped `{1,1,1}` (shipped baseline, item #37) | 50.9% | 26.2% | 25.1% | 21.5% |
+    | raw `{1,1,1}` | **47.4%** | **26.9%** | **25.8%** | **21.8%** |
+    | raw `{2,2,2}` | 51.9% | 26.1% | 24.4% | 22.0% |
+    | raw `{3,3,3}` | 58.2% | 25.6% | 23.7% | 21.5% |
+
+    Raw `{1,1,1}` wins outright: it tightens the reachable-rate further than the deduped baseline
+    (47.4% vs. 50.9% — correctly, since some deduped-baseline "reachable" calls were only that
+    generous because of the dedup bug this pass fixes) while ALSO improving precision at every
+    shanten bucket 1-3 versus the deduped baseline — both raw `{2,2,2}` and raw `{3,3,3}` are
+    looser on both measures. **The threshold NUMBERS are therefore unchanged (still `= 1` for
+    both constants) — only what they count changed.** `docs/rules/decisions.md` item #37 itself
+    amended in place to note the currency this threshold was originally calibrated against.
+
+    **Validation:** full engine suite green (572 tests, 1 pre-existing skip), typecheck clean
+    across all three workspaces. Two new regression fixtures in `hints.test.ts` (one per family)
+    pin the exact flip: a candidate whose `tilesNeeded` dedupes to one type, still admitted into
+    the ungated `selected` walk, now correctly excluded from `credibleSelected`.
+
+42. **Best Move's "shape lean" bullet was ungrounded and asymmetric — replaced with a route
+    reading grounded in `computeRouteToPoints`, a same-tab context-mismatch bug fixed alongside
+    it, and the resulting silence measured rather than assumed (2026-08-23).**
+
+    **The bug, found live:** on a hand (5m5m 8m9m 6p6p 1s4s6s8s9s + an exposed pung of 3
+    Bamboo), Best Move's "Why this is the strongest move" panel said "Your hand already leans
+    towards chows — 4 types with a chow connection, vs. 2 paired or better," while the 8-point
+    route tab, open in the same modal on the same hand, named All Pungs as the current route.
+    `shapeLeanFeature` (`hints.ts`) counted `pairish` (types with 2+ ACTUAL copies) against
+    `chowish` (types with ANY same-suit tile 1-2 ranks away — one physical tile, and only
+    checked FORWARD, `delta = 1..2`, never backward) — not comparable units. On this hand: 2
+    real completed pairs (5m5m, 6p6p) vs. 4 scattered singletons each merely touching a
+    different neighbour (8m→9m; 4s→6s; 6s→8s; 8s→9s). The metric was also completely
+    independent of the engine's own fan-value machinery — `estimateFanTargets`/
+    `computeRouteToPoints` (Phase 10 Stage 3, items #35/#37/#40/#41) already existed and already
+    disagreed with it on this exact hand, but Best Move never consulted them for this bullet.
+    The discard itself (1 Bamboo, a genuine isolated singleton per `isolationFeature`) was
+    correct — this was a wrong-REASON bug, not a wrong-move bug, but in a teaching tool the
+    reason is the product.
+
+    **Ruling (owner, general principle — not scoped to the chow case): Best Move never states a
+    direction it can't price.** A shape lean is a fact about tiles; a route is a claim about
+    points, and a beginner reads the first as the second. `shapeLeanFeature` deleted outright,
+    not patched — replaced by `routeLeanFeature`, which reads
+    `computeRouteToPoints(hand, context).credibleSelected[0]` (the SAME array
+    `RouteToPointsTab.tsx`'s `routeRole` renders as "Current route" — the highest-value family
+    that already survived `passesCredibilityGate`, items #37/#41) and phrases the bullet
+    directly off that `FanTargetEstimate` (its real `points`/`tilesNeeded`/`status`), never a
+    re-derived approximation. When `credibleSelected` is empty there is nothing to price, so
+    this returns `null` and Best Move shows one fewer bullet — deliberately, per this same
+    ruling: silence beats a wrong claim, including for a hand that LOOKS chow-shaped under the
+    old heuristic. No fallback heuristic reinstated for that case.
+
+    **Item 1 — a same-tab context mismatch, found while implementing the grounding fix, fixed
+    in the same pass (not deferred).** `BestMoveTab.tsx` called `computeBestMoveHint(hand)` with
+    NO context, while `RouteToPointsTab.tsx` (and `HandPlanTab.tsx`) already passed
+    `{ prevailingWind, seatWind }`. Grounding Best Move's route-lean bullet in
+    `computeRouteToPoints` is worthless if the two tabs call it with different arguments —
+    Prevalent Wind (60) / Seat Wind (61) could never appear as a Best Move candidate even when
+    RouteToPointsTab showed them as the hand's current route. `hints.ts`'s own doc comment on
+    `computeBestMoveHint` had explicitly logged this as "a small, independent lane-C follow-up,
+    not required for this fix to be correct" (decisions.md #39) — no longer true once Best Move
+    reads `computeRouteToPoints` itself, so fixed here rather than left stranded again. Fix:
+    `BestMoveTab.tsx` now takes `prevailingWind`/`seatWind` props (same shape as
+    `HandPlanTab`/`RouteToPointsTab`) and passes them through; `HintPanel.tsx`'s render call
+    updated to supply them (it already had both in scope for the other two tabs).
+
+    **Item 3 — correction to an initial follow-up proposal.** A prior draft of this fix logged
+    "add `estimateAllChows` (fan 63)" as the follow-up for Stage 3's missing chow coverage.
+    Corrected: All Chows is 2 points and, even with a perfect estimator, could never carry a
+    route to the 8-point minimum by itself — building it would be real cross-rank shanten-search
+    work (unlike `estimateAllPungs`, chow blocks compete across adjacent RANKS within a suit, so
+    a correct distance metric needs `standardShantenFromCounts`' own `searchBlocks()`-style
+    search restricted to chow-only blocks, not a greedy count) for a candidate that could never
+    move `crediblePointsTotal` past the minimum on its own. Logged instead, explicitly, in
+    `OPEN-WORK.md §B`: the chow-based fans that CAN clear 8 alone — Pure Straight (28, 16pts),
+    Three-Suited Terminal Chows (29, 16pts), Pure Shifted Chows (30, 16pts), Mixed Straight (39,
+    8pts), Mixed Triple Chow (41, 8pts) — named individually so a future pass can't build the
+    cheap, signal-free estimator and call the gap closed.
+
+    **Item 4 — measured, not assumed (`validation/src/selfplay/best-move-bullets-measure.ts` +
+    `best-move-bullets-report.ts`, a FRESH 400-hand self-play run, seeds [100000, 100400), 6,640
+    of seat 0's own discard decisions, `BOT_PRESETS.balanced` both sides, real
+    `{prevailingWind, seatWind}` context per decision — not a replay of `report.ts`'s stored
+    summary-only dataset, which doesn't carry real tile-instance state):**
+    **SUPERSEDED — see item #43.** This measurement was taken against a since-fixed bug: the
+    first `routeLeanFeature` read `credibleSelected[0]` raw, without excluding LOCKED
+    candidates, so it disagreed with `RouteToPointsTab.tsx`'s own definition of "current route"
+    (item #43's finding — a locked, low-value family topping the sort could still win the
+    bullet). The table below reflects that buggy definition; item #43 has the corrected
+    re-measurement plus the item-2 (named-fan-value) and item-3 (tenpai-silence-cause) analysis
+    the owner asked for on top of it.
+
+    | shanten bucket | n | route-lean fires | 0 bullets | 1 | 2 | 3 |
+    |---|---|---|---|---|---|---|
+    | tenpai (0) | 2,655 | **42.1%** | 42.5% | 52.1% | 5.4% | 0.0% |
+    | 1-shanten | 1,528 | 94.4% | 3.9% | 58.0% | 35.5% | 2.6% |
+    | 2-shanten | 1,164 | 99.1% | 0.3% | 30.8% | 55.6% | 13.3% |
+    | 3-shanten | 794 | 99.4% | 0.0% | 7.2% | 45.2% | 47.6% |
+    | 4+-shanten | 469 | 99.8% | 0.0% | 1.1% | 17.3% | 81.7% |
+    | pre-tenpai overall (shanten > 0) | 3,955 | **97.4%** | **1.6%** | — | — | — |
+
+    **The pre-tenpai worry the owner raised did not materialize** — the {1,1,1} credibility
+    gate (items #37/#41) tightened `minimumPointsStatus === 'reachable'` from ~93% to ~47% of
+    pre-tenpai turns, and the concern was that `credibleSelected` riding on the same gate would
+    go similarly quiet. It doesn't: `credibleSelected` non-empty (routeLeanFeature fires) is a
+    substantially WEAKER condition than `minimumPointsStatus === 'reachable'` — a single
+    genuinely-honor-free hand trivially LOCKS IN No Honors (fan 76, 1 point; `tilesNeeded = []`
+    the instant no honor tile is held) or clears the flush/simples-honors gate on real structure
+    long before the hand's TOTAL clears 8 points. Pre-tenpai silence is rare: 97.4% fire rate,
+    only 1.6% of pre-tenpai decisions show zero bullets at all (isolation, route-lean, AND
+    flexibility all absent simultaneously).
+
+    **What the data found instead: TENPAI is where this bullet goes quietest (42.1%, vs. 94-99%
+    at every earlier shanten), and 42.5% of tenpai decisions show zero bullets at all.** Not
+    measured to a root cause this pass (would need per-candidate logging this run didn't
+    capture), but two mechanisms in the code plausibly compound: (a) at tenpai,
+    `computeHandPlan`'s `lockedInFans` switches from the meld-only `lockedInFansFromMelds` to
+    the real waits-derived `intersectFanMatches` — a richer, more exact locked-in set that
+    `selectCompatibleRoute` seeds `chosenFanIds` from, so more Stage-3 candidates get excluded
+    via `areExclusive`/`isRouteCompatible` against something already real and locked in; ~~(b) a
+    hand this close to done has usually committed to a specific shape, and if that shape is
+    chow-based, item 3's own finding applies directly — none of the 10 Stage 3 families cover it
+    structurally, so nothing is left to surface. Both point at the same place item 3 already
+    flagged (missing chow-family coverage), rather than a new defect in this fix~~ — **item #43
+    directly instrumented this instead of leaving both mechanisms as speculation: (a) is
+    CONFIRMED as the dominant cause (57.4% of tenpai silence is exactly this exclusion, and it is
+    LITERALLY ZERO at every pre-tenpai bucket — a clean mechanical split, not a guess); the (b)
+    chow-gap explanation above was NOT the primary driver and should not have been offered as a
+    headline explanation off an unmeasured hunch — see item #43's own table.** Recorded honestly
+    as unverified-to-root-cause when first written, then tested rather than left that way — **Not
+    a blocker for this ship** (per the owner's own framing: silence beats a wrong claim).
+
+    **Validation:** full engine suite green (575 tests, 1 pre-existing skip) and full UI suite
+    green (502 tests), typecheck clean across all three workspaces. Two new `hints.test.ts`
+    fixtures: the exact live hand above (`credibleSelected[0].fanId === 49`, the route-lean
+    bullet names "All Pungs" and never mentions "chow"), and a constructed hand with a
+    genuinely-empty `credibleSelected` (no route-lean bullet, no "locked in" bullet either).
+
+43. **Correction to item #42: `routeLeanFeature` read `credibleSelected[0]` raw and reintroduced
+    the exact tab-disagreement #42 existed to close, plus items 2 and 3 measured on the corrected
+    code (2026-08-23).**
+
+    **The bug, caught before it shipped.** `RouteToPointsTab.tsx`'s own `routeRole` (line 49-53)
+    never labels a LOCKED candidate "Current route" — it labels those "Locked into this shape"
+    unconditionally, even when the same candidate also sits in `credibleSelected`. #42's first
+    version of `routeLeanFeature` didn't check this: it read `credibleSelected[0]` raw, so a
+    locked, low-value family topping the sort (locked candidates get `completionProbability = 1`,
+    so their `value` is just their raw points — e.g. a trivially-locked No Honors at 1 point the
+    instant a hand holds zero honor tiles) could still win Best Move's bullet, naming a fan the
+    8-point tab itself would never call the current route. Exactly the disagreement #42 existed
+    to close, reintroduced by #42's own first fix.
+
+    **Fix: shared predicate, not a parallel re-check.** `isCurrentRouteCandidate(candidate,
+    result)` — `candidate.status !== 'locked' && result.credibleSelected.includes(candidate)` —
+    now lives in `hints.ts` and is EXPORTED; `RouteToPointsTab.tsx`'s `routeRole` and
+    `computeBestMoveHint`'s route-lean pick both call it, so the two can never diverge on what
+    "current route" means again (the owner's own framing: "two call sites computing which one is
+    the current route is how we got here"). `routeLeanFeature`'s locked branch deleted outright
+    (not repurposed) — a locked Stage-3 candidate's guarantee is already a narrower, weaker notion
+    than `computeHandPlan.lockedInFans`'s own "Locked in" section (built from real melds/waits,
+    not a Stage-3 estimator's own `status`), and `RouteToPointsTab` itself doesn't promote a
+    locked Stage-3 candidate into that section either — Best Move now says nothing about it too,
+    consistent with #42's own "silence beats a wrong claim" ruling. Two new `hints.test.ts`
+    fixtures pin this: a hand where the locked candidate (Half Flush, value 6) sorts AHEAD of the
+    real non-locked one (Dragon Pung, value 0.67) — proving the predicate actively skips it, not
+    just happens to land on a non-locked entry already at index 0 — and a hand where the ONLY
+    credible candidate is locked (No Honors), asserting total silence rather than a fallback to
+    the locked one.
+
+    **Item 2 — measured, not assumed: even restricted to a real non-locked "current route," is
+    the named fan often too cheap to matter?** Re-using the same 400-hand self-play harness
+    (`best-move-bullets-measure.ts`, rewritten to record `routeLeanFanId`/`routeLeanPoints` per
+    firing, seeds [200000, 200400), 6,639 decisions):
+
+    | | |
+    |---|---|
+    | route-lean bullet fired | 4,622 / 6,639 decisions |
+    | named fan worth **< 6 points** | 785 / 4,622 (**17.0%**) |
+    | named fan is All Pungs (49, 6pts) specifically | 3,696 / 4,622 (**80.0%**) |
+
+    The full breakdown by named fan: 49 All Pungs 6pts (80.0%), 68 All Simples 2pts (6.1%), 59
+    Dragon Pung 2pts (5.5%), 76 No Honors 1pt (3.3%), 19 Seven Pairs 24pts (2.4%), 60 Prevalent
+    Wind 2pts (2.1%), 50 Half Flush 6pts (0.6%), 22 Full Flush 24pts (0.1%). The <6pt rate is
+    fairly flat across shanten (14.9%-18.0% at 1-4-shanten, 16.5% at tenpai), so this isn't
+    concentrated in one game phase.
+
+    **A sharper cut than the owner's own "<6" threshold, worth surfacing alongside it: how often
+    does the NAMED fan alone actually clear `MINIMUM_POINTS_TO_WIN` (8)?** Only fans 19 (Seven
+    Pairs, 24pts) and 22 (Full Flush, 24pts) do, at 2.4% + 0.1% = **2.5% of fires**. The other
+    97.5% of the time, "your hand already leans toward All Pungs [or Half Flush, Dragon Pung, All
+    Simples, No Honors, Prevalent Wind], your current route" is honest and priced (decisions.md
+    #42's own bar), but the named route alone cannot legally win — it necessarily needs to stack
+    with a locked-in fan or another compatible family to cross 8. This is expected, not a defect:
+    All Pungs (6pts) dominating at 80% is exactly the shanten-based, best-validated estimator
+    (item #40/#41) firing on its natural domain (any hand with pair/pung structure), and stacking
+    fans is how MCR hands actually score. **Not fixed or ruled on here per instruction ("don't
+    invent one yet — measure first, propose after")** — flagged for the owner's own read: if the
+    bullet's wording should ever change to reflect "a contributing fan" vs. "an outright route,"
+    that is a wording/framing decision, not a grounding defect — `routeLeanFeature` is already
+    reading the exact number `RouteToPointsTab.tsx`'s "Current route" row shows for the same
+    candidate; the tab doesn't currently distinguish "8pts alone" from "part of a stack" either.
+
+    **Item 3 — tested, not speculated: is the tenpai silence drop (#42's own finding) actually
+    the missing chow-family coverage, as #42 speculated?** RULED OUT as the primary cause;
+    CONFIRMED instead: `lockedInFans` absorption, exactly as the owner's alternative hypothesis
+    predicted. Instrumented `selectCompatibleRoute`'s own three stages directly (raw
+    `completionProbability > 0` candidates → `selected`, compatibility-filtered only → 
+    `credibleSelected`, gate-filtered too) to classify every SILENT decision:
+
+    | shanten | silent n | (A) no viable candidate | (B) absorbed pre-gate (lockedInFans exclusion) | (C) gate-excluded | (D) only a locked candidate survived |
+    |---|---|---|---|---|---|
+    | tenpai | 1,464 | 11.1% | **57.4%** | 29.0% | 2.4% |
+    | 1-shanten | 370 | 3.0% | **0.0%** | 11.4% | 85.7% |
+    | 2-shanten | 145 | 0.7% | 0.0% | 11.0% | 88.3% |
+    | 3-shanten | 20 | 0.0% | 0.0% | 10.0% | 90.0% |
+
+    (B) — a raw-viable candidate existed but `selected` (compatibility-filtered against
+    `lockedInFans` ALONE, before the credibility gate ever runs) came back completely empty — is
+    the DOMINANT cause of tenpai silence (57.4%) and is LITERALLY ZERO at every pre-tenpai
+    bucket. That stark, clean split is exactly the owner's mechanism: at tenpai,
+    `computeHandPlan.lockedInFans` switches from the melds-only `lockedInFansFromMelds` to the
+    real waits-derived `intersectFanMatches` (richer, and real — not a Stage-3 estimator's own
+    guess), and `selectCompatibleRoute` seeds its exclusion walk from exactly that set before any
+    candidate is even offered to the credibility gate. Pre-tenpai, where `lockedInFans` is almost
+    always empty or small, silence is instead dominated by (D) — a Stage-3 candidate trivially
+    LOCKING ITSELF (No Honors/All Simples locking the moment a hand happens to hold zero
+    honors/terminals) with no OTHER non-locked candidate yet existing to name — 85.7%-90.0% of
+    pre-tenpai silence, vs. 2.4% at tenpai. **The item #42 write-up's own speculation — "plausibly
+    tied to the missing chow-family coverage" — was not the primary driver and should not have
+    been offered as the headline explanation; struck through there, corrected here.** Missing
+    chow coverage may still contribute diffusely (e.g. to bucket A, "no viable candidate," at
+    11.1% of tenpai silence) but this data doesn't isolate that contribution, and the dominant
+    mechanism (B) has nothing to do with it — it would fire identically even if every Stage 3
+    family that could ever exist were built, since it's about a REAL locked-in fan (from the
+    hand's actual melds/waits) excluding a Stage-3 CANDIDATE for the same or a conflicting fan,
+    not about missing estimator coverage.
+
+    **Item 4 — re-measured against the corrected `isCurrentRouteCandidate` definition** (same
+    harness, same 400-hand/6,639-decision run as items 2-3 above):
+
+    | shanten bucket | n | route-lean fires | 0 bullets | 1 | 2 | 3 |
+    |---|---|---|---|---|---|---|
+    | tenpai (0) | 2,683 | **45.4%** | 39.7% | 53.3% | 6.9% | 0.0% |
+    | 1-shanten | 1,505 | 75.4% | 18.5% | 48.7% | 30.8% | 2.1% |
+    | 2-shanten | 1,134 | 87.2% | 6.3% | 30.4% | 49.0% | 14.2% |
+    | 3-shanten | 855 | 97.7% | 0.5% | 5.6% | 42.7% | 51.2% |
+    | 4+-shanten | 427 | 100.0% | 0.0% | 0.5% | 16.4% | 83.1% |
+    | pre-tenpai overall (shanten > 0) | 3,921 | **86.4%** | — | — | — | — |
+
+    Pre-tenpai fire rate drops from #42's (buggy) 97.4% to a still-healthy **86.4%** once
+    locked-only "fires" are correctly excluded — the gap between the two numbers (11.0 points) is
+    exactly the pre-tenpai (D) bucket above (a locked candidate with nothing non-locked behind
+    it), which the old code wrongly counted as a fire. Tenpai stays the quietest bucket by a wide
+    margin (45.4% vs. 75-100% pre-tenpai) — now explained by item 3's finding, not left as an
+    open question.
+
+    **Validation:** full engine suite green (577 tests, 1 pre-existing skip); full UI suite green
+    on the `packages/ui/src/hints/**` scope this change touches (39/39, run in isolation — a
+    concurrent, unrelated session's in-progress work elsewhere in `packages/ui` left one
+    pre-existing failure in `RootApp.test.tsx` that does not reference any file this fix touches);
+    typecheck clean across all three workspaces.
+
+    **Copy addition (same day, wording only — item 2's own 2.5% finding is the reason, not a new
+    values call):** `routeLeanFeature`'s detail now appends `computeRouteToPoints`'s own
+    `crediblePointsTotal` as one short clause — "Credible total so far: N of `MINIMUM_POINTS_TO_WIN`."
+    — so a beginner reading "6 points" off the named fan alone (item 2: only reaches the minimum
+    ALONE 2.5% of the time) doesn't mistake it for the hand's whole case. Pinned by a new
+    `hints.test.ts` fixture on the item #42 live hand (`crediblePointsTotal === 7`, detail matches
+    `Credible total so far: 7 of 8.`).
 
 ## Open follow-up work
 
+- **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually
+  clear the 8-point minimum on its own** (item #42, 2026-08-23). Named explicitly, and
+  explicitly NOT `estimateAllChows` (fan 63, only 2 points — see item #42's own correction for
+  why that would be signal-free work): **Pure Straight (28, 16pts), Three-Suited Terminal Chows
+  (29, 16pts), Pure Shifted Chows (30, 16pts), Mixed Straight (39, 8pts), Mixed Triple Chow (41,
+  8pts).** A chow-shaped hand currently has no Stage 3 family to surface as a Best Move
+  route-lean bullet or an 8-point-tab candidate at all. **Item #43 measured the tenpai
+  fire-rate drop directly and found `lockedInFans` absorption — not this gap — is the dominant
+  cause (57.4% of tenpai silence); this gap may still contribute diffusely (a residual "no
+  viable candidate at all" bucket, 11.1% of tenpai silence) but is not the headline explanation.**
+  Still worth closing on its own merits — a chow-shaped hand simply has nothing to show, ever,
+  regardless of lockedInFans. Also tracked in `OPEN-WORK.md §B` for cross-area visibility.
 - ~~**Highest priority, a live scoring regression:** revert `exclusions.ts`'s `[4,56]`/`[6,56]`/
   `[7,56]`/`[12,56]`/`[19,56]`~~ — **done, item #32(a) (2026-08-06).**
 - ~~Add a test asserting every `exclusions.ts` entry carries a rulebook citation~~ — **done, item

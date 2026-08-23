@@ -212,7 +212,12 @@ Do not restate these here; follow the link.
   Currently: exclusion-citation backfill (~91 grandfathered pairs, low priority), two open
   rules questions from item #34(d) needing a `rules-lawyer` pass, a classifier peeling gap,
   one likely harness artifact, missing Appendix 4 re-verification, and fan-encyclopedia
-  example hands.
+  example hands. **Also (item #42, 2026-08-23): no Stage 3 (`fan-targets.ts`) estimator
+  exists for any CHOW-based fan that can actually clear the 8-point minimum on its own —
+  Pure Straight (28, 16pts), Three-Suited Terminal Chows (29, 16pts), Pure Shifted Chows
+  (30, 16pts), Mixed Straight (39, 8pts), Mixed Triple Chow (41, 8pts). Named explicitly so a
+  future pass doesn't build `estimateAllChows` (fan 63, only 2 points — can never carry a
+  route alone) and call the gap closed.**
 - **Validation harness** — `KICKOFF-validation-harness.md § What's actually still open` (5
   items, overlapping the above). Plus **Stage 2 CI integration, gating every push — specified,
   not started** (`CLAUDE.md`).

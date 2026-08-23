@@ -1,7 +1,7 @@
 import { rankDiscards } from './bots/policy.js'
 import { isRouteCompatible, STAGE3_FAN_IDS } from './fan-target-compatibility.js'
 import { estimateFanTargets, type FanTargetEstimate } from './fan-targets.js'
-import { groupConcealedByType, ORDERED_STANDARD_TYPE_IDS } from './win-detection.js'
+import { groupConcealedByType } from './win-detection.js'
 import type { Hand } from './hand.js'
 import type { Meld } from './meld.js'
 import { MINIMUM_POINTS_TO_WIN } from './scoring/derive-context.js'
@@ -172,44 +172,80 @@ function isolationFeature(counts: Readonly<Record<TileTypeId, number>>, typeId: 
   return { title: 'It has no support', detail: 'No neighbouring tiles within two ranks in the same suit, and no second copy in hand.' }
 }
 
-// KICKOFF-phase10 §1c: "Your hand already leans towards pungs/pairs" (or
-// chows) — pair/triplet-forming types (count >= 2) vs. chow-partial types
-// (an in-suit tile within two ranks) among the hand's own raw counts. Not
-// win-detection.ts's decomposeHand: that only ever runs on a COMPLETE
-// winning hand and has nothing to say about a mid-shanten hand's shape —
-// this is deliberately the same lightweight counting posture as
-// usefulTiles/isolationFeature above, not a real block search.
-function shapeLeanFeature(counts: Readonly<Record<TileTypeId, number>>): HintFeature | null {
-  let pairish = 0
-  let chowish = 0
-  for (const type of ORDERED_STANDARD_TYPE_IDS) {
-    const count = counts[type] ?? 0
-    if (count === 0) continue
-    if (count >= 2) pairish++
-    const suited = parseSuited(type)
-    if (!suited) continue
-    for (let delta = 1; delta <= 2; delta++) {
-      const rank = suited.rank + delta
-      if (rank <= 9 && (counts[`${suited.suit}${rank}`] ?? 0) > 0) {
-        chowish++
-        break
-      }
-    }
+// Shared "which candidate counts as THE current route" predicate —
+// deliberately EXPORTED so RouteToPointsTab.tsx's own per-row label and this
+// file's route-lean bullet read the exact same rule and can never diverge
+// again (decisions.md #43, correcting #42's own first version: that version
+// read `credibleSelected[0]` raw, so a locked, low-value family topping the
+// sort — e.g. a trivially-locked No Honors at 1 point, `status: 'locked'`
+// the instant a hand holds zero honor tiles — could win the "current route"
+// bullet even though RouteToPointsTab.tsx's own `routeRole` NEVER calls a
+// locked candidate "Current route": it labels those "Locked into this
+// shape" unconditionally, even when the same candidate also sits in
+// `credibleSelected`. Reintroduced the exact disagreement #42 existed to
+// close). A locked fan is already guaranteed, not a route still being
+// pursued — "leans toward" implies motion, and there's nothing left to move
+// on a locked candidate.
+export function isCurrentRouteCandidate(candidate: FanTargetEstimate, result: RouteToPointsResult): boolean {
+  return candidate.status !== 'locked' && result.credibleSelected.includes(candidate)
+}
+
+// KICKOFF-phase10 §1c's "shape lean" bullet, REPLACED (decisions.md #42,
+// corrected #43) — the original `shapeLeanFeature` counted "types with 2+
+// actual copies" against "types with any same-suit tile 1-2 ranks away"
+// (and only checked forward, delta 1..2, never backward — asymmetric even
+// on its own terms). Those are not comparable units: four scattered
+// singletons each touching a different neighbour outscored two genuinely
+// completed pairs on a live hand, and the claim was completely independent
+// of RouteToPointsTab's own fan-grounded "current route" — the two tabs
+// could (and did) disagree in the same modal.
+//
+// Ruling (decisions.md #42, general principle, not just this case): Best
+// Move never states a direction it can't price. A shape lean is a fact
+// about tiles; a route is a claim about points, and a beginner reads the
+// first as the second. So this reads the SAME candidate
+// RouteToPointsTab.tsx's own `routeRole` calls "Current route" — via
+// `isCurrentRouteCandidate` above, never a re-derived approximation. When no
+// candidate qualifies there is nothing to price, so this returns `null` and
+// Best Move shows one fewer bullet; that silence is correct, not a gap to
+// fill with a fallback heuristic (decisions.md #42's ruling covers this
+// explicitly, including the chow-shaped case the original feature used to
+// claim).
+//
+// NOTE: there is deliberately no symmetric "chow route" case. All Chows
+// (fan 63) has no Stage 3 estimator and — being 2 points — could never
+// carry a route to the 8-point minimum on its own even if it did; the chow
+// fans that actually could (Pure Straight 28, Three-Suited Terminal Chows
+// 29, Pure Shifted Chows 30, Mixed Straight 39, Mixed Triple Chow 41) have
+// no estimator either. Logged as a named follow-up, not built here — see
+// decisions.md #42 and OPEN-WORK.md §B.
+// `crediblePointsTotal` (decisions.md #43's copy addition, no ruling needed
+// — the routing/grounding question was #42/#43's, this is wording only) is
+// the SAME number RouteToPointsTab's "Current best route" panel shows —
+// appended as one short clause, not restated in full, so a beginner reading
+// "6 points" off the named fan alone doesn't mistake it for the hand's whole
+// case: item #43's own measurement found the named fan alone clears the
+// 8-point minimum only 2.5% of the time.
+function routeLeanFeature(candidate: FanTargetEstimate | undefined, crediblePointsTotal: number): HintFeature | null {
+  // `candidate` is always either undefined or already `isCurrentRouteCandidate`
+  // (see computeBestMoveHint's own call below) — never `credibleSelected[0]`
+  // raw, and never a locked candidate. A locked family's own guarantee is
+  // surfaced elsewhere (RouteToPointsTab's "Locked in" section, built from
+  // computeHandPlan.lockedInFans) — Best Move deliberately says nothing
+  // about a narrower, Stage-3-only lock (e.g. a hand with zero honor tiles
+  // trivially "locking" No Honors) that RouteToPointsTab itself doesn't
+  // surface as "locked in" either, only as a "✓ Locked" development row.
+  if (!candidate) return null
+  const name = FAN_REGISTRY[candidate.fanId]!.name
+  const tilesLeft = candidate.tilesNeeded.length
+  const runningTotal = ` Credible total so far: ${crediblePointsTotal} of ${MINIMUM_POINTS_TO_WIN}.`
+  return {
+    title: `Your hand already leans toward ${name}, your current route`,
+    detail:
+      (tilesLeft > 0
+        ? `${candidate.points} points if it comes together — ${tilesLeft} tile type${tilesLeft === 1 ? '' : 's'} still stand in the way.`
+        : `${candidate.points} points if it comes together — already structurally close, with no single tile type standing out.`) + runningTotal,
   }
-  if (pairish === 0 && chowish === 0) return null
-  if (pairish > chowish) {
-    return {
-      title: 'Your hand already leans towards pungs/pairs',
-      detail: `${pairish} type${pairish === 1 ? '' : 's'} already paired or better, vs. ${chowish} with a chow connection.`,
-    }
-  }
-  if (chowish > pairish) {
-    return {
-      title: 'Your hand already leans towards chows',
-      detail: `${chowish} type${chowish === 1 ? '' : 's'} with a chow connection, vs. ${pairish} paired or better.`,
-    }
-  }
-  return null
 }
 
 // KICKOFF-phase10 §1c: "It preserves flexibility" — names the non-Standard
@@ -279,17 +315,19 @@ function clamp01(value: number): number {
 // hand — shouldn't occur mid-game, but keeps this total rather than
 // throwing on a malformed caller).
 //
-// `context` (added for the route-aware tie-break, decisions.md #39) is
-// OPTIONAL and defaults to `{}` — a caller that omits prevailingWind/
-// seatWind still gets a fully correct hint, just without Prevalent/Seat
-// Wind (fanId 60/61) counted toward the tie-break's route-awareness (they
-// simply never appear as candidates without a wind context — same
-// undefined-safe posture estimateWindTargets already has). As of this
-// commit `BestMoveTab.tsx` still calls this with no context at all
-// (pre-existing — Best Move's own routeTable never needed wind context
-// before, since shanten shapes don't depend on it); passing context through
-// there is a small, independent lane-C follow-up, not required for this fix
-// to be correct.
+// `context` (added for the route-aware tie-break, decisions.md #39; also now
+// feeding routeLeanFeature's `computeRouteToPoints` call, decisions.md #42)
+// is OPTIONAL and defaults to `{}` — a caller that omits prevailingWind/
+// seatWind still gets a fully correct hint, just without Prevalent/Seat Wind
+// (fanId 60/61) counted toward the tie-break's route-awareness or the
+// route-lean feature (they simply never appear as candidates without a wind
+// context — same undefined-safe posture estimateWindTargets already has).
+// `BestMoveTab.tsx` DOES pass prevailingWind/seatWind through as of
+// decisions.md #42 — item 3(a) of that fix: before it, Best Move's own
+// `computeRouteToPoints` call (and RouteToPointsTab's separate one) silently
+// ran on DIFFERENT contexts, so the two tabs could disagree even after this
+// file's own logic was unified, defeating the whole point of grounding one
+// in the other. Omitting context remains supported for any other caller.
 export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext = {}): BestMoveHint | null {
   const evaluations = evaluateDiscards(hand)
   if (evaluations.length === 0) return null
@@ -309,9 +347,15 @@ export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext 
 
   const counts = groupConcealedByType(hand.concealedTiles)
   const topTypeId = typeIdOfInstance(top.tile)
+  // Same `computeRouteToPoints(hand, context)` call RouteToPointsTab makes —
+  // reading `isCurrentRouteCandidate`'s pick rather than a second,
+  // independently derived shape signal is the whole point of decisions.md
+  // #42/#43's fix; see routeLeanFeature's own doc comment.
+  const routeToPoints = computeRouteToPoints(hand, context)
+  const currentRoute = routeToPoints.credibleSelected.find((c) => isCurrentRouteCandidate(c, routeToPoints))
   const features: HintFeature[] = [
     isolationFeature(counts, topTypeId),
-    shapeLeanFeature(counts),
+    routeLeanFeature(currentRoute, routeToPoints.crediblePointsTotal),
     flexibilityFeature(top, ranked, routeTable),
   ].filter((f): f is HintFeature => f !== null)
 
@@ -611,8 +655,9 @@ export interface RouteToPointsResult {
   // only within passesCredibilityGate's own distance of their shape, not
   // merely "completionProbability > 0." Each family is gated on its OWN
   // NATIVE metric (shanten steps for Seven Pairs, via sevenPairsShantenFromCounts;
-  // offending-tile count for the rest, via tilesNeeded.length) — never a
-  // shared probability threshold, since FanTargetEstimate's own
+  // RAW physical offending-tile count for Half/Full Flush AND All
+  // Simples/No Honors, via rawOffendingTileCount — decisions.md #41, NOT
+  // the deduped tilesNeeded.length) — never a shared probability threshold, since FanTargetEstimate's own
   // probabilityBasis field forbids treating 'shanten' and 'heuristic'
   // completionProbability as comparably precise, and a shared threshold
   // would do exactly that. The other 7 families are unchanged (still
@@ -642,9 +687,46 @@ export interface RouteToPointsResult {
 // table: docs/rules/decisions.md item #37. Same "pick constants against
 // real data, not by feel" discipline as EARLY_GAME_MIN_SHANTEN/
 // VIABLE_ROUTE_SHANTEN_MARGIN above.
+//
+// decisions.md #41 (Part 2, 2026-08-22): item #37's original sweep measured
+// both thresholds below against the DEDUPED tilesNeeded.length currency —
+// passesCredibilityGate now gates on the RAW physical tile count instead
+// (rawOffendingTileCount below), for BOTH family groups. Re-swept against
+// the new currency across the same 2,000-hand harness
+// (validation/src/selfplay/raw-count-recalibrate.ts): {1,1,1} still won —
+// pre-tenpai reachable-rate 47.4% (tighter than the deduped baseline's
+// 50.9%) and equal-or-better precision at shanten 1-3 (26.9/25.8/21.8% vs.
+// baseline 26.2/25.1/21.5%), beating raw {2,2,2} (51.9% / 26.1/24.4/22.0%)
+// and raw {3,3,3} (58.2% / 25.6/23.7/21.5%) on both measures — so the
+// NUMBERS below are unchanged; only what they count changed.
 const SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX = 1
 const FLUSH_CREDIBLE_TILES_NEEDED_MAX = 1
 const SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX = 1
+
+// RAW physical offending-tile count for a candidate — deliberately NOT
+// candidate.tilesNeeded.length (decisions.md #41, Part 2). tilesNeeded is
+// deduped by TYPE (FanTargetEstimate's own documented contract — it names
+// distinct tiles to show a player, not a distance count), so a concealed
+// PUNG of a single offending type (e.g. three West Winds, or three off-suit
+// Dots) dedupes to ONE type and passed this gate exactly as easily as a
+// hand with one genuinely-isolated offending tile — even though a pung
+// represents 3 physical tiles standing in the way, not 1. Works identically
+// for Half/Full Flush (22/50) and All Simples/No Honors (68/76) without
+// needing to re-derive either family's own offending predicate here:
+// tilesNeeded is ALREADY exactly "every offending type, deduped" (see each
+// estimator's own tilesNeeded line in fan-targets.ts), so summing
+// concealedCounts back over those same types recovers the raw count.
+// Measured (validation/src/selfplay/raw-count-recalibrate.ts, 2,000-hand
+// harness): among candidates that pass the deduped {1} gate, the real raw
+// count is >1 for 48.0% of All Simples/No Honors candidates and 60.8% of
+// Half/Full Flush candidates — the dedup bug is not smaller for flush, it's
+// comparable-or-worse proportionally (flush candidates are simply much
+// rarer overall: 697 gate-passers vs. 9,696 for simples/honors in the same
+// dataset), so both families are fixed together rather than deferring
+// flush on an unmeasured "probably fine" assumption.
+function rawOffendingTileCount(concealedCounts: Readonly<Record<TileTypeId, number>>, tilesNeeded: readonly TileTypeId[]): number {
+  return tilesNeeded.reduce((sum, id) => sum + (concealedCounts[id] ?? 0), 0)
+}
 
 // Each family's OWN native distance metric, never a shared probability
 // number — see crediblePointsTotal's own comment for why a shared threshold
@@ -652,24 +734,24 @@ const SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX = 1
 // Pairs recomputes its shanten directly (sevenPairsShantenFromCounts, the
 // SAME function estimateSevenPairs itself already calls) rather than
 // inverting completionProbability's own formula, which would silently break
-// if that formula ever changes; the other two families already carry their
-// distance on the candidate itself (tilesNeeded.length — same "offending
-// tiles remaining" count Half/Full Flush and All Simples/No Honors already
-// expose). Families outside the three targeted here always pass — the
-// original ">0" bar is unchanged for them. Measured (same harness) to still
-// carry the large majority of what stays 'reachable' after this gate fires
-// — recorded honestly in docs/rules/decisions.md item #37 as NOT addressed
-// this pass, not silently left out.
+// if that formula ever changes; the other two families now use
+// rawOffendingTileCount (decisions.md #41) rather than trusting
+// tilesNeeded.length's deduped count directly. Families outside the three
+// targeted here always pass — the original ">0" bar is unchanged for them.
+// Measured (same harness) to still carry the large majority of what stays
+// 'reachable' after this gate fires — recorded honestly in
+// docs/rules/decisions.md item #37 as NOT addressed this pass, not silently
+// left out.
 function passesCredibilityGate(candidate: FanTargetEstimate, concealedCounts: Readonly<Record<TileTypeId, number>>, meldCount: number): boolean {
   switch (candidate.fanId) {
     case 19: // Seven Pairs
       return sevenPairsShantenFromCounts(concealedCounts, meldCount) <= SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX
     case 22: // Full Flush
     case 50: // Half Flush
-      return candidate.tilesNeeded.length <= FLUSH_CREDIBLE_TILES_NEEDED_MAX
+      return rawOffendingTileCount(concealedCounts, candidate.tilesNeeded) <= FLUSH_CREDIBLE_TILES_NEEDED_MAX
     case 68: // All Simples
     case 76: // No Honors
-      return candidate.tilesNeeded.length <= SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX
+      return rawOffendingTileCount(concealedCounts, candidate.tilesNeeded) <= SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX
     default:
       return true
   }
