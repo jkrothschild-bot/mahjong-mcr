@@ -25,6 +25,20 @@
 // field (never a re-derived approximation of the estimate machinery itself,
 // only of the RANKING step built on top of it).
 //
+// RE-RUN, decisions.md #46: the guard gating this whole measurement
+// (`analyzeDecision`'s own `guardFired` check) was ITSELF wrong when the
+// first version of this script was written — it mirrored
+// `routeAwareTieBreakValues`' then-current `minimumPointsStatus ===
+// 'unknown'` condition, which #46 replaced with `isCurrentRouteCandidate`
+// finding nothing in `credibleSelected`. The population that reaches the
+// OLD-vs-NEW criterion comparison below is now materially different (the
+// #46 guard fires far less often — 'unknown' was the ORDINARY pre-tenpai
+// state, not a named-route-absent state), so the #44 run's 10.5% divergence
+// figure no longer describes what ships. This file's own `guardFired`
+// check below was updated to match; the OLD/NEW criterion comparison logic
+// itself (crediblePointsTotal vs credibleValueTotal) is UNCHANGED — #46
+// only touched the guard, never the ranking criterion #44 fixed.
+//
 // Deliberately does NOT change what any bot plays — every decision point is
 // only OBSERVED via extra, throwaway comparisons; the real chooseMove/
 // applyMove call proceeds using whatever routeAwareTieBreakValues already
@@ -42,6 +56,7 @@ import {
   chooseMove,
   computeRouteToPoints,
   evaluateDiscards,
+  isCurrentRouteCandidate,
   isHonorTypeId,
   isTerminalTypeId,
   ORDERED_STANDARD_TYPE_IDS,
@@ -91,7 +106,7 @@ function legacyDiscardCompare(a: DiscardEvaluation, b: DiscardEvaluation): numbe
 interface Decision {
   shanten: number
   diverges: boolean // does the OLD criterion's top pick differ from the NEW criterion's?
-  guardFired: boolean // baseline minimumPointsStatus === 'unknown' (both criteria stay efficiency-only)
+  guardFired: boolean // decisions.md #46: baseline has no isCurrentRouteCandidate (both criteria stay efficiency-only)
 }
 
 function analyzeDecision(hand: Hand, context: WinCircumstanceContext): Decision | null {
@@ -121,7 +136,10 @@ function analyzeDecision(hand: Hand, context: WinCircumstanceContext): Decision 
 
   const baselineTypeId = typeIdOfInstance(legacyBaseline[0]!.tile)
   const baseline = computeRouteToPoints(resultHandFor(representativeTileByType.get(baselineTypeId)!), context)
-  if (baseline.minimumPointsStatus === 'unknown') {
+  // decisions.md #46: matches routeAwareTieBreakValues' own re-specified
+  // guard exactly — no NAMED current route (isCurrentRouteCandidate finds
+  // nothing), not "no combination of routes reaches 8 yet."
+  if (!baseline.credibleSelected.some((c) => isCurrentRouteCandidate(c, baseline))) {
     return { shanten: minShanten, diverges: false, guardFired: true }
   }
 
@@ -203,7 +221,7 @@ function main(): void {
   const scored = all.filter((d) => !d.guardFired)
   const diverging = scored.filter((d) => d.diverges)
   // eslint-disable-next-line no-console
-  console.log(`\nguard fired ('unknown' minimumPointsStatus): ${guardFired.length}/${all.length} (${((100 * guardFired.length) / all.length).toFixed(1)}%)`)
+  console.log(`\nguard fired (no named current route): ${guardFired.length}/${all.length} (${((100 * guardFired.length) / all.length).toFixed(1)}%)`)
   // eslint-disable-next-line no-console
   console.log(
     `NEW (credibleValueTotal) picks a different top tile than OLD (crediblePointsTotal), among decisions where ranking actually applied: ` +

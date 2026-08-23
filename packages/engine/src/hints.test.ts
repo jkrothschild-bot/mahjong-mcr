@@ -70,14 +70,23 @@ describe('computeBestMoveHint', () => {
   // Stage 1 (2026-08-03) added a regret-aware ranking that preferred an
   // isolated discard here instead. That ranking was reverted on
   // 2026-08-06 (decisions.md #18: three same-direction self-play runs,
-  // none individually significant but never once favoring it) — this
-  // fixture now documents the CURRENT, correct, greedy behavior: the bot
-  // and rankDiscards both go back to recommending the 2C, exactly like
-  // pre-Stage-1. What Stage 1 kept is the DISPLAY: the route table below
-  // still shows the player that Seven Pairs and Standard both stay
-  // structurally reachable, with real shanten numbers, whichever tile
-  // ends up recommended — the coach's job now is to show this, not to
-  // auto-avoid it on the player's behalf.
+  // none individually significant but never once favoring it) — greedy
+  // (raw ukeire) recommended a 2C copy from that point through decisions.md
+  // #44.
+  //
+  // CORRECTED, decisions.md #46: a THIRD, independently-found instance of
+  // the exact route-damage-blind tie-break #44/#46 fixed elsewhere. The 2C
+  // triplet is this hand's ONLY contributor to `credibleSelected` (All
+  // Pungs, fanId 49) — discarding a copy of it measurably damages that
+  // route's own `value` (2.000 -> 1.333, the identical mechanism as #44's
+  // live repro), but this hand's `crediblePointsTotal` (6) never reaches 8
+  // either way, so the OLD `minimumPointsStatus`-keyed guard (decisions.md
+  // #39, wrong per #46) let the damage straight through regardless. The
+  // #46-corrected guard (`isCurrentRouteCandidate`) now protects it: the
+  // recommendation moves to 1C, a genuinely isolated single that costs the
+  // route nothing. What Stage 1 kept — the route TABLE still showing Seven
+  // Pairs and Standard's real shanten numbers regardless of which tile is
+  // recommended — is unaffected by any of this and still shown below.
   function kickoffLiveHand(): TileInstanceId[] {
     return [
       ...idsFor('C1', 1), ...idsFor('C2', 3), ...idsFor('C6', 1), ...idsFor('C9', 1),
@@ -87,36 +96,37 @@ describe('computeBestMoveHint', () => {
     ]
   }
 
-  it('recommends the 2C (reverted to greedy, decisions.md #18) and still shows both Standard and Seven Pairs alive', () => {
-    const hint = computeBestMoveHint(handWith(kickoffLiveHand()))!
-
-    // The greedy comparator picks whichever candidate has the most raw
-    // ukeire — three physical 2C tiles all tie for the max (27), so the
-    // recommendation is necessarily one of them.
-    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('C2')
+  it('recommends 1C, not a 2C copy that would damage its own All Pungs route (decisions.md #46), and still shows both Standard and Seven Pairs alive', () => {
+    const hand = handWith(kickoffLiveHand())
+    const hint = computeBestMoveHint(hand)!
+    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('C1')
 
     const standardRow = hint.routeTable.find((r) => r.shape === 'standard')!
     const sevenPairsRow = hint.routeTable.find((r) => r.shape === 'sevenPairs')!
-    // These are the RECOMMENDED discard's (2C's) own per-shape numbers —
-    // discarding a copy of the triplet costs Standard a shanten (6, not
-    // the 5 an isolated discard would leave) in exchange for the extra
-    // outs. `viable` is still true because it's judged against the best
-    // ANY candidate discard could achieve for that shape (an isolated
-    // discard still reaches Standard 5), not the recommended one alone —
-    // that's the display-side flexibility signal Stage 1 kept.
-    expect(standardRow.shanten).toBe(6)
+    // These are the RECOMMENDED discard's (1C's) own per-shape numbers.
+    // `viable` is judged against the best ANY candidate discard could
+    // achieve for that shape, not the recommended one alone — the
+    // display-side flexibility signal Stage 1 kept.
+    expect(standardRow.shanten).toBe(5)
     expect(standardRow.viable).toBe(true)
     expect(sevenPairsRow.shanten).toBe(4)
     expect(sevenPairsRow.viable).toBe(true)
 
-    // The 2C is the highest-ukeire candidate by construction (that's why
-    // greedy picks it) — 27 outs, 3 more than the best isolated
-    // alternative (24). Same numeric gap the doc originally cited, just
-    // now describing why greedy prefers 2C instead of why it costs.
-    const evaluations = evaluateDiscards(handWith(kickoffLiveHand()))
-    const c1 = evaluations.find((e) => typeIdOfInstance(e.tile) === 'C1')!
-    const top = evaluations.find((e) => e.tile === hint.recommendedDiscard)!
-    expect(top.ukeire.totalCount - c1.ukeire.totalCount).toBe(3)
+    // The damage a 2C discard would have done, confirmed directly rather
+    // than assumed: All Pungs is this hand's only credible candidate, and
+    // its own value measurably drops when a 2C is discarded (breaking the
+    // triplet to a pair) versus staying intact for the tile actually
+    // recommended.
+    const rtp = computeRouteToPoints(hand)
+    const currentRoute = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))!
+    expect(currentRoute.fanId).toBe(49)
+
+    const valueAfterDiscarding = (typeId: TileTypeId): number => {
+      const tile = hand.concealedTiles.find((t) => typeIdOfInstance(t) === typeId)!
+      const r = computeRouteToPoints({ ...hand, concealedTiles: hand.concealedTiles.filter((t) => t !== tile) })
+      return r.lockedInPoints + r.credibleSelected.reduce((sum, c) => sum + c.value, 0)
+    }
+    expect(valueAfterDiscarding('C2')).toBeLessThan(valueAfterDiscarding('C1'))
   })
 
   // CORRECTED, decisions.md #44: this test originally asserted flexibilityFeature
@@ -417,6 +427,44 @@ describe('computeBestMoveHint', () => {
     const routeFeature = hint.features.find((f) => f.title.includes('Half Flush'))!
     expect(routeFeature.detail).not.toMatch(/%/)
     expect(routeFeature.detail).toMatch(/it's still developing/)
+  })
+
+  // Live playtesting defect, decisions.md #46: the route-aware tie-break's
+  // own GUARD was wrong, not a new bug class. It disabled itself
+  // (`minimumPointsStatus === 'unknown'`) and fell through to pure
+  // efficiency whenever `crediblePointsTotal` sat below 8 — the ORDINARY
+  // pre-tenpai state (~53% of turns, decisions.md #37/#41), not a rare one.
+  // On this hand (dealer East, concealed 1m 1p 2p 5p5p 9p 5s 7s 8s 9s9s,
+  // exposed pung of 2 Characters), credible total is 7 of 8 (`'unknown'`),
+  // so the guard fired and efficiency alone recommended discarding 9
+  // Bamboo — one of the TWO tiles the same panel's own bullet named as
+  // still needed for All Pungs, its current route. Re-specified: the guard
+  // now disables route-aware ordering only when there's no NAMED current
+  // route (`isCurrentRouteCandidate` finds nothing) — the identical
+  // predicate `routeLeanFeature` already uses to decide whether to print
+  // the bullet at all. If the coach is willing to say "your current route
+  // is X," the tie-break must protect X's own tiles.
+  it('does not recommend a tile its own current-route bullet just named as needed (decisions.md #46)', () => {
+    const meldedPung: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('C2', 3), ownerSeat: 0 }
+    const hand: Hand = {
+      ...emptyHand(),
+      concealedTiles: [
+        ...idsFor('C1', 1), ...idsFor('D1', 1), ...idsFor('D2', 1), ...idsFor('D5', 2), ...idsFor('D9', 1),
+        ...idsFor('B5', 1), ...idsFor('B7', 1), ...idsFor('B8', 1), ...idsFor('B9', 2),
+      ],
+      melds: [meldedPung],
+    }
+    const context = { prevailingWind: 'east' as const, seatWind: 'east' as const }
+
+    const rtp = computeRouteToPoints(hand, context)
+    expect(rtp.minimumPointsStatus).toBe('unknown') // the exact condition the old, wrong guard keyed on
+    const currentRoute = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))!
+    expect(currentRoute.fanId).toBe(49) // All Pungs
+    expect(currentRoute.tilesNeeded).toContain('B9') // the tile the old bug recommended discarding
+
+    const hint = computeBestMoveHint(hand, context)!
+    expect(typeIdOfInstance(hint.recommendedDiscard)).not.toBe('B9')
+    expect(hint.features.some((f) => f.title.includes('All Pungs'))).toBe(true)
   })
 
   it('alternatives lists exactly rankDiscards(evaluateDiscards(hand)) minus the top pick, same order, each with a relativeScore in [0,1]', () => {

@@ -1570,6 +1570,18 @@ corrected to match. See each item's status.
     exactly at tenpai — item #37), so this guard can never fire on the tenpai branch; there is
     always an exact answer there.
 
+    ~~**This guard's OWN condition was wrong — see item #46 for the full account, kept there
+    deliberately (not edited away here) so the reasoning that caught it survives, and nobody
+    reinstates `minimumPointsStatus === 'unknown'` believing it was merely style.** Short form:
+    this conflated "no combination of credible routes reaches 8 points yet" with "no route is
+    worth protecting from THIS discard" — two different questions, and `'unknown'` answers only
+    the first. It also keys on a condition true for the ORDINARY pre-tenpai hand (~53% of turns,
+    items #37/#41), not a rare one — the guard disabled route protection almost exactly when a
+    mid-hand player needed it most, the opposite of what this item's own reasoning intended.
+    Re-specified, item #46, to `isCurrentRouteCandidate` finding nothing in `credibleSelected` —
+    the identical predicate `routeLeanFeature` (item #42/#43) already uses to decide whether to
+    print its "current route" bullet at all.~~ — **corrected, item #46 (2026-08-23).**
+
     **Implementation:** `routeAwareTieBreakValues` (`hints.ts`) computes the per-candidate value
     map (range-appropriate criterion + guard) and is exported; `rankDiscards` (`bots/policy.ts`)
     sorts by `legacyDiscardCompare` first (establishing the baseline the guard reads), applies
@@ -2175,6 +2187,14 @@ corrected to match. See each item's status.
     credible family's own probability without eliminating it, which is exactly the shape of the
     bug.
 
+    **SUPERSEDED — see item #46.** The `guard-fired` column above (53.5% overall) measured the
+    OLD, WRONG guard (`minimumPointsStatus === 'unknown'`) — item #46 found that guard's own
+    CONDITION was incorrect (conflating "no route reaches 8 yet" with "no route worth
+    protecting"), re-specified it, and re-ran this exact measurement against the corrected guard.
+    The `guard-fired` percentages above no longer describe what ships; the divergence-rate
+    MEASUREMENT METHOD (crediblePointsTotal vs credibleValueTotal, unaffected by the guard
+    question) is still valid and unchanged — see item #46 for the current numbers.
+
     **Item 3 — `routeLeanFeature`'s empty-`tilesNeeded` copy claimed "already structurally close"
     unconditionally.** True only for the ONE case the missing-pair fallback
     (decisions.md #40/#41, `estimateAllPungs`) was built for: four pung/kong-equivalent sets
@@ -2337,6 +2357,87 @@ corrected to match. See each item's status.
     historical `hints.test.ts` fixtures updated to the new copy's exact text (one pinned with an
     exact-string `toBe`, not a partial `toMatch`, since this is the copy the owner reviewed
     line-by-line); one new fixture for the #35 no-percentage rule.
+
+46. **`routeAwareTieBreakValues`' own GUARD condition was wrong — the recurring Best Move /
+    8-point-route inconsistency traced to its root cause, and it's the guard specified in item
+    #39, not a new bug class (2026-08-23).**
+
+    **The bug, live, dealer East, turn N:** concealed 1m 1p 2p 5p5p 9p 5s 7s 8s 9s9s, exposed pung
+    of 2 Characters. `computeRouteToPoints` on this hand: `crediblePointsTotal` 7 (of 8),
+    `minimumPointsStatus: 'unknown'`. Best Move recommended discarding 9 Bamboo — one of the TWO
+    tile types (`B9`, `D5`) the SAME panel's own bullet had just named as still needed for All
+    Pungs, its current route. The guard (item #39: `if (baseline.minimumPointsStatus ===
+    'unknown') return null`) fired, disabling route-aware ordering entirely and falling through
+    to pure efficiency — which has no concept of "don't discard a tile the coach just said this
+    hand needs."
+
+    **Root cause, in the owner's own words, preserved here because item #39's original guard
+    text alone doesn't make the error obvious:** the guard conflated "no route reaches 8 points
+    yet" (`minimumPointsStatus`, a STATEMENT ABOUT THE WHOLE HAND'S TOTAL) with "no route is
+    worth protecting from this discard" (a statement about ONE candidate's own tiles) — different
+    questions, and `'unknown'` answers only the first. A hand can sit at `'unknown'` (total below
+    8) while `credibleSelected` already names a single, real, `isCurrentRouteCandidate` route
+    worth 6+ points on its own — exactly this hand: All Pungs alone is 6 points at 44% before any
+    other family is even considered. Worse, `'unknown'` is not a rare pre-tenpai state to guard
+    against — item #46's own re-measurement below found it covers the LARGE majority of pre-tenpai
+    turns (the OLD guard's own 53.5% fire rate, item #44's table, now superseded) — so the guard
+    disabled route protection almost exactly when a beginner most needed it, backwards from its
+    own stated intent ("steering a beginner's discards toward a route the engine itself won't
+    vouch for is worse than staying efficiency-neutral").
+
+    **Fix:** re-specified to the SAME predicate `routeLeanFeature` (items #42/#43) already uses to
+    decide whether Best Move prints its "current route" bullet at all —
+    `isCurrentRouteCandidate` finding nothing in `baseline.credibleSelected`. The rule this
+    enforces: if the coach is willing to SAY "your current route is X," the tie-break must protect
+    X's own tiles; if the coach says nothing (no named route), staying efficiency-neutral remains
+    correct — the owner's ORIGINAL instruction behind item #39's guard was right, only the
+    CONDITION it was keyed on was wrong.
+
+    **A THIRD, independently-found instance of the exact same bug, in the fixture that started
+    the whole Strategy Coach phase.** `kickoffLiveHand` (KICKOFF-phase10-strategy-coach.md's own
+    origin-story hand: a 2C triplet, a 5B pair, eight isolated singles) has always recommended
+    discarding a 2C — the fixture's own long-standing doc comment frames this as "arithmetically
+    defensible but strategically premature," treated as accepted, expected behavior since
+    decisions.md #18's revert. It never was: the 2C triplet is this hand's ONLY contributor to
+    `credibleSelected` (All Pungs, fanId 49), and discarding a copy of it measurably drops that
+    route's own `value` (2.000 -> 1.333, the identical mechanism as the live hand above) — but
+    `crediblePointsTotal` here (6) never reaches 8 either way, so the OLD guard let the damage
+    through regardless, and nobody noticed because the fixture's own assertions never checked
+    route protection, only raw ukeire. Under the corrected guard, the recommendation moves to 1C
+    — a genuinely isolated single that costs the route nothing — confirmed directly (not assumed)
+    by comparing `credibleValueTotal` after discarding 2C vs. after discarding 1C. Fixture updated
+    accordingly; this is the SECOND historical fixture (after item #44's `D3`->`B8` one) found to
+    have been silently exhibiting a defect this session's own work was built to fix.
+
+    **Measured, not assumed — the SAME script as item #44
+    (`route-damage-tiebreak-measure.ts`, updated to check the CORRECTED guard, since the script's
+    own `guardFired` check previously mirrored the old, wrong condition), a FRESH 400-hand
+    self-play run, seeds [700000, 700400):**
+
+    | shanten | n | guard-fired (corrected) | NEW diverges from OLD (of scored) |
+    |---|---|---|---|
+    | 1 | 1,643 | 19.1% | **16.1%** |
+    | 2 | 1,150 | 9.1% | 17.0% |
+    | 3 | 634 | 2.7% | 18.3% |
+    | 4 | 211 | 0.5% | 11.9% |
+    | 5 | 29 | 3.4% | 3.6% |
+    | **overall** | **3,667** | **11.9%** | **16.4%** (531/3,230 scored) |
+
+    Two things this confirms directly, not by inference: (1) the guard-fire rate dropped from
+    53.5% (item #44's OLD, wrong guard) to **11.9%** — route-aware ordering now actually applies
+    to the large majority of pre-tenpai tied decisions, matching the fix's own intent; (2) the
+    divergence rate itself ROSE, from 10.5% to **16.4%** — expected, not a red flag: many more
+    decisions now reach the OLD-vs-NEW criterion comparison at all (guard firing far less often),
+    and the newly-included population is exactly the "total below 8 but a real route is being
+    threatened" cases the old guard used to hide from this measurement entirely. Same
+    non-independence caveat as items #37/#39/#44 (multiple decisions per hand, no error bar).
+
+    **Validation:** full engine suite green (590 tests, 1 pre-existing skip), typecheck clean
+    across all three workspaces. Two new/updated `hints.test.ts` fixtures: the live hand above
+    (asserts `minimumPointsStatus === 'unknown'` — the exact condition the old guard keyed on —
+    while the recommendation correctly avoids the named-needed tile), and `kickoffLiveHand`
+    rewritten to assert the corrected 1C recommendation plus the direct `credibleValueTotal`
+    damage comparison.
 
 ## Open follow-up work
 

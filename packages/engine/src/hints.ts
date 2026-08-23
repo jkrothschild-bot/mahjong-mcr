@@ -1026,20 +1026,45 @@ const TENPAI_LIVE_COUNT_WEIGHT = 1_000_000
 //   both before and after. See `credibleValueTotal`'s own doc comment below
 //   for the fix and the measured before/after divergence rate.
 //
-// GUARD: returns null (no route-aware ordering at all; caller falls back to
-// its existing efficiency-only tie-break) whenever the BASELINE candidate's
-// own resulting minimumPointsStatus is 'unknown' — steering a beginner's
-// discards toward a route the engine itself won't vouch for is worse than
-// staying efficiency-neutral (owner instruction). "Baseline" means
-// `candidates[0]` as the caller hands it in — rankDiscards always sorts by
-// its existing legacyDiscardCompare FIRST, so this checks what today's
-// (non-route-aware) pick would itself resolve to. 'unknown' is reachable
-// only pre-tenpai (computeRouteToPoints' own doc comment: bestCaseReachesMinimum
-// is non-null exactly at tenpai), so this guard can never fire on the
-// tenpai branch above — there is always an exact answer there. UNCHANGED by
-// decisions.md #44 — minimumPointsStatus is still the real, calibrated
-// crediblePointsTotal-based tri-state (items #37/#41); #44 only changes how
-// candidates are RANKED once this guard has already let ranking proceed.
+// GUARD, RE-SPECIFIED decisions.md #46 (the original #39 guard was WRONG —
+// see that item's own amendment for the full account, kept there
+// deliberately so nobody reinstates the old condition). Returns null (no
+// route-aware ordering at all; caller falls back to its existing
+// efficiency-only tie-break) whenever the BASELINE candidate's own
+// resulting hand has NO current route — `isCurrentRouteCandidate` finds
+// nothing in `credibleSelected` — the EXACT SAME predicate routeLeanFeature
+// (this file) already uses to decide whether Best Move prints its
+// "current route" bullet AT ALL. The rule this enforces: if the coach is
+// willing to SAY "your current route is X," the tie-break must also protect
+// X's own tiles; if the coach says nothing, staying efficiency-neutral is
+// still correct (owner's original instruction, unchanged) — there's no
+// named route to protect.
+//
+// The ORIGINAL guard (`minimumPointsStatus === 'unknown'`) checked a
+// DIFFERENT, wrong condition: "does ANY combination of credible routes
+// reach 8 points yet," not "is there a specific route worth protecting."
+// Those diverge constantly — `crediblePointsTotal` can sit below 8 (hence
+// 'unknown') while `credibleSelected` already names a real, single current
+// route worth 6+ points on its own (decisions.md #46's own live repro: total
+// 7 of 8, `minimumPointsStatus: 'unknown'`, yet All Pungs is unambiguously
+// `isCurrentRouteCandidate` at 44%). Worse, 'unknown' is the ORDINARY
+// pre-tenpai state, not a rare one (decisions.md #37/#41's own calibration:
+// ~53% of pre-tenpai turns) — the old guard disabled route protection almost
+// exactly when a mid-hand player most needs it, the opposite of "steering
+// toward a route the engine won't vouch for."
+//
+// "Baseline" means `candidates[0]` as the caller hands it in — rankDiscards
+// always sorts by its existing legacyDiscardCompare FIRST, so this checks
+// what today's (non-route-aware) pick would itself resolve to. Reachable at
+// ANY pre-tenpai shanten (unlike the old 'unknown'-keyed guard, this one is
+// NOT restricted to a state that only exists pre-tenpai) — but the TENPAI
+// branch above always has `computeWaits`-derived real waits and so always
+// finds a genuine live-tile answer of its own; this guard's own check
+// (`baseline.credibleSelected`) is only ever consulted from the pre-tenpai
+// branch below, so in practice it still never fires on the tenpai path.
+// decisions.md #44's own note stands: `minimumPointsStatus` itself is
+// UNCHANGED (still the real, calibrated tri-state, items #37/#41) — only
+// what this GUARD keys off of changed.
 //
 // credibleValueTotal (decisions.md #44): sums each credibleSelected
 // candidate's own `value` (completionProbability * points — already computed
@@ -1117,7 +1142,7 @@ export function routeAwareTieBreakValues(
   } else {
     const baselineTypeId = typeIdOfInstance(candidates[0]!.tile)
     const baseline = computeRouteToPoints(resultHandFor(representativeTileByType.get(baselineTypeId)!), context)
-    if (baseline.minimumPointsStatus === 'unknown') return null
+    if (!baseline.credibleSelected.some((c) => isCurrentRouteCandidate(c, baseline))) return null
 
     valueByType.set(baselineTypeId, credibleValueTotal(baseline))
     for (const [typeId, tile] of representativeTileByType) {
