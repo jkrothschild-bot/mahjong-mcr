@@ -1625,6 +1625,15 @@ corrected to match. See each item's status.
     requiring the recommended discard's own `route.shanten` stay within margin of its own
     `resultingShanten`; `RouteRow.viable` itself (the table's own display) is unchanged — still
     group-wide, per `kickoffLiveHand`'s existing, deliberately-preserved fixture.
+
+    **AMENDED, item #44 (2026-08-23):** the PRE-TENPAI ranking criterion this item shipped
+    (`crediblePointsTotal`) turned out to be a flaw in this item's OWN spec, not a later coding
+    error — a set-membership sum, blind to how close a qualifying family actually is, so it
+    cannot detect a discard that damages an already-credible family's own probability without
+    eliminating it. Re-specified to `credibleValueTotal` (probability-weighted) — see item #44
+    for the full account, the live repro, and the measured before/after divergence rate (10.5%
+    of scored pre-tenpai ties). The TENPAI criterion this item shipped (live accepting tiles,
+    then best real score) is UNCHANGED and was never in question.
 40. **`estimateAllPungs` silently withheld a 0-shanten estimate — a tilesNeeded-naming failure
     used as a distance proxy, not a rulebook question (2026-08-22).** Found from a real exported
     live hand (East round, hand 4, seat 0): concealed West Wind x3, 1 Dots, Red Dragon, with
@@ -2047,6 +2056,288 @@ corrected to match. See each item's status.
     `hints.test.ts` fixture on the item #42 live hand (`crediblePointsTotal === 7`, detail matches
     `Credible total so far: 7 of 8.`).
 
+44. **A third round on the same class of bug (#42/#43): a live hand where Best Move recommended
+    breaking its own named route, one bullet claimed a route the 8-point tab didn't recognize,
+    and a second, deeper flaw — the tie-break literally cannot see route damage — turned out to
+    be a gap in the original #39 spec, not a coding error (2026-08-23).**
+
+    **The bug, live, turn 1:** dealer East, hand 5m 8m 3p 4p 6p 9p 3s 6s 8s8s8s 9s West-Wind
+    Green-Dragon — a CONCEALED pung of 3 Bamboo (8s), no melds declared. Best Move recommended
+    discarding 8 Bamboo — breaking the hand's only pung — with bullet 1 naming All Pungs as the
+    current route (directly contradicted by its own recommended discard) and bullet 2 saying
+    "Keeps Seven Pairs alive" (Seven Pairs sits at shanten 5, nowhere near credible). Three
+    compounding defects, plus a fourth flagged for a ruling:
+
+    **Item 1 — `flexibilityFeature` was never grounded, the same gap #42 fixed for
+    `routeLeanFeature` one bullet up.** It read `routeTable` (shanten SHAPES — Standard / Seven
+    Pairs / Thirteen Orphans) and fired whenever the recommended discard's own per-shape shanten
+    sat within `VIABLE_ROUTE_SHANTEN_MARGIN` of its `resultingShanten` — a pure EFFICIENCY signal,
+    entirely independent of whether the named shape's Stage 3 fan (`credibleSelected`) is
+    actually priced right now. On the live hand, Standard and Seven Pairs both sit at shanten 5 —
+    `viableSpecial` passes — while `computeRouteToPoints` places Seven Pairs nowhere near
+    `SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX` (1) and `RouteToPointsTab.tsx` would label it "Ceiling
+    only," never "Current route." Decisions.md #42's own ruling — the coach never states a
+    direction it can't price — applies exactly the same way here.
+
+    **Fix:** `flexibilityFeature` now takes the caller's own `routeToPoints` (`RouteToPointsResult`)
+    and additionally filters `viableSpecial` down to shapes whose Stage 3 fanId is
+    `isCurrentRouteCandidate` (the SAME shared predicate #43 built, via a new
+    `SPECIAL_SHAPE_FAN_ID` shape→fanId map: `sevenPairs` → 19). `thirteenOrphans` is deliberately
+    OMITTED from that map — fan 7 (88pts) has no Stage 3 estimator at all, so the lookup can never
+    match it and the feature can never claim to keep it "alive," the same silence-not-fallback
+    posture as the missing chow-family estimators (#42/#43). Two existing fixtures had to be
+    corrected once measured against the real predicate rather than assumed: `kickoffLiveHand`'s
+    own Seven Pairs candidate turns out to have NEVER been credible either
+    (`isCurrentRouteCandidate` false, shanten 4) — the "still names the Seven Pairs route" test
+    was asserting an overclaim that predates this pass and is now corrected to assert silence,
+    with the route TABLE's own shanten display confirmed unchanged. The other existing fixture
+    ("does not claim to keep a route alive...") is addressed together with item 2 below, since its
+    own recommended discard changed too.
+
+    **Audit of every remaining `HintFeature` producer, so this doesn't need a fourth round:**
+    `HintFeature` has exactly three producers in the whole codebase (`grep -r HintFeature
+    packages/` — one file, `hints.ts`) — `isolationFeature`, `routeLeanFeature`, and
+    `flexibilityFeature`. `routeLeanFeature` was fixed in #42/#43. `flexibilityFeature` is fixed
+    here. `isolationFeature` makes NO route/fan claim at all — "no neighbouring tiles... no second
+    copy" is a raw tile-structure fact about the discarded tile itself, not a direction the coach
+    is recommending pursuing, so it needs no pricing and is confirmed safe as-is. All three
+    producers are now accounted for.
+
+    **Item 2 — THE TIE-BREAK CANNOT DETECT ROUTE DAMAGE, a flaw in the original #39 spec, not a
+    coding error (owner's own framing).** `routeAwareTieBreakValues`' pre-tenpai criterion,
+    `crediblePointsTotal`, is a set-MEMBERSHIP sum: once a family's `completionProbability`
+    clears zero and passes `passesCredibilityGate`, its FULL points count toward the total,
+    regardless of how close it actually is. Discarding the third 8s (breaking the pung to a bare
+    pair) leaves All Pungs still qualifying — `completionProbability` drops 0.22 -> 0.11, but
+    stays nonzero and the family is ungated (not one of the three families #37/#41 actually gate)
+    — so it still contributes its full 6 points; Dragon Pung, untouched by the discard, still
+    contributes 2; `crediblePointsTotal` reads exactly 8 before AND after breaking the pung.
+    Verified directly (`computeRouteToPoints` on both hands): identical.
+
+    **Fix:** re-specified the pre-tenpai criterion to `credibleValueTotal` — `lockedInPoints +
+    sum(credibleSelected.value)`, using each `FanTargetEstimate`'s own already-computed `value`
+    (`completionProbability * points`) instead of raw `points`. Locked-in fans stay undiscounted
+    (already certain — matches how a 'locked' `FanTargetEstimate`'s own `value` already equals its
+    `points`). Same `credibleSelected` membership/gate as before — ONLY the per-candidate
+    contribution changed, from "counted fully once qualifying" to "counted by how close it
+    actually is." Scoped to the PRE-TENPAI branch only, per instruction — the TENPAI branch
+    (shanten 0) uses a completely different, already-exact criterion (live accepting tiles, then
+    best real score — computeWaits/scoreHand, decisions.md #39) that this doesn't touch and was
+    never in question.
+
+    **Confirmed on the live hand:** under the OLD criterion, discarding 8s scored `crediblePointsTotal
+    8`, tied with 7 other candidates that don't touch the pung (C5/D3/D4/D6/D9/B3/B9 all also
+    score 8) — the tie-break genuinely could not distinguish "break the pung" from "discard a
+    harmless single," and fell back to raw ukeire, which happened to make 8s the unique highest
+    (93 outs) and therefore the winner. Under the NEW criterion, discarding 8s scores
+    `credibleValueTotal 1.333` (All Pungs' own value dropped from 1.333 to 0.667) — BELOW every
+    pung-preserving candidate's 2.000 — so the recommendation flips to West Wind (a genuinely
+    isolated single that damages nothing). Verified directly against the real
+    `computeBestMoveHint`: `headline` changes from "Strongest discard available" to "Lowest-value
+    singleton," matching the tile's real isolation status.
+
+    **A second, independent instance of the SAME bug found while fixing the first:** the existing
+    `hints.test.ts` fixture for flexibilityFeature's own #39-era shanten-margin check (a hand with
+    4 pairs-toward-pungs plus assorted singles) had ALSO been silently exhibiting this defect —
+    its OLD recommended discard, D3, ties on `crediblePointsTotal` (8) with 4 other candidates
+    including the fixture's own genuine pairs (B5, B6), and legacy type-order arbitrarily broke
+    the tie toward D3 — costing a real pair-toward-pung with no signal against it. Under the NEW
+    criterion the recommendation correctly moves to B8 (a true single, costing no pair for either
+    Standard or Seven Pairs — B8's own Seven Pairs shanten, 2, ties for the group's BEST, unlike
+    D3's 3). This wasn't a hand constructed to prove the fix; it was ALREADY in the test suite for
+    an unrelated reason and turned out to be a second live instance once measured — evidence this
+    isn't a narrow, rare case. Fixture updated to reflect the corrected (and now provably better)
+    recommendation.
+
+    **Measured, not assumed
+    (`validation/src/selfplay/route-damage-tiebreak-measure.ts`, a FRESH 400-hand self-play run,
+    seeds [500000, 500400), `BOT_PRESETS.balanced` both sides — comparing the OLD and NEW
+    criteria against each other on the SAME real `computeRouteToPoints` calls, scoped to
+    PRE-TENPAI genuine ties only per the fix's own scope):**
+
+    | shanten | n | guard-fired (`unknown` status) | NEW diverges from OLD (of scored) |
+    |---|---|---|---|
+    | 1 | 1,430 | 59.7% | **13.9%** |
+    | 2 | 1,052 | 54.0% | 11.0% |
+    | 3 | 677 | 46.8% | 8.1% |
+    | 4 | 222 | 34.7% | 3.4% |
+    | 5-6 | 25 | too small (n<25) to read | — |
+    | **overall** | **3,406** | **53.5%** | **10.5%** (167/1,584 scored) |
+
+    Roughly 1 in 9 pre-tenpai tied decisions where ranking actually applies (the guard didn't
+    fire) gets a DIFFERENT top recommendation under the corrected criterion — not a rare edge
+    case, concentrated at 1-2 shanten where genuine multi-family ties are most common. Diverging
+    does not by itself prove every flip is a "fix" in the sense of being strictly better (no
+    outcome-based win-rate comparison was run this pass — that would need a full self-play
+    replay under each criterion, a larger undertaking not requested), but the MECHANISM measured
+    directly on the two demonstrated hands above (route damage no longer invisible) generalizes:
+    `credibleValueTotal` cannot equal `crediblePointsTotal` on a hand where a discard reduces some
+    credible family's own probability without eliminating it, which is exactly the shape of the
+    bug.
+
+    **Item 3 — `routeLeanFeature`'s empty-`tilesNeeded` copy claimed "already structurally close"
+    unconditionally.** True only for the ONE case the missing-pair fallback
+    (decisions.md #40/#41, `estimateAllPungs`) was built for: four pung/kong-equivalent sets
+    already complete, nothing left to do but wait on a lone single. On the live hand, All Pungs'
+    `tilesNeeded` is ALSO empty — but because NOTHING is at count 2 anywhere and only 1 of 4
+    required sets is complete (`completeSets !== 4`, the fallback never triggers) — meaning
+    UNNAMEABLE, not near: All Pungs is genuinely 6-shanten of 8 worst-case
+    (`completionProbability` 0.22).
+
+    **Fix:** the empty-`tilesNeeded` branch now reports `candidate.completionProbability` directly
+    — "no single tile type stands out yet (about N% of the way there)" — the exact shanten-derived
+    number the estimator already computed, correct whichever end of the range it falls on (this
+    branch is reachable at genuinely high probability too, e.g. a 0-shanten hand the missing-pair
+    fallback still doesn't cover — decisions.md #41's own doc comment already flags that gap as
+    open), rather than a hardcoded assumption that only held for one specific historical case.
+
+    **Item 4 — flagged for a ruling, NOT implemented this pass (instruction: propose, don't
+    build):** `routeLeanFeature`'s "Credible total so far: N of 8" clause (decisions.md #43's own
+    copy addition) sums RAW points across `credibleSelected` with no probability weighting — on
+    the live hand, All Pungs (6pts @ 22%) plus Dragon Pung (2pts @ 33%) reads "8 of 8," presented
+    to a beginner on turn 1 as though the hand were essentially done. Directly related to decisions.md
+    #43's own finding that the 7 UNGATED Stage 3 families (everything except Seven Pairs/Flush/
+    Simples-Honors) carry the large majority of what stays 'reachable' pre-tenpai — this specific
+    failure mode (a fully-priced-looking total built from barely-started fragments) is a natural,
+    frequent consequence of that same structural fact, not a rare edge case.
+
+    Three options considered, not decided:
+    - **(a) Swap the clause to `credibleValueTotal`** (the exact number item 2 above already
+      built for the tie-break). Cheapest to implement — zero new formula — but risks the EXACT
+      thing decisions.md #35 already warns against: it blends `completionProbability * points`
+      across potentially MIXED `probabilityBasis` candidates ('shanten' and 'heuristic') into one
+      fractional number presented as if uniformly precise, and a non-integer "point total" has no
+      referent in real MCR scoring (every real score is a whole number) — arguably swaps one
+      confusion for another, not obviously an improvement in what a BEGINNER reads off it.
+    - **(b) Show it as a qualified integer, not a second number** — keep `crediblePointsTotal`
+      (still a real, whole, meaningful ceiling) but append a plain-language nearness qualifier
+      (e.g. naming the least-complete contributing family, or a coarse "still early" /
+      "developing" / "close" tier) rather than a second numeric total.
+    - **(c) Show two numbers side by side, mirroring RouteToPointsTab's own EXISTING pattern** —
+      that tab already shows `crediblePointsTotal` ("Current best route") alongside
+      `bestCaseTotal` ("Absolute ceiling") as two clearly-labeled numbers, not one blended figure.
+      Best Move's single bullet could show "8 pts if it all comes together" next to a
+      probability-qualified aside, reusing vocabulary a player has already seen in the other tab
+      rather than inventing new UI language for one bullet.
+
+    **RULING (owner, 2026-08-23): option (b).** (a) is DISQUALIFIED, not merely deprioritized —
+    `credibleValueTotal` blends `completionProbability` across potentially mixed
+    `probabilityBasis` families into one displayed figure, exactly what decisions.md #35 forbids;
+    same reasoning the owner already applied rejecting probability-weighting for `bestCaseTotal`
+    itself (item #37's own doc comment). (c) rejected as scope-creep, not wrong: it duplicates
+    what `RouteToPointsTab` already shows in full — Best Move's bullet is one clause, not a
+    second panel.
+
+    **Also ruled: the clause was misnamed.** "Credible total so far" implies BANKED progress;
+    what's actually banked is `lockedInPoints` (zero on the live hand — nothing was banked at
+    all, despite the "so far" wording). The reworded copy must say what the number MEANS — a
+    total IF the credible routes land, not a running score — and add nearness sourced from the
+    estimates' OWN existing distances (`completionProbability`, already computed, no new scale
+    invented), not a qualitative tier requiring its own calibration. Copy drafted separately (not
+    wired in yet, pending review) — see the session's own working notes; will be recorded here
+    once implemented.
+
+    **`credibleValueTotal`'s own #35 exemption, made explicit (so this doesn't get silently
+    "fixed" into a #35 violation, or deleted as one, by a future session that finds it and has to
+    guess):** `credibleValueTotal` (item 2 above) already does the EXACT blend option (a) was
+    just disqualified for — sums `value` (`completionProbability * points`) across
+    `credibleSelected`, mixing `probabilityBasis` freely. This is DEFENSIBLE, unlike option (a),
+    for exactly one reason: it is NEVER RENDERED. It exists solely as
+    `routeAwareTieBreakValues`' own internal ordering key (decisions.md #39/#44), comparing
+    candidates within ONE hand's own tied-discard group — a private sort key, not a number any
+    player ever sees. The same doc-comment note now lives directly on `credibleValueTotal` itself
+    in `hints.ts`. If a future session ever wants to DISPLAY this number — for this bullet, for
+    the 8-point tab, anywhere — it must revisit decisions.md #35 first; this exemption is scoped
+    to "internal ranking key only" and does not carry over to a display context.
+
+    **Validation:** full engine suite green (581 tests, 1 pre-existing skip), full UI suite green
+    on the `packages/ui/src/hints/**` scope this change touches (39/39), typecheck clean across
+    all three workspaces. Five new/updated `hints.test.ts` fixtures: the live hand's three
+    defects each pinned directly (no-damage discard, no ungrounded Seven-Pairs bullet, correct
+    distance copy), plus the two corrected historical fixtures above.
+
+45. **Item #44 item 4's copy, implemented — three review rounds, each catching a real defect,
+    not style polish (2026-08-23).**
+
+    **Final wording, `routeLeanFeature` (`hints.ts`):**
+    ```
+    ${points} point(s) if it comes together — ${N} tile type(s) still stand(s) in the way.
+    That clears the 8-point minimum, at ${total} — ${nearness}.
+    ```
+    or, when `crediblePointsTotal < MINIMUM_POINTS_TO_WIN`:
+    ```
+    ...That takes your credible total to ${total} of 8 — ${nearness}.
+    ```
+    where `nearness` is `it's about ${pct}% there` for a `'shanten'`-basis candidate, or `it's
+    still developing` for `'heuristic'`-basis — IDENTICAL wording in both the clears/doesn't-clear
+    branches (see round 3 below for why). When `lockedInPoints > 0`, prefixed with `${N} of those
+    already locked in; `.
+
+    **Round 1 (own-review, before the owner saw the copy) caught two bugs in the very first
+    draft:** (a) "Credible total so far" implies BANKED progress — what's actually banked is
+    `lockedInPoints` (zero on the item #44 live hand, despite "so far" implying otherwise); (b)
+    an early version of the nearness aside picked whichever `credibleSelected` member had the
+    HIGHEST `completionProbability`, independent of which fan `routeLeanFeature`'s own first
+    clause had already named — on the live hand this named Dragon Pung (33%) in the SAME bullet
+    that had just named All Pungs as the current route two sentences earlier. Fixed: the nearness
+    clause now always describes the SAME `candidate` the bullet's title already names, never a
+    separately-selected "closest" pick.
+
+    **Round 2 (owner review) caught the #35 HARD RULE the first draft violated silently:** all
+    three worked examples in that draft happened to land on `'shanten'`-basis families (All
+    Pungs, Seven Pairs, Dragon Pung), so `Math.round(completionProbability * 100)` was called
+    unconditionally with no `probabilityBasis` gate — six of the ten Stage 3 families are
+    `'heuristic'`-basis (Half/Full Flush 22/50, Prevalent/Seat Wind 60/61, All Simples/No Honors
+    68/76), and decisions.md #35 forbids treating their `completionProbability` as a precise,
+    displayable number. Fixed: `nearness` gates on `candidate.probabilityBasis` explicitly —
+    number only for `'shanten'`, fixed qualitative wording (`it's still developing`) for
+    `'heuristic'`, never a number. Pinned by a new fixture (Half Flush lean hand,
+    `probabilityBasis: 'heuristic'`, confirmed the actual `isCurrentRouteCandidate`) asserting
+    the rendered detail contains no `%` character at all.
+
+    **Round 3 (owner review, twice) caught an arithmetic framing bug, then a wording bug in the
+    fix for it:** (a) "N of 8" reads wrong once N exceeds 8 — real, not hypothetical: three of
+    the four worked examples landed on `crediblePointsTotal` values of 10, 14, and 25. Fixed by
+    branching the total's own lede on `crediblePointsTotal >= MINIMUM_POINTS_TO_WIN` ("clears the
+    minimum, at N" vs. "takes your credible total to N of 8") rather than always dividing by 8.
+    (b) The FIRST fix for (a) added a concessive — "though it's only N% there" — to the
+    clears-branch, to surface the tension between "clears the minimum" and "still far off." This
+    broke twice more, independently: it read backwards at high probability ("though it's only
+    about 86% there" implies 86% is disappointing, when it isn't), and combined with the
+    `lockedInPoints` prefix it produced "; though ..." — "though" directly after a semicolon,
+    broken grammar. Rather than patch either with a magnitude threshold (which would have been
+    exactly the kind of uncalibrated new scale decisions.md #35/#44's own reasoning already
+    rejects), the concessive was DROPPED entirely: `nearness` reads identically regardless of
+    which total-lede branch fired. The tension between "clears the minimum" and "the named fan
+    itself is still far off" is left implicit in the two clauses sitting next to each other,
+    not asserted as a value judgment in the copy.
+
+    **Five worked cases, all from real `computeRouteToPoints` output (no invented numbers):**
+
+    | # | Hand shape | Fan (basis) | Numbers | Rendered detail |
+    |---|---|---|---|---|
+    | 1 | item #44's live hand | All Pungs (shanten) | 6pt/22%/locked 0/total 8 | *"6 points if it comes together — no single tile type stands out yet. That clears the 8-point minimum, at 8 — it's about 22% there."* |
+    | 2 | 6 pairs + 2 singles, near-tenpai | Seven Pairs (shanten) | 24pt/86%/locked 0/total 25 | *"24 points if it comes together — 2 tile types still stand in the way. That clears the 8-point minimum, at 25 — it's about 86% there."* |
+    | 3 | 2 exposed dragon pungs | All Pungs (shanten) | 6pt/56%/locked 4/total 10 | *"6 points if it comes together — 1 tile type still stands in the way. That clears the 8-point minimum, at 10 — 4 of those already locked in; it's about 56% there."* |
+    | 4 | 8 Characters + 2 Red Dragon + 1 offending Dots | Half Flush (**heuristic**) | 6pt/locked 0/total 14 | *"6 points if it comes together — 1 tile type still stands in the way. That clears the 8-point minimum, at 14 — it's still developing."* |
+    | 5 | one lone concealed dragon, honor-free otherwise | No Honors (heuristic) | 1pt/locked 0/total 1 | *"1 point if it comes together — 1 tile type still stands in the way. That takes your credible total to 1 of 8 — it's still developing."* |
+
+    Case 5 was added unprompted, specifically because cases 1-4 all happened to clear the
+    minimum (crediblePointsTotal >= 8) and none exercised the "doesn't clear" branch — verifying
+    a branch no example naturally reaches is exactly the kind of thing worth doing before
+    wiring in, not after.
+
+    **Also fixed while touching these lines (grammar, not requested, low-risk):**
+    `points`/`point` and `stand`/`stands` singular agreement — the original code always used the
+    plural form regardless of count (`1 points`, `1 tile type still stand`). Case 5 above is what
+    surfaced it.
+
+    **Validation:** full engine suite green (589 tests, 1 pre-existing skip), full UI suite green
+    on `packages/ui/src/hints/**` (40/40), typecheck clean across all three workspaces. Two
+    historical `hints.test.ts` fixtures updated to the new copy's exact text (one pinned with an
+    exact-string `toBe`, not a partial `toMatch`, since this is the copy the owner reviewed
+    line-by-line); one new fixture for the #35 no-percentage rule.
+
 ## Open follow-up work
 
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually
@@ -2061,6 +2352,15 @@ corrected to match. See each item's status.
   viable candidate at all" bucket, 11.1% of tenpai silence) but is not the headline explanation.**
   Still worth closing on its own merits — a chow-shaped hand simply has nothing to show, ever,
   regardless of lockedInFans. Also tracked in `OPEN-WORK.md §B` for cross-area visibility.
+- **No Stage 3 estimator exists for Thirteen Orphans either** (fan 7, 88pts — found during item
+  #44's `flexibilityFeature` audit, 2026-08-23). `flexibilityFeature` can name Seven Pairs as a
+  priced route (Stage 3 fanId 19) but can NEVER name Thirteen Orphans, no matter how close a hand
+  gets, since nothing prices it — silence, not a fallback claim, per decisions.md #42's ruling,
+  but a real coverage gap: Thirteen Orphans is a genuinely playable, high-value (88pts, clears the
+  minimum alone by a wide margin) route the coach currently has nothing to say about. Lower
+  priority than the chow fans above (Thirteen Orphans hands are rarer and more recognizable to a
+  player once shanten is low, per the route table's own always-shown shanten numbers) but named
+  explicitly so it isn't rediscovered from scratch.
 - ~~**Highest priority, a live scoring regression:** revert `exclusions.ts`'s `[4,56]`/`[6,56]`/
   `[7,56]`/`[12,56]`/`[19,56]`~~ — **done, item #32(a) (2026-08-06).**
 - ~~Add a test asserting every `exclusions.ts` entry carries a rulebook citation~~ — **done, item

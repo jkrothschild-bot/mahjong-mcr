@@ -217,7 +217,9 @@ Do not restate these here; follow the link.
   Pure Straight (28, 16pts), Three-Suited Terminal Chows (29, 16pts), Pure Shifted Chows
   (30, 16pts), Mixed Straight (39, 8pts), Mixed Triple Chow (41, 8pts). Named explicitly so a
   future pass doesn't build `estimateAllChows` (fan 63, only 2 points — can never carry a
-  route alone) and call the gap closed.**
+  route alone) and call the gap closed.** **Also (item #44, 2026-08-23): no Stage 3 estimator
+  for Thirteen Orphans either (fan 7, 88pts) — `flexibilityFeature` can never name it as a
+  priced route, lower priority than the chow fans but named so it isn't rediscovered.**
 - **Validation harness** — `KICKOFF-validation-harness.md § What's actually still open` (5
   items, overlapping the above). Plus **Stage 2 CI integration, gating every push — specified,
   not started** (`CLAUDE.md`).

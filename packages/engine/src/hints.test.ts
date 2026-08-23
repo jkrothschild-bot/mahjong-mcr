@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chooseDiscard, rankDiscards } from './bots/policy.js'
-import { computeBestMoveHint, computeHandPlan, computeRouteToPoints, deriveOneLinerReason } from './hints.js'
+import { computeBestMoveHint, computeHandPlan, computeRouteToPoints, deriveOneLinerReason, isCurrentRouteCandidate } from './hints.js'
 import { emptyHand, type Hand } from './hand.js'
 import type { Meld } from './meld.js'
 import { evaluateDiscards } from './tile-efficiency.js'
@@ -119,10 +119,23 @@ describe('computeBestMoveHint', () => {
     expect(top.ukeire.totalCount - c1.ukeire.totalCount).toBe(3)
   })
 
-  it('still names the Seven Pairs route (the old shapeNote\'s job) on the live hand, now via features/routeTable', () => {
+  // CORRECTED, decisions.md #44: this test originally asserted flexibilityFeature
+  // still claimed "Keeps Seven Pairs alive" here (the old shapeNote's
+  // job) — but Seven Pairs sits at shanten 4 on this hand, nowhere near
+  // SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX (1), so it never clears
+  // computeRouteToPoints' own credibility gate and was never a priced route
+  // — the SAME ungrounded-claim defect #42/#43 fixed for routeLeanFeature,
+  // found one bullet down. The route TABLE's own shanten numbers are
+  // unaffected (still shown, per the fixture's own doc comment above) —
+  // only the PROSE claim is now gated on isCurrentRouteCandidate.
+  it('shows Seven Pairs\' real shanten in the route table, but no longer claims to keep it alive since it is not a credible route', () => {
     const hint = computeBestMoveHint(handWith(kickoffLiveHand()))!
-    expect(hint.features.some((f) => `${f.title} ${f.detail}`.match(/Seven Pairs/))).toBe(true)
-    expect(hint.features.some((f) => `${f.title} ${f.detail}`.match(/dead weight/))).toBe(true)
+    const sevenPairsRow = hint.routeTable.find((r) => r.shape === 'sevenPairs')!
+    expect(sevenPairsRow.shanten).toBe(4)
+    expect(sevenPairsRow.viable).toBe(true) // group-wide table signal, unchanged
+
+    expect(computeRouteToPoints(handWith(kickoffLiveHand())).credibleSelected.some((c) => c.fanId === 19)).toBe(false)
+    expect(hint.features.some((f) => `${f.title} ${f.detail}`.match(/Seven Pairs/))).toBe(false)
   })
 
   // A pair-heavy hand at 2-shanten. Was originally Stage 1's own §1e
@@ -153,31 +166,40 @@ describe('computeBestMoveHint', () => {
   // X alive" prose on RouteRow.viable alone — a GROUP-wide signal ("could
   // SOME tied candidate still reach this shape reasonably") that can stay
   // true even when the RECOMMENDED discard's own number for that shape is
-  // nowhere close. This hand's tied group has 5 distinct types at
-  // std-1-shanten; the highest-ukeire one (D3) sits at sevenPairs 3-shanten
-  // for itself, while a DIFFERENT tied candidate (B8 or D2) reaches
-  // sevenPairs 2-shanten, which is all `viable` used to check — producing
-  // "Keeps Seven Pairs alive" on a route the recommended discard had
-  // actually fallen behind on (independently, the 8-point route tab would
-  // exclude the same fan as ceiling-only under its own credibility gate).
-  // The table's own `viable` flag is UNCHANGED (still group-wide, still
-  // true here — see kickoffLiveHand above for why that stays correct for
-  // the table); only the prose now also requires the recommended discard's
-  // OWN route.shanten to be within margin of ITS OWN resultingShanten.
-  it('does not claim to keep a route alive that the recommended discard has itself fallen behind on', () => {
+  // nowhere close. The table's own `viable` flag is UNCHANGED (still
+  // group-wide, still true here); only the prose now also requires the
+  // recommended discard's OWN route.shanten to be within margin of ITS OWN
+  // resultingShanten. (See kickoffLiveHand's own fixture above for why
+  // group-wide `viable` staying true is correct for the TABLE's display.)
+  //
+  // UPDATED, decisions.md #44: this hand's own RECOMMENDED discard changed
+  // from D3 to B8 — a second, independent instance of #44's tie-break fix
+  // (crediblePointsTotal, set-membership only, tied D3/B5/B6/B8/D2 all at 8
+  // and fell back to raw type-order, arbitrarily picking D3 — which costs a
+  // real pair-toward-pung). The value-weighted criterion correctly prefers
+  // B8: it costs no pair for EITHER Standard or Seven Pairs (B8's own Seven
+  // Pairs shanten, 2, ties for the group's best, unlike D3's 3) — so this
+  // fixture no longer demonstrates a discard that's "fallen behind" its own
+  // group; it demonstrates the tie-break no longer PICKING one that falls
+  // behind. Seven Pairs still isn't a CREDIBLE route either way (shanten 2
+  // is still worse than SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX, 1) — the prose
+  // assertion below is now guaranteed by decisions.md #44's
+  // isCurrentRouteCandidate gate regardless of which discard wins.
+  it('the route-damage-aware tie-break picks a discard that costs no pair, and the prose stays silent on the still-uncredible Seven Pairs route', () => {
     const hand = handWith([
       ...idsFor('B2', 2), ...idsFor('B5', 2), ...idsFor('B6', 2), ...idsFor('B7', 1), ...idsFor('B8', 1),
       ...idsFor('C7', 1), ...idsFor('C8', 1), ...idsFor('C9', 1),
       ...idsFor('D2', 1), ...idsFor('D3', 2),
     ])
     const hint = computeBestMoveHint(hand)!
-    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('D3')
+    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('B8')
 
     const sevenPairsRow = hint.routeTable.find((r) => r.shape === 'sevenPairs')!
-    expect(sevenPairsRow.shanten).toBe(3) // D3's OWN number — 2 behind Standard's 1
-    expect(sevenPairsRow.viable).toBe(true) // group-wide flag stays true — table display is unchanged
+    expect(sevenPairsRow.shanten).toBe(2) // B8's OWN number — ties for the group's best, not behind it
+    expect(sevenPairsRow.viable).toBe(true) // group-wide flag — table display is unchanged
 
-    // ...but the prose must not appeal to it.
+    expect(computeRouteToPoints(hand).credibleSelected.some((c) => c.fanId === 19)).toBe(false)
+    // ...and the prose must not appeal to it.
     expect(hint.features.some((f) => /Seven Pairs/.test(`${f.title} ${f.detail}`))).toBe(false)
   })
 
@@ -223,12 +245,14 @@ describe('computeBestMoveHint', () => {
     expect(`${routeFeature!.title} ${routeFeature!.detail}`).not.toMatch(/chow/i)
   })
 
-  // decisions.md #43's copy addition: the named fan's own points (6, All
-  // Pungs) clear the 8-point minimum only 2.5% of the time on their own
-  // (#43's own measurement) — the bullet must also carry the hand's real
-  // running total (crediblePointsTotal: 0 lockedInPoints + 6 All Pungs + 1
-  // No Honors, locked) so a beginner reading "6 points" doesn't mistake the
-  // named fan alone for the whole case.
+  // decisions.md #43's copy addition, REWRITTEN #45: the named fan's own
+  // points (6, All Pungs) clear the 8-point minimum only 2.5% of the time
+  // on their own (#43's own measurement) — the bullet must also carry the
+  // hand's real running total (crediblePointsTotal: 0 lockedInPoints + 6
+  // All Pungs + 1 No Honors, locked) so a beginner reading "6 points"
+  // doesn't mistake the named fan alone for the whole case. Total (7) sits
+  // BELOW the 8-point minimum here, so this also pins the "takes your
+  // credible total to N of 8" branch, not the "clears the minimum" one.
   it('names the credible running total alongside the fan\'s own points', () => {
     const meldedPung: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('B3', 3), ownerSeat: 0 }
     const hand: Hand = { ...emptyHand(), concealedTiles: chowLookingButPungRoutedHand(), melds: [meldedPung] }
@@ -236,7 +260,9 @@ describe('computeBestMoveHint', () => {
 
     const hint = computeBestMoveHint(hand)!
     const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))!
-    expect(routeFeature.detail).toMatch(/Credible total so far: 7 of 8\./)
+    expect(routeFeature.detail).toBe(
+      "6 points if it comes together — 2 tile types still stand in the way. That takes your credible total to 7 of 8 — it's about 44% there.",
+    )
   })
 
   // Correction, decisions.md #43: the first version of this fix read
@@ -303,6 +329,94 @@ describe('computeBestMoveHint', () => {
 
     const hint = computeBestMoveHint(hand)!
     expect(hint.features.some((f) => /leans toward|locked in/.test(f.title))).toBe(false)
+  })
+
+  // Live playtesting defect, decisions.md #44 — a SECOND round on the same
+  // class of bug #42/#43 fixed, found on a fresh live hand: dealer East,
+  // turn 1, hand 5m 8m 3p 4p 6p 9p 3s 6s 8s8s8s 9s West-Wind Green-Dragon (a
+  // CONCEALED pung of 3 Bamboo, no melds declared). Best Move recommended
+  // discarding 8 Bamboo — breaking the hand's only pung — while bullet 1
+  // named All Pungs as the current route (contradicting its own recommended
+  // discard) and bullet 2 said "Keeps Seven Pairs alive" (Seven Pairs sits
+  // at shanten 5, nowhere close to credible). Three compounding defects,
+  // fixed together:
+  //   1. flexibilityFeature was never grounded in credibleSelected — it read
+  //      routeTable's shanten-margin signal alone, the same class of
+  //      ungrounded claim #42 fixed for routeLeanFeature one bullet up.
+  //   2. routeAwareTieBreakValues' pre-tenpai criterion (crediblePointsTotal)
+  //      is a set-MEMBERSHIP sum, blind to a candidate's own nearness —
+  //      discarding the third 8s leaves All Pungs still qualifying (nonzero
+  //      probability, ungated), so crediblePointsTotal reads identically
+  //      before and after breaking the pung. Re-specified to
+  //      credibleValueTotal (probability-weighted).
+  //   3. routeLeanFeature's empty-tilesNeeded copy claimed "already
+  //      structurally close" unconditionally — true only for the
+  //      missing-pair-fallback case (decisions.md #40/#41); here it just
+  //      means UNNAMEABLE (All Pungs is genuinely 6-shanten of 8).
+  function damagesOwnRouteHand(): TileInstanceId[] {
+    return [
+      ...idsFor('C5', 1), ...idsFor('C8', 1),
+      ...idsFor('D3', 1), ...idsFor('D4', 1), ...idsFor('D6', 1), ...idsFor('D9', 1),
+      ...idsFor('B3', 1), ...idsFor('B6', 1), ...idsFor('B8', 3), ...idsFor('B9', 1),
+      ...idsFor('WW', 1), ...idsFor('DG', 1),
+    ]
+  }
+  const damagesOwnRouteContext = { prevailingWind: 'east' as const, seatWind: 'east' as const }
+
+  it('does not recommend breaking its own named route (decisions.md #44, item 2: the tie-break is now damage-sensitive)', () => {
+    const hand = handWith(damagesOwnRouteHand())
+    const hint = computeBestMoveHint(hand, damagesOwnRouteContext)!
+    // West Wind is the true isolated single here (no route touches it);
+    // breaking the concealed 8s pung must no longer win the tie.
+    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('WW')
+    expect(hint.headline).toBe('Lowest-value singleton')
+  })
+
+  it('does not claim to keep Seven Pairs alive when it is nowhere near credible (decisions.md #44, item 1)', () => {
+    const hand = handWith(damagesOwnRouteHand())
+    const rtp = computeRouteToPoints(hand, damagesOwnRouteContext)
+    expect(rtp.credibleSelected.some((c) => c.fanId === 19)).toBe(false) // Seven Pairs: shanten 5, gate max 1
+
+    const hint = computeBestMoveHint(hand, damagesOwnRouteContext)!
+    expect(hint.features.some((f) => f.title.startsWith('Keeps'))).toBe(false)
+  })
+
+  it('states All Pungs\' real distance instead of "already structurally close" when tilesNeeded is empty because nothing is nameable (decisions.md #44, item 3)', () => {
+    const hand = handWith(damagesOwnRouteHand())
+    const rtp = computeRouteToPoints(hand, damagesOwnRouteContext)
+    const allPungs = rtp.credibleSelected.find((c) => c.fanId === 49)!
+    expect(allPungs.tilesNeeded).toEqual([])
+    expect(allPungs.completionProbability).toBeCloseTo(2 / 9, 5) // shanten 6 of 8 worst-case
+    expect(rtp.crediblePointsTotal).toBe(8) // clears the minimum exactly, despite the fan itself being far off
+
+    const hint = computeBestMoveHint(hand, damagesOwnRouteContext)!
+    const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))!
+    expect(routeFeature.detail).toMatch(/no single tile type stands out yet\. That clears the 8-point minimum, at 8 — it's about 22% there\./)
+    expect(routeFeature.detail).not.toMatch(/already structurally close/)
+  })
+
+  // #35 HARD RULE, decisions.md #45: a `probabilityBasis: 'heuristic'`
+  // candidate must NEVER render a numeric percentage — only 'shanten'-basis
+  // nearness is precise enough to show as a number (fan-targets.ts's own
+  // probabilityBasis doc). Half Flush (50) is heuristic-basis; this hand
+  // (8 Characters + 2 Red Dragon + 1 offending Dots) makes it the current
+  // route (highest-value credible candidate, non-locked) so the bullet
+  // actually fires on it, not just on some other family.
+  it('never shows a percentage for a heuristic-basis current route (decisions.md #45)', () => {
+    const hand = handWith([
+      ...idsFor('C1', 1), ...idsFor('C2', 1), ...idsFor('C3', 1), ...idsFor('C4', 1),
+      ...idsFor('C5', 1), ...idsFor('C6', 1), ...idsFor('C7', 1), ...idsFor('C8', 1),
+      ...idsFor('DR', 2), ...idsFor('D9', 1),
+    ])
+    const rtp = computeRouteToPoints(hand)
+    const halfFlush = rtp.credibleSelected.find((c) => c.fanId === 50)!
+    expect(halfFlush.probabilityBasis).toBe('heuristic')
+    expect(isCurrentRouteCandidate(halfFlush, rtp)).toBe(true)
+
+    const hint = computeBestMoveHint(hand)!
+    const routeFeature = hint.features.find((f) => f.title.includes('Half Flush'))!
+    expect(routeFeature.detail).not.toMatch(/%/)
+    expect(routeFeature.detail).toMatch(/it's still developing/)
   })
 
   it('alternatives lists exactly rankDiscards(evaluateDiscards(hand)) minus the top pick, same order, each with a relativeScore in [0,1]', () => {

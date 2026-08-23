@@ -145,6 +145,18 @@ const SPECIAL_SHAPE_ASIDE: Record<'sevenPairs' | 'thirteenOrphans', string> = {
   thirteenOrphans: 'one of each terminal and honor (88 pts), so middle tiles are dead weight',
 }
 
+// Stage 3 fanId backing each special shanten SHAPE, for flexibilityFeature's
+// own pricing check below (decisions.md #44) — deliberately a PARTIAL map.
+// Seven Pairs (shanten-shape 'sevenPairs') is Stage 3 fanId 19. Thirteen
+// Orphans (fanId 7, 88pts) has NO Stage 3 estimator at all — omitted here on
+// purpose, so the lookup below can never find a match for it and
+// flexibilityFeature can never claim to keep it "alive" (decisions.md #42's
+// ruling: never state a direction the engine can't price). Logged as a named
+// follow-up alongside the missing chow-family estimators — OPEN-WORK.md §B.
+const SPECIAL_SHAPE_FAN_ID: Partial<Record<'sevenPairs' | 'thirteenOrphans', number>> = {
+  sevenPairs: 19,
+}
+
 function routeShanten(evaluation: DiscardEvaluation, shape: ShantenResult['shape']): number {
   return evaluation.routes.find((r) => r.shape === shape)!.shanten
 }
@@ -219,14 +231,36 @@ export function isCurrentRouteCandidate(candidate: FanTargetEstimate, result: Ro
 // 29, Pure Shifted Chows 30, Mixed Straight 39, Mixed Triple Chow 41) have
 // no estimator either. Logged as a named follow-up, not built here — see
 // decisions.md #42 and OPEN-WORK.md §B.
-// `crediblePointsTotal` (decisions.md #43's copy addition, no ruling needed
-// — the routing/grounding question was #42/#43's, this is wording only) is
-// the SAME number RouteToPointsTab's "Current best route" panel shows —
-// appended as one short clause, not restated in full, so a beginner reading
-// "6 points" off the named fan alone doesn't mistake it for the hand's whole
-// case: item #43's own measurement found the named fan alone clears the
-// 8-point minimum only 2.5% of the time.
-function routeLeanFeature(candidate: FanTargetEstimate | undefined, crediblePointsTotal: number): HintFeature | null {
+//
+// The trailing "credible total" clause (decisions.md #43's original copy
+// addition, REWRITTEN decisions.md #45) went through three rounds before
+// landing here — recorded because each round fixed a real defect, not
+// style polish:
+//   1. First version read "Credible total so far: N of 8," always naming
+//      the same fan the FIRST clause already priced. Two bugs: "so far"
+//      implies BANKED progress (what's actually banked is
+//      `rtp.lockedInPoints`, zero on the live hand that found this), and a
+//      first draft of the redesign picked a DIFFERENT "closest by
+//      probability" candidate for this clause — two fans named in one
+//      bullet.
+//   2. Second bug, an #35 HARD RULE, not a style choice: `completionProbability`
+//      must never render as a number for a `probabilityBasis: 'heuristic'`
+//      candidate (Half/Full Flush 22/50, Prevalent/Seat Wind 60/61, All
+//      Simples/No Honors 68/76 — 6 of the 10 Stage 3 families). `nearness`
+//      below gates on it explicitly.
+//   3. "N of 8" reads wrong once N exceeds 8 (a hand can easily clear the
+//      minimum many times over via `credibleSelected` — real, not
+//      hypothetical, e.g. Seven Pairs 24pts + a locked 1pt fan = 25).
+//      `totalLede` below branches on `crediblePointsTotal >=
+//      MINIMUM_POINTS_TO_WIN` rather than always dividing by it. An
+//      intermediate draft added a "though it's only N%" concessive to the
+//      clears-branch — dropped again: false tension at high probability
+//      (there's nothing to concede about an 86%-there fan that also clears
+//      the minimum), and "though" after the `lockedNote` semicolon was
+//      broken grammar regardless. `nearness` is now IDENTICAL in both
+//      branches — the only thing that varies is whether the total clears
+//      the minimum, not how the fan's own distance gets described.
+function routeLeanFeature(candidate: FanTargetEstimate | undefined, rtp: RouteToPointsResult): HintFeature | null {
   // `candidate` is always either undefined or already `isCurrentRouteCandidate`
   // (see computeBestMoveHint's own call below) — never `credibleSelected[0]`
   // raw, and never a locked candidate. A locked family's own guarantee is
@@ -238,14 +272,33 @@ function routeLeanFeature(candidate: FanTargetEstimate | undefined, crediblePoin
   if (!candidate) return null
   const name = FAN_REGISTRY[candidate.fanId]!.name
   const tilesLeft = candidate.tilesNeeded.length
-  const runningTotal = ` Credible total so far: ${crediblePointsTotal} of ${MINIMUM_POINTS_TO_WIN}.`
-  return {
-    title: `Your hand already leans toward ${name}, your current route`,
-    detail:
-      (tilesLeft > 0
-        ? `${candidate.points} points if it comes together — ${tilesLeft} tile type${tilesLeft === 1 ? '' : 's'} still stand in the way.`
-        : `${candidate.points} points if it comes together — already structurally close, with no single tile type standing out.`) + runningTotal,
-  }
+  // decisions.md #44: an empty tilesNeeded means UNNAMEABLE, not near — the
+  // missing-pair fallback (decisions.md #40/#41, estimateAllPungs) only
+  // POPULATES tilesNeeded when it has something to point at; a hand that's
+  // simply far off, with no type at count 2 anywhere and fewer than 4
+  // pung/kong-equivalent sets complete, also leaves tilesNeeded empty.
+  const primary =
+    tilesLeft > 0
+      ? `${candidate.points} point${candidate.points === 1 ? '' : 's'} if it comes together — ${tilesLeft} tile type${tilesLeft === 1 ? '' : 's'} still ${tilesLeft === 1 ? 'stands' : 'stand'} in the way.`
+      : `${candidate.points} point${candidate.points === 1 ? '' : 's'} if it comes together — no single tile type stands out yet.`
+
+  // Names the SAME candidate as `primary` above, always — never a
+  // separately-"closest" pick (decisions.md #45's own round-1 bug). #35
+  // HARD RULE: 'heuristic'-basis candidates never get a displayed
+  // percentage; only 'shanten'-basis nearness is precise enough to show as
+  // a number. Identical wording regardless of whether the total clears the
+  // minimum (decisions.md #45, round 3 — see this function's own header
+  // comment for why the concessive "though...only" version was dropped).
+  const nearness =
+    candidate.probabilityBasis === 'shanten' ? `it's about ${Math.round(candidate.completionProbability * 100)}% there` : `it's still developing`
+  const lockedNote = rtp.lockedInPoints > 0 ? `${rtp.lockedInPoints} of those already locked in` : null
+  const tail = lockedNote ? `${lockedNote}; ${nearness}` : nearness
+  const totalLede =
+    rtp.crediblePointsTotal >= MINIMUM_POINTS_TO_WIN
+      ? `That clears the ${MINIMUM_POINTS_TO_WIN}-point minimum, at ${rtp.crediblePointsTotal}`
+      : `That takes your credible total to ${rtp.crediblePointsTotal} of ${MINIMUM_POINTS_TO_WIN}`
+
+  return { title: `Your hand already leans toward ${name}, your current route`, detail: `${primary} ${totalLede} — ${tail}.` }
 }
 
 // KICKOFF-phase10 §1c: "It preserves flexibility" — names the non-Standard
@@ -268,14 +321,42 @@ function routeLeanFeature(candidate: FanTargetEstimate | undefined, crediblePoin
 // the RECOMMENDED discard's own route.shanten (already on each RouteRow,
 // no extra computation) within the same margin of ITS OWN resultingShanten,
 // not the group's best.
-function flexibilityFeature(top: DiscardEvaluation, atMin: readonly DiscardEvaluation[], routeTable: readonly RouteRow[]): HintFeature | null {
+//
+// decisions.md #44 (a second, DIFFERENT ungrounded claim found the same
+// audit pass that fixed routeLeanFeature, #42/#43): the shanten-margin check
+// above is an EFFICIENCY signal only — it says nothing about whether the
+// named shape is actually a real, priced route right now. A hand can sit at
+// shanten 5 on BOTH Standard and Seven Pairs (a real live case: turn 1, one
+// concealed pung, nothing else formed) — `viableSpecial` passes, but Seven
+// Pairs' own Stage 3 candidate (fanId 19) is nowhere near
+// `passesCredibilityGate` (shanten 5 >> `SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX`
+// 1) and RouteToPointsTab.tsx labels it "Ceiling only," never "Current
+// route." "Keeps Seven Pairs alive" off that is decisions.md #42's own
+// violation one bullet down: stating a direction the coach can't price.
+// Fixed the SAME way #42 fixed routeLeanFeature — require
+// `isCurrentRouteCandidate` via the caller's own `routeToPoints`, the exact
+// object routeLeanFeature already reads, never a second independent check —
+// via `SPECIAL_SHAPE_FAN_ID`'s shape-to-fanId lookup above. A shape with NO
+// Stage 3 fanId (Thirteen Orphans) can never pass this filter at all, same
+// posture as the missing chow-family estimators (#42/#43) — silence, not a
+// fallback claim, until an estimator exists to price it.
+function flexibilityFeature(
+  top: DiscardEvaluation,
+  atMin: readonly DiscardEvaluation[],
+  routeTable: readonly RouteRow[],
+  routeToPoints: RouteToPointsResult,
+): HintFeature | null {
   const viableSpecial = routeTable.filter((r) => r.shape !== 'standard' && r.viable && r.shanten <= top.resultingShanten + VIABLE_ROUTE_SHANTEN_MARGIN)
-  if (viableSpecial.length === 0) return null
+  const priceable = viableSpecial.filter((r) => {
+    const fanId = SPECIAL_SHAPE_FAN_ID[r.shape as 'sevenPairs' | 'thirteenOrphans']
+    return fanId !== undefined && routeToPoints.credibleSelected.some((c) => c.fanId === fanId && isCurrentRouteCandidate(c, routeToPoints))
+  })
+  if (priceable.length === 0) return null
 
-  const names = viableSpecial.map((r) => SHAPE_LABEL[r.shape]).join(' and ')
-  const asides = viableSpecial.map((r) => SPECIAL_SHAPE_ASIDE[r.shape as 'sevenPairs' | 'thirteenOrphans']).join('; ')
+  const names = priceable.map((r) => SHAPE_LABEL[r.shape]).join(' and ')
+  const asides = priceable.map((r) => SPECIAL_SHAPE_ASIDE[r.shape as 'sevenPairs' | 'thirteenOrphans']).join('; ')
 
-  const droppedByAlternative = viableSpecial.filter((r) =>
+  const droppedByAlternative = priceable.filter((r) =>
     atMin.some((alt) => alt.tile !== top.tile && routeShanten(alt, r.shape) > r.shanten),
   )
   const altNote =
@@ -355,8 +436,8 @@ export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext 
   const currentRoute = routeToPoints.credibleSelected.find((c) => isCurrentRouteCandidate(c, routeToPoints))
   const features: HintFeature[] = [
     isolationFeature(counts, topTypeId),
-    routeLeanFeature(currentRoute, routeToPoints.crediblePointsTotal),
-    flexibilityFeature(top, ranked, routeTable),
+    routeLeanFeature(currentRoute, routeToPoints),
+    flexibilityFeature(top, ranked, routeTable, routeToPoints),
   ].filter((f): f is HintFeature => f !== null)
 
   const scores = ranked.map((e) => candidateScore(e, regretByTile.get(e.tile) ?? 0))
@@ -929,10 +1010,21 @@ const TENPAI_LIVE_COUNT_WEIGHT = 1_000_000
 //   one scoring {4,20} (winnable), exactly backwards. Dead waits are
 //   ignored entirely here, never averaged in or floored against.
 //
-//   PRE-TENPAI (shanten > 0): unchanged from the first measurement pass —
-//   post-discard crediblePointsTotal, the same gated/calibrated total
-//   minimumPointsStatus's own pre-tenpai fallback already trusts
-//   (decisions.md #37), never bestCaseTotal's inflated ceiling.
+//   PRE-TENPAI (shanten > 0): CHANGED (decisions.md #44, correcting #39's own
+//   original criterion) — ranks by `credibleValueTotal`, not
+//   `crediblePointsTotal`. #39 shipped `crediblePointsTotal` here on the
+//   reasoning that it's "the same gated/calibrated total minimumPointsStatus
+//   already trusts" — true, but that total is a set-MEMBERSHIP sum (a
+//   family's full points once its completionProbability crosses zero and it
+//   clears the credibility gate), not a nearness measure. A discard that
+//   damages an ALREADY-credible family's own probability — e.g. breaking a
+//   completed pung down to a pair — can leave `crediblePointsTotal` totally
+//   UNCHANGED as long as the family's probability stays above zero, so the
+//   tie-break literally could not see the damage. Caught live (decisions.md
+//   #44): breaking a 3-copy pung to 2 copies dropped All Pungs' own
+//   completionProbability 0.22 -> 0.11 while `crediblePointsTotal` read 8
+//   both before and after. See `credibleValueTotal`'s own doc comment below
+//   for the fix and the measured before/after divergence rate.
 //
 // GUARD: returns null (no route-aware ordering at all; caller falls back to
 // its existing efficiency-only tie-break) whenever the BASELINE candidate's
@@ -944,7 +1036,39 @@ const TENPAI_LIVE_COUNT_WEIGHT = 1_000_000
 // (non-route-aware) pick would itself resolve to. 'unknown' is reachable
 // only pre-tenpai (computeRouteToPoints' own doc comment: bestCaseReachesMinimum
 // is non-null exactly at tenpai), so this guard can never fire on the
-// tenpai branch above — there is always an exact answer there.
+// tenpai branch above — there is always an exact answer there. UNCHANGED by
+// decisions.md #44 — minimumPointsStatus is still the real, calibrated
+// crediblePointsTotal-based tri-state (items #37/#41); #44 only changes how
+// candidates are RANKED once this guard has already let ranking proceed.
+//
+// credibleValueTotal (decisions.md #44): sums each credibleSelected
+// candidate's own `value` (completionProbability * points — already computed
+// per FanTargetEstimate, no new formula invented) instead of its raw
+// `points`. Locked-in fans (computeHandPlan.lockedInFans — real melds/waits,
+// never a Stage-3 estimate) stay undiscounted at their full point value:
+// they're already certain, matching how a 'locked' FanTargetEstimate's own
+// `value` already equals its `points` (completionProbability === 1) with no
+// special-casing needed. Same membership/gate as `crediblePointsTotal`
+// (`credibleSelected`, entirely unchanged) — only the per-candidate
+// CONTRIBUTION changes, from "counted fully once qualifying" to "counted by
+// how close it actually is right now."
+//
+// #35 EXEMPTION, load-bearing, do not remove without re-reading decisions.md
+// #44's own note: this SUMS `value` across `credibleSelected`, which can mix
+// `probabilityBasis: 'shanten'` and `'heuristic'` candidates — exactly what
+// decisions.md #35 forbids for a number a USER sees. The exemption holds
+// ONLY because this function is never rendered — it exists solely as
+// routeAwareTieBreakValues' own internal ordering key, comparing candidates
+// within one hand's tied-discard group, never displayed as a number
+// anywhere in the UI. Decisions.md #44 item 4 already rejected using this
+// same total for `routeLeanFeature`'s user-facing copy for exactly this
+// reason. If a future caller ever wants to DISPLAY this number, #35's
+// mixed-basis prohibition must be revisited first — this exemption does not
+// carry over to a display context.
+function credibleValueTotal(result: RouteToPointsResult): number {
+  return result.lockedInPoints + result.credibleSelected.reduce((sum, c) => sum + c.value, 0)
+}
+
 export function routeAwareTieBreakValues(
   hand: Hand,
   candidates: readonly DiscardEvaluation[],
@@ -995,10 +1119,10 @@ export function routeAwareTieBreakValues(
     const baseline = computeRouteToPoints(resultHandFor(representativeTileByType.get(baselineTypeId)!), context)
     if (baseline.minimumPointsStatus === 'unknown') return null
 
-    valueByType.set(baselineTypeId, baseline.crediblePointsTotal)
+    valueByType.set(baselineTypeId, credibleValueTotal(baseline))
     for (const [typeId, tile] of representativeTileByType) {
       if (typeId === baselineTypeId) continue
-      valueByType.set(typeId, computeRouteToPoints(resultHandFor(tile), context).crediblePointsTotal)
+      valueByType.set(typeId, credibleValueTotal(computeRouteToPoints(resultHandFor(tile), context)))
     }
   }
 
