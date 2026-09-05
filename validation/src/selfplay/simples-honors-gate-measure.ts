@@ -72,7 +72,7 @@ function analyzeHand(hand: Hand): Observation[] {
   const candidates = estimateSimplesAndHonors(hand).filter((c): c is FanTargetEstimate => c.status === 'inProgress')
   return candidates.map((c) => {
     const fanId = c.fanId as 68 | 76
-    const dedupedCount = c.tilesNeeded.length
+    const dedupedCount = c.tilesNeeded.tiles.length
     return {
       fanId,
       dedupedCount,

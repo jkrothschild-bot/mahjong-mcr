@@ -395,7 +395,7 @@ describe('computeBestMoveHint', () => {
     const hand = handWith(damagesOwnRouteHand())
     const rtp = computeRouteToPoints(hand, damagesOwnRouteContext)
     const allPungs = rtp.credibleSelected.find((c) => c.fanId === 49)!
-    expect(allPungs.tilesNeeded).toEqual([])
+    expect(allPungs.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(allPungs.completionProbability).toBeCloseTo(2 / 9, 5) // shanten 6 of 8 worst-case
     expect(rtp.crediblePointsTotal).toBe(8) // clears the minimum exactly, despite the fan itself being far off
 
@@ -460,7 +460,7 @@ describe('computeBestMoveHint', () => {
     expect(rtp.minimumPointsStatus).toBe('unknown') // the exact condition the old, wrong guard keyed on
     const currentRoute = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))!
     expect(currentRoute.fanId).toBe(49) // All Pungs
-    expect(currentRoute.tilesNeeded).toContain('B9') // the tile the old bug recommended discarding
+    expect(currentRoute.tilesNeeded.tiles).toContain('B9') // the tile the old bug recommended discarding
 
     const hint = computeBestMoveHint(hand, context)!
     expect(typeIdOfInstance(hint.recommendedDiscard)).not.toBe('B9')
@@ -894,7 +894,7 @@ describe('computeRouteToPoints', () => {
     }
     const result = computeRouteToPoints(hand)
     const allSimples = result.candidates.find((c) => c.fanId === 68)!
-    expect(allSimples.tilesNeeded).toEqual(['WE']) // deduped naming: unaffected by this fix
+    expect(allSimples.tilesNeeded).toEqual({ kind: 'shed', tiles: ['WE'] }) // deduped naming: unaffected by this fix
     expect(result.selected.some((c) => c.fanId === 68)).toBe(true) // ungated bestCaseTotal walk: still admitted
     expect(result.credibleSelected.some((c) => c.fanId === 68)).toBe(false) // raw count 3 > threshold 1: excluded
   })
@@ -915,7 +915,7 @@ describe('computeRouteToPoints', () => {
     ])
     const result = computeRouteToPoints(hand)
     const fullFlush = result.candidates.find((c) => c.fanId === 22)!
-    expect(fullFlush.tilesNeeded).toEqual(['D5']) // deduped naming: unaffected by this fix
+    expect(fullFlush.tilesNeeded).toEqual({ kind: 'shed', tiles: ['D5'] }) // deduped naming: unaffected by this fix
     expect(result.selected.some((c) => c.fanId === 22)).toBe(true) // ungated bestCaseTotal walk: still admitted
     expect(result.credibleSelected.some((c) => c.fanId === 22)).toBe(false) // raw count 2 > threshold 1: excluded
   })

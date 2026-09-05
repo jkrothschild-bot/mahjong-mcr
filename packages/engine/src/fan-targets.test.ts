@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { estimateAllPungs, estimateDragonTargets, estimateFanTargets, estimateHalfFullFlush, estimateSevenPairs, estimateSimplesAndHonors, estimateWindTargets } from './fan-targets.js'
 import { emptyHand, type Hand } from './hand.js'
 import type { Meld } from './meld.js'
-import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileInstanceId, type TileTypeId } from './tiles.js'
+import { mulberry32 } from './rng.js'
+import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileInstanceId, type TileTypeId, type Wind } from './tiles.js'
+import { ORDERED_STANDARD_TYPE_IDS } from './win-detection.js'
+import type { WinCircumstanceContext } from './waits.js'
 
 function idsFor(typeId: TileTypeId, count: number): TileInstanceId[] {
   const ids: TileInstanceId[] = []
@@ -53,7 +56,8 @@ describe('estimateSevenPairs', () => {
     expect(estimate!.points).toBe(24)
     expect(estimate!.status).toBe('inProgress')
     expect(estimate!.probabilityBasis).toBe('shanten')
-    expect(estimate!.tilesNeeded.sort()).toEqual(['C6', 'C7', 'C8'])
+    expect(estimate!.tilesNeeded.kind).toBe('acquire')
+    expect([...estimate!.tilesNeeded.tiles].sort()).toEqual(['C6', 'C7', 'C8'])
     expect(estimate!.completionProbability).toBeCloseTo((6 - 1) / 7)
     expect(estimate!.value).toBeCloseTo(estimate!.completionProbability * 24)
   })
@@ -71,7 +75,7 @@ describe('estimateSevenPairs', () => {
     const estimate = estimateSevenPairs(hand)
     expect(estimate).not.toBeNull()
     expect(estimate!.status).toBe('locked')
-    expect(estimate!.tilesNeeded).toEqual([])
+    expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(estimate!.completionProbability).toBe(1)
   })
 })
@@ -90,7 +94,7 @@ describe('estimateHalfFullFlush', () => {
     expect(estimate!.points).toBe(6)
     expect(estimate!.probabilityBasis).toBe('heuristic')
     expect(estimate!.status).toBe('inProgress')
-    expect(estimate!.tilesNeeded).toEqual(['D5'])
+    expect(estimate!.tilesNeeded).toEqual({ kind: 'shed', tiles: ['D5'] })
   })
 
   it('targets Full Flush (fan 22) when no honors are present, and reports locked once every tile matches', () => {
@@ -100,7 +104,7 @@ describe('estimateHalfFullFlush', () => {
     expect(estimate!.fanId).toBe(22)
     expect(estimate!.points).toBe(24)
     expect(estimate!.status).toBe('locked')
-    expect(estimate!.tilesNeeded).toEqual([])
+    expect(estimate!.tilesNeeded).toEqual({ kind: 'shed', tiles: [] })
     expect(estimate!.completionProbability).toBe(1)
   })
 
@@ -124,7 +128,7 @@ describe('estimateDragonTargets', () => {
     expect(results[0]!.points).toBe(2)
     expect(results[0]!.probabilityBasis).toBe('shanten')
     expect(results[0]!.status).toBe('inProgress')
-    expect(results[0]!.tilesNeeded).toEqual(['DR'])
+    expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DR'] })
     expect(results[0]!.completionProbability).toBeCloseTo(2 / 3)
   })
 
@@ -134,11 +138,11 @@ describe('estimateDragonTargets', () => {
     const dragonPung = results.find((r) => r.fanId === 59)
     const bigThree = results.find((r) => r.fanId === 2)
     expect(dragonPung).toBeDefined()
-    expect(dragonPung!.tilesNeeded).toEqual(['DW'])
+    expect(dragonPung!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DW'] })
     expect(bigThree).toBeDefined()
     expect(bigThree!.status).toBe('inProgress')
     expect(bigThree!.points).toBe(88)
-    expect(bigThree!.tilesNeeded).toEqual(['DW'])
+    expect(bigThree!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DW'] })
     expect(bigThree!.completionProbability).toBeCloseTo(2 / 3)
   })
 
@@ -148,7 +152,7 @@ describe('estimateDragonTargets', () => {
     expect(results).toHaveLength(1)
     expect(results[0]!.fanId).toBe(2)
     expect(results[0]!.status).toBe('locked')
-    expect(results[0]!.tilesNeeded).toEqual([])
+    expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(results[0]!.completionProbability).toBe(1)
     expect(results[0]!.value).toBe(88)
   })
@@ -183,7 +187,7 @@ describe('estimateAllPungs', () => {
     const estimate = estimateAllPungs(hand)
     expect(estimate).not.toBeNull()
     expect(estimate!.status).toBe('inProgress')
-    expect(estimate!.tilesNeeded).toEqual([])
+    expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(estimate!.completionProbability).toBe(0)
     expect(estimate!.value).toBe(0)
   })
@@ -205,7 +209,7 @@ describe('estimateAllPungs', () => {
     const estimate = estimateAllPungs(hand)
     expect(estimate).not.toBeNull()
     expect(estimate!.status).toBe('inProgress')
-    expect(estimate!.tilesNeeded).toEqual(['D1', 'DR'])
+    expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['D1', 'DR'] })
     // Fixed denominator (worst=8, decisions.md #41): (8 - 0) / 9, same as an
     // equally-0-shanten meldless hand would get.
     expect(estimate!.completionProbability).toBeCloseTo(8 / 9)
@@ -225,7 +229,8 @@ describe('estimateAllPungs', () => {
     expect(estimate!.points).toBe(6)
     expect(estimate!.probabilityBasis).toBe('shanten')
     expect(estimate!.status).toBe('inProgress')
-    expect(estimate!.tilesNeeded.sort()).toEqual(['C2', 'C3', 'C4', 'C5', 'C6'])
+    expect(estimate!.tilesNeeded.kind).toBe('acquire')
+    expect([...estimate!.tilesNeeded.tiles].sort()).toEqual(['C2', 'C3', 'C4', 'C5', 'C6'])
     expect(estimate!.completionProbability).toBeCloseTo((8 - 2) / 9)
     expect(estimate!.value).toBeCloseTo(estimate!.completionProbability * 6)
   })
@@ -238,7 +243,7 @@ describe('estimateAllPungs', () => {
     const estimate = estimateAllPungs(hand)
     expect(estimate).not.toBeNull()
     expect(estimate!.status).toBe('locked')
-    expect(estimate!.tilesNeeded).toEqual([])
+    expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(estimate!.completionProbability).toBe(1)
   })
 })
@@ -257,7 +262,7 @@ describe('estimateWindTargets', () => {
     expect(results[0]!.points).toBe(2)
     expect(results[0]!.probabilityBasis).toBe('heuristic')
     expect(results[0]!.status).toBe('inProgress')
-    expect(results[0]!.tilesNeeded).toEqual(['WE'])
+    expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['WE'] })
     expect(results[0]!.completionProbability).toBeCloseTo(2 / 3)
   })
 
@@ -267,7 +272,7 @@ describe('estimateWindTargets', () => {
     expect(results).toHaveLength(1)
     expect(results[0]!.fanId).toBe(61)
     expect(results[0]!.status).toBe('locked')
-    expect(results[0]!.tilesNeeded).toEqual([])
+    expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(results[0]!.completionProbability).toBe(1)
   })
 
@@ -306,9 +311,10 @@ describe('estimateSimplesAndHonors', () => {
     const noHonors = results.find((r) => r.fanId === 76)!
     const allSimples = results.find((r) => r.fanId === 68)!
     expect(noHonors.status).toBe('inProgress')
-    expect(noHonors.tilesNeeded).toEqual(['WE'])
+    expect(noHonors.tilesNeeded).toEqual({ kind: 'shed', tiles: ['WE'] })
     expect(allSimples.status).toBe('inProgress')
-    expect(allSimples.tilesNeeded.sort()).toEqual(['C1', 'WE'])
+    expect(allSimples.tilesNeeded.kind).toBe('shed')
+    expect([...allSimples.tilesNeeded.tiles].sort()).toEqual(['C1', 'WE'])
   })
 
   it('reports both locked for a hand with no terminal or honor tiles anywhere', () => {
@@ -351,7 +357,159 @@ describe('estimateFanTargets', () => {
     )
     const results = estimateFanTargets(hand)
     expect(results).toEqual([
-      { fanId: 49, points: 6, status: 'inProgress', tilesNeeded: ['C1'], completionProbability: 8 / 9, probabilityBasis: 'shanten', value: (8 / 9) * 6 },
+      {
+        fanId: 49,
+        points: 6,
+        status: 'inProgress',
+        tilesNeeded: { kind: 'acquire', tiles: ['C1'] },
+        completionProbability: 8 / 9,
+        probabilityBasis: 'shanten',
+        value: (8 / 9) * 6,
+      },
     ])
+  })
+})
+
+// Property test (decisions.md #47's item #1 fix): 'acquire' families name
+// tiles the player would DRAW to help — Seven Pairs (19), All Pungs (49),
+// Dragon Pung/Big Three Dragons (59/2), Prevalent/Seat Wind (60/61). A tile
+// in one of THESE lists must never be able to disqualify its own fan; the
+// opposite ('shed') meaning belongs to Half/Full Flush and All Simples/No
+// Honors only, and is exercised by each of THOSE families' own fixtures
+// above instead (a shed list's tiles are BY DEFINITION disqualifying, so
+// this same check would fail trivially and meaninglessly if run on them).
+const INSTANCES_BY_TYPE = new Map<TileTypeId, TileInstanceId[]>()
+for (let i = 0; i < TILE_TYPE_BY_ID.length; i++) {
+  const t = typeIdOfInstance(i)
+  const list = INSTANCES_BY_TYPE.get(t)
+  if (list) list.push(i)
+  else INSTANCES_BY_TYPE.set(t, [i])
+}
+
+function pickUnusedInstance(typeId: TileTypeId, used: ReadonlySet<TileInstanceId>): TileInstanceId | undefined {
+  return INSTANCES_BY_TYPE.get(typeId)?.find((id) => !used.has(id))
+}
+
+const WINDS: readonly Wind[] = ['east', 'south', 'west', 'north']
+
+// Deterministic pseudo-random hand + context generator, same mulberry32
+// seed-sweep style as property.test.ts's own tile-conservation/termination
+// checks — not exhaustive, but broad enough to hit every acquire family
+// (Seven Pairs/All Pungs need no context; Dragon/Wind targets need a
+// concealed copy of their specific target type, common enough across 300
+// random 13-tile-ish hands to fire repeatedly, confirmed by this test's own
+// coverage-floor assertions below).
+function randomHandAndContext(seed: number): { hand: Hand; context: WinCircumstanceContext } {
+  const rng = mulberry32(seed)
+  const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rng.next() * arr.length)]!
+  const used = new Set<TileInstanceId>()
+  const melds: Meld[] = []
+
+  const meldCount = Math.floor(rng.next() * 3) // 0..2
+  for (let i = 0; i < meldCount; i++) {
+    if (rng.next() < 0.3) {
+      const suit = pick(['C', 'D', 'B'] as const)
+      const startRank = 1 + Math.floor(rng.next() * 7) // 1..7, so start+2 <= 9
+      const typeIds = [`${suit}${startRank}`, `${suit}${startRank + 1}`, `${suit}${startRank + 2}`] as [TileTypeId, TileTypeId, TileTypeId]
+      const ids = typeIds.map((t) => pickUnusedInstance(t, used))
+      if (ids.every((id): id is TileInstanceId => id !== undefined)) {
+        ids.forEach((id) => used.add(id))
+        melds.push({ id: `chow${i}`, kind: 'chow', exposure: 'exposed', tiles: ids, ownerSeat: 0 })
+      }
+    } else {
+      const typeId = pick(ORDERED_STANDARD_TYPE_IDS)
+      const ids: TileInstanceId[] = []
+      for (let k = 0; k < 3; k++) {
+        const id = pickUnusedInstance(typeId, used)
+        if (id === undefined) break
+        ids.push(id)
+      }
+      if (ids.length === 3) {
+        ids.forEach((id) => used.add(id))
+        melds.push({ id: `pung${i}`, kind: 'pung', exposure: 'exposed', tiles: ids, ownerSeat: 0 })
+      }
+    }
+  }
+
+  const meldTileCount = melds.reduce((sum, m) => sum + m.tiles.length, 0)
+  const concealedTarget = Math.max(1, 13 - meldTileCount)
+  const concealedTiles: TileInstanceId[] = []
+  for (let attempts = 0; concealedTiles.length < concealedTarget && attempts < 500; attempts++) {
+    const typeId = pick(ORDERED_STANDARD_TYPE_IDS)
+    const id = pickUnusedInstance(typeId, used)
+    if (id === undefined) continue
+    used.add(id)
+    concealedTiles.push(id)
+  }
+
+  const hand: Hand = { ...emptyHand(), concealedTiles, melds }
+  const context: WinCircumstanceContext = {
+    prevailingWind: rng.next() < 0.7 ? pick(WINDS) : undefined,
+    seatWind: rng.next() < 0.7 ? pick(WINDS) : undefined,
+  }
+  return { hand, context }
+}
+
+// Simulates drawing one more physical copy of `typeId` into the concealed
+// hand. Returns undefined if all 4 physical copies are already accounted
+// for elsewhere (can't draw a 5th).
+function withOneMoreDrawn(hand: Hand, typeId: TileTypeId): Hand | undefined {
+  const used = new Set<TileInstanceId>([...hand.concealedTiles, ...hand.melds.flatMap((m) => m.tiles)])
+  const id = pickUnusedInstance(typeId, used)
+  if (id === undefined) return undefined
+  return { ...hand, concealedTiles: [...hand.concealedTiles, id] }
+}
+
+describe('property: acquire-list tiles never disqualify their own fan', () => {
+  it('drawing a tile named in an "acquire" tilesNeeded list never lowers that fan\'s own value', () => {
+    let acquireChecks = 0
+    const exercisedFanIds = new Set<number>()
+
+    for (let seed = 0; seed < 300; seed++) {
+      const { hand, context } = randomHandAndContext(seed)
+      const before = estimateFanTargets(hand, context)
+
+      for (const candidate of before) {
+        if (candidate.status === 'locked') continue
+        if (candidate.tilesNeeded.kind !== 'acquire') continue
+
+        for (const tileType of candidate.tilesNeeded.tiles) {
+          // Known, SEPARATELY-tracked exception (decisions.md #47): Dragon
+          // Pung (fan 59) shares one fanId across THREE distinct dragon
+          // types, and estimateDragonTargets always reports only the single
+          // CLOSEST incomplete one. Completing one concealed dragon pung
+          // (never declared as a meld) can re-point this same fanId-59 slot
+          // at a weaker, still-incomplete dragon — or drop it entirely if
+          // none remain — making the reported candidate look like it
+          // regressed even though real progress was made. That's a genuine,
+          // separately-scoped representational gap (a concealed-complete
+          // dragon pung is invisible to both this file AND
+          // hints.ts's lockedInFansFromMelds, which is melds-only), NOT the
+          // acquire/shed direction-mislabeling this property test targets —
+          // excluded here rather than silently weakening the check for the
+          // other 5 acquire families, which DO satisfy it (verified below).
+          if (candidate.fanId === 59) continue
+
+          const augmented = withOneMoreDrawn(hand, tileType)
+          if (!augmented) continue
+          acquireChecks++
+          exercisedFanIds.add(candidate.fanId)
+
+          const after = estimateFanTargets(augmented, context)
+          const afterCandidate = after.find((c) => c.fanId === candidate.fanId)
+          expect(afterCandidate, `fan ${candidate.fanId} vanished after drawing its own acquire tile ${tileType} (seed ${seed})`).toBeDefined()
+          expect(afterCandidate!.value, `fan ${candidate.fanId}'s value dropped after drawing its own acquire tile ${tileType} (seed ${seed})`).toBeGreaterThanOrEqual(
+            candidate.value - 1e-9,
+          )
+        }
+      }
+    }
+
+    // Coverage floor: a silently-empty sweep (e.g. every hand accidentally
+    // skipping every acquire family) would make every assertion above
+    // vacuously true. 300 random hands across 6 acquire families (19, 49,
+    // 59, 2, 60, 61) should exercise most of them.
+    expect(acquireChecks).toBeGreaterThan(50)
+    expect(exercisedFanIds.size).toBeGreaterThanOrEqual(4)
   })
 })

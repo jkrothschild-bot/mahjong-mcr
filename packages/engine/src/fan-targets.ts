@@ -32,6 +32,28 @@ import { typeIdOfInstance, type TileTypeId, type Wind } from './tiles.js'
 import { groupConcealedByType, ORDERED_STANDARD_TYPE_IDS } from './win-detection.js'
 import type { WinCircumstanceContext } from './waits.js'
 
+// Which of two opposite directions a named tile points in — found live
+// (docs/rules/decisions.md #47): a prior flat `TileTypeId[]` let a UI render
+// EVERY family's list under one label ("Helpful tiles"), but the families
+// split into two groups with opposite meanings. 'acquire' families (Seven
+// Pairs, All Pungs, Dragon Pung/Big Three Dragons, Prevalent/Seat Wind) name
+// tiles the player still needs to DRAW. 'shed' families (Half/Full Flush,
+// All Simples/No Honors) name tiles ALREADY IN HAND that disqualify the fan
+// and must be discarded — the exact opposite of "helpful." Tagging the kind
+// at the type level (rather than a per-fanId branch at the UI seam) makes a
+// caller's mislabeling impossible to typecheck past, not just unlikely.
+export type TileTargetList =
+  | { readonly kind: 'acquire'; readonly tiles: readonly TileTypeId[] }
+  | { readonly kind: 'shed'; readonly tiles: readonly TileTypeId[] }
+
+function acquire(tiles: TileTypeId[]): TileTargetList {
+  return { kind: 'acquire', tiles }
+}
+
+function shed(tiles: TileTypeId[]): TileTargetList {
+  return { kind: 'shed', tiles }
+}
+
 export interface FanTargetEstimate {
   fanId: number
   points: number
@@ -47,15 +69,19 @@ export interface FanTargetEstimate {
   // Exhaustiveness isn't the bar (KICKOFF-phase10-strategy-coach.md Stage
   // 3); an empty result for a given family on a given hand is normal.
   status: 'locked' | 'inProgress'
-  // Distinct tile types that would help, deduped. ALWAYS empty when status
-  // is 'locked' (nothing left to do) — but the reverse does NOT hold.
-  // 'inProgress' with an empty array is a real, valid combination for a
-  // family whose target-naming is best-effort (estimateAllPungs, decisions.md
-  // #40): the hand can be genuinely close, even 0-shanten, with no single
-  // named tile to point at (e.g. four complete pung/kong sets, no pair
-  // anywhere yet — nothing at count 2 to name as the pair's next copy).
-  // NEVER infer 'locked' from `tilesNeeded.length === 0` — read `.status`.
-  tilesNeeded: TileTypeId[]
+  // Distinct tile types, deduped, tagged with which DIRECTION they point in
+  // (see TileTargetList above) — 'acquire' tiles would help if drawn, 'shed'
+  // tiles are already-held tiles disqualifying the fan. ALWAYS empty when
+  // status is 'locked' (nothing left to do) — but the reverse does NOT
+  // hold. 'inProgress' with an empty tiles array is a real, valid
+  // combination for a family whose target-naming is best-effort
+  // (estimateAllPungs, decisions.md #40): the hand can be genuinely close,
+  // even 0-shanten, with no single named tile to point at (e.g. four
+  // complete pung/kong sets, no pair anywhere yet — nothing at count 2 to
+  // name as the pair's next copy).
+  // NEVER infer 'locked' from `tilesNeeded.tiles.length === 0` — read
+  // `.status`.
+  tilesNeeded: TileTargetList
   // 0-1. See probabilityBasis below for what this number actually means —
   // it is NOT a uniform statistical quantity across every FanTargetEstimate.
   completionProbability: number
@@ -111,7 +137,7 @@ export function estimateSevenPairs(hand: Hand): FanTargetEstimate | null {
 
   const status: 'locked' | 'inProgress' = shanten < 0 ? 'locked' : 'inProgress'
   const completionProbability = clamp01((6 - shanten) / 7)
-  return { fanId, points, status, tilesNeeded: status === 'locked' ? [] : tilesNeeded, completionProbability, probabilityBasis: 'shanten', value: completionProbability * points }
+  return { fanId, points, status, tilesNeeded: status === 'locked' ? acquire([]) : acquire(tilesNeeded), completionProbability, probabilityBasis: 'shanten', value: completionProbability * points }
 }
 
 // 50. Half Flush — 6 pts. §3.8.1 p.16 / App.1 p.38: "Formed by tiles from
@@ -174,7 +200,7 @@ export function estimateHalfFullFlush(hand: Hand): FanTargetEstimate | null {
   const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
   const denominator = concealedTypeIds.length || 1
   const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
-  return { fanId, points, status, tilesNeeded, completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points }
+  return { fanId, points, status, tilesNeeded: shed(tilesNeeded), completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points }
 }
 
 const DRAGON_TYPE_IDS = ['DR', 'DG', 'DW'] as const
@@ -233,7 +259,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       fanId: 59,
       points,
       status: 'inProgress',
-      tilesNeeded: [bestIncomplete.typeId],
+      tilesNeeded: acquire([bestIncomplete.typeId]),
       completionProbability,
       probabilityBasis: 'shanten',
       value: completionProbability * points,
@@ -242,7 +268,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
 
   if (completeCount === 3) {
     const points = FAN_REGISTRY[2]!.points
-    results.push({ fanId: 2, points, status: 'locked', tilesNeeded: [], completionProbability: 1, probabilityBasis: 'shanten', value: points })
+    results.push({ fanId: 2, points, status: 'locked', tilesNeeded: acquire([]), completionProbability: 1, probabilityBasis: 'shanten', value: points })
   } else if (completeCount === 2) {
     const remaining = statuses.find((s) => !s.isPung)!
     const points = FAN_REGISTRY[2]!.points
@@ -251,7 +277,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       fanId: 2,
       points,
       status: 'inProgress',
-      tilesNeeded: [remaining.typeId],
+      tilesNeeded: acquire([remaining.typeId]),
       completionProbability,
       probabilityBasis: 'shanten',
       value: completionProbability * points,
@@ -373,7 +399,7 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
   // estimateSevenPairs, which never had an analogous tilesNeeded-driven
   // skip at all.
   const completionProbability = status === 'locked' ? 1 : clamp01((ALL_PUNGS_WORST_SHANTEN - shanten) / (ALL_PUNGS_WORST_SHANTEN + 1))
-  return { fanId, points, status, tilesNeeded: status === 'locked' ? [] : tilesNeeded, completionProbability, probabilityBasis: 'shanten', value: completionProbability * points }
+  return { fanId, points, status, tilesNeeded: status === 'locked' ? acquire([]) : acquire(tilesNeeded), completionProbability, probabilityBasis: 'shanten', value: completionProbability * points }
 }
 
 // 60. Prevalent Wind — 2 pts. §3.8.1 p.16 / App.1 p.39: "A Pung or Kong of
@@ -402,11 +428,11 @@ function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTarg
   const points = FAN_REGISTRY[fanId]!.points
 
   if (isMeldedPung || concealedCount >= 3) {
-    return { fanId, points, status: 'locked', tilesNeeded: [], completionProbability: 1, probabilityBasis: 'heuristic', value: points }
+    return { fanId, points, status: 'locked', tilesNeeded: acquire([]), completionProbability: 1, probabilityBasis: 'heuristic', value: points }
   }
   if (concealedCount === 0) return null // too speculative for v1, same posture as Dragon Pung
   const completionProbability = clamp01(concealedCount / 3)
-  return { fanId, points, status: 'inProgress', tilesNeeded: [targetType], completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points }
+  return { fanId, points, status: 'inProgress', tilesNeeded: acquire([targetType]), completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points }
 }
 
 export function estimateWindTargets(hand: Hand, context: WinCircumstanceContext = {}): FanTargetEstimate[] {
@@ -442,7 +468,7 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
     const tilesNeeded = [...new Set(concealedTypeIds.filter(isHonorTypeId))].sort()
     const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
     const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
-    results.push({ fanId, points, status, tilesNeeded, completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points })
+    results.push({ fanId, points, status, tilesNeeded: shed(tilesNeeded), completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points })
   }
 
   if (!meldHasHonor && !meldHasTerminal) {
@@ -451,7 +477,7 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
     const tilesNeeded = [...new Set(concealedTypeIds.filter((id) => isHonorTypeId(id) || isTerminalTypeId(id)))].sort()
     const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
     const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
-    results.push({ fanId, points, status, tilesNeeded, completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points })
+    results.push({ fanId, points, status, tilesNeeded: shed(tilesNeeded), completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points })
   }
 
   return results

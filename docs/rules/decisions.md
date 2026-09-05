@@ -2439,6 +2439,167 @@ corrected to match. See each item's status.
     rewritten to assert the corrected 1C recommendation plus the direct `credibleValueTotal`
     damage comparison.
 
+47. **`FanTargetEstimate.tilesNeeded` carried two opposite meanings under one flat array — fixed
+    at the type level — and a real, previously-undocumented Dragon Pung representational gap
+    found while building this fix's own property test (2026-09-05).**
+
+    **The bug, live:** `RouteToPointsTab.tsx` rendered `candidate.tilesNeeded` under one label,
+    "Helpful tiles," for every Stage 3 family. But `tilesNeeded` splits into two families with
+    OPPOSITE meanings: Seven Pairs (19), All Pungs (49), Dragon Pung/Big Three Dragons (59/2),
+    and Prevalent/Seat Wind (60/61) name tiles the player still needs to DRAW ("acquire"); Half/
+    Full Flush (22/50) and All Simples/No Honors (68/76) name tiles ALREADY IN HAND that
+    disqualify the fan and must be discarded ("shed") — `fan-targets.ts`'s own doc comments
+    already said this explicitly (e.g. estimateHalfFullFlush: "offending... tiles" as
+    `tilesNeeded`), but nothing enforced it at the call site. A No Honors candidate was observed
+    rendering "Helpful tiles: Red Dragon, South Wind, West Wind" — the exact three tiles that
+    disqualify the fan, presented as if drawing them would help.
+
+    **Fix: tag the direction at the type level, not with a per-fanId branch at the UI seam.**
+    `TileTargetList = { kind: 'acquire'; tiles } | { kind: 'shed'; tiles }` replaces the flat
+    `TileTypeId[]`; every one of the 10 estimators in `fan-targets.ts` now constructs its list via
+    a shared `acquire(...)`/`shed(...)` helper matching its own already-documented semantics (no
+    family's classification changed — this is a representation fix, not a logic change).
+    `RouteToPointsTab.tsx` renders "Helpful tiles" for `kind: 'acquire'` and "Standing in the way"
+    (reusing `routeLeanFeature`'s own existing phrase, decisions.md #44) for `kind: 'shed'`.
+    `hints.ts`'s three consumers (`rawOffendingTileCount`'s two call sites, `routeLeanFeature`'s
+    `tilesLeft`) and two `validation/src/selfplay/` calibration scripts updated to read
+    `.tilesNeeded.tiles` — no behavior change at any of those sites, all three already only ever
+    operated on `'shed'`-kind candidates (fans 22/50/68/76) or a length that's kind-agnostic.
+
+    **Property test added (`fan-targets.test.ts`), per owner instruction — "no tile in an
+    acquire list may itself disqualify its own fan":** a seeded pseudo-random hand+context
+    generator (mulberry32, same style as `property.test.ts`'s own seed-sweep tests) sweeps 300
+    hands; for every non-locked `'acquire'`-kind candidate `estimateFanTargets` returns, the test
+    simulates drawing one more physical copy of each named tile and re-runs `estimateFanTargets`,
+    asserting the SAME fanId's candidate is still present and its `value` did not drop. Caught
+    zero direction-mislabeling regressions (none were expected — the fix above is purely
+    representational) but caught something else, below.
+
+    **A real, separately-scoped gap found BY this property test, not by the direction fix
+    itself:** `estimateDragonTargets` (fan 59, Dragon Pung) shares ONE fanId across three
+    distinct dragon types, always reporting only the single CLOSEST incomplete one. Drawing the
+    exact tile the estimator itself named as `acquire` can complete that dragon pung CONCEALED
+    (never declared as a meld) — and the function has no representation for "a concealed dragon
+    pung just completed, not through a meld": it isn't added to `Big Three Dragons`' count-based
+    bonus unless 2 others are already complete, and it isn't reported as a `'locked'` single-pung
+    entry the way every other family in this file reports completion (Seven Pairs, All Pungs,
+    Half/Full Flush, Simples/Honors, and Prevalent/Seat Wind all emit a `'locked'` entry on
+    completion; Dragon Pung is the only one of the 10 that doesn't). The fanId-59 slot simply
+    re-points at the next-weakest incomplete dragon (or disappears if none remain), so the
+    reported candidate can look like it REGRESSED in value at the exact moment the player drew a
+    tile that helped. Confirmed via direct repro: concealed Red Dragon x2 (`DR`) + Green Dragon
+    x1 (`DG`), no White Dragon — `estimateDragonTargets` reports fan 59 pointing at `DR`, value
+    1.333. Drawing the third `DR` (completing it): fan 59 now points at `DG` instead, value
+    0.667 — a real regression in the reported number despite genuine progress (a real, banked
+    2-point Dragon Pung) having just occurred.
+
+    **Distinct from the ALREADY-tracked "Dragon Pung undercounting" gap** (found 2026-08-08,
+    `KICKOFF-phase10-strategy-coach.md` / `OPEN-WORK.md §B`, still open): that gap is about
+    `hints.ts`'s `selectCompatibleRoute` dropping a legitimate SECOND unit once fan 59 is already
+    in `chosenFanIds` via a MELDED pung. This finding is upstream and narrower: a dragon pung
+    completed CONCEALED (never melded at all) is invisible to BOTH `estimateDragonTargets` AND
+    `computeHandPlan`'s `lockedInFansFromMelds` (melds-only, confirmed by reading its source) —
+    so it never reaches `selectCompatibleRoute` in the first place, undercounting or not. The two
+    gaps compound (a full fix needs both addressed) but are independent bugs with independent
+    fixes.
+
+    **Not fixed this pass — flagged for its own decision, not folded into this fix's scope
+    (owner instruction: item #1's fix stays small and self-contained).** The property test
+    documents the exception explicitly (`fan-targets.test.ts`, the `candidate.fanId === 59`
+    skip in the acquire-list sweep) rather than silently weakening the check for the other 5
+    acquire families, which do satisfy the invariant (verified directly, not assumed — the same
+    300-hand sweep exercises Seven Pairs, All Pungs, Big Three Dragons, and Prevalent/Seat Wind
+    without incident). Tracked in `OPEN-WORK.md §B` for cross-area visibility. A candidate fix
+    (not yet reviewed or built): emit a `'locked'` fan-59 entry for each concealed-complete,
+    not-yet-melded dragon pung, mirroring the file's own convention already used by every other
+    family — but this also needs a `computeHandPlan.lockedInFansFromMelds` change (or an
+    equivalent concealed-aware check) to avoid the completed pung staying invisible to
+    `crediblePointsTotal`/`bestCaseTotal` entirely, which is a larger, more architecturally
+    sensitive change than this pass's scope.
+
+    **Validation:** full engine suite green (592 tests, 1 pre-existing skip), full UI suite green
+    (572 tests), typecheck clean across all three workspaces (`engine`, `ui`, `validation`).
+    `scoring/`, `win-detection.ts`, and `exclusions.ts` untouched — this is a Stage 3 coach-layer
+    representation fix, not a scoring change.
+
+48. **Item #2 Pass A: RouteToPointsTab's tier chip split into provenance + proximity, no
+    percentage for either basis (2026-09-05).**
+
+    **The bug:** the chip's single label ("Measured shape" / "Developing pattern") conflated HOW
+    a number was derived (`probabilityBasis`) with HOW CLOSE the hand actually is
+    (`completionProbability`) — a beginner reads both as "how close." A 14-singleton hand showed
+    Seven Pairs as "MEASURED SHAPE" at `completionProbability` 0.0, the opposite of what a
+    learner should take from it.
+
+    **Fix, per owner's chosen option (2) with an amendment (no percentage for either basis,
+    since `estimateSevenPairs`'s own comment already calls its number "NOT a literal draw-
+    simulation" and `FanTargetEstimate`'s comment forbids treating the two bases as equally
+    precise — a percentage violates both regardless of which basis it's attached to):** the chip
+    now shows two independent facts on one line — a provenance badge ("◆ Exact" / "◇ Rough
+    estimate", `probabilityBasis`-driven, unchanged logic from the old "Measured shape"/
+    "Developing pattern" tier) and a proximity phrase, rendered differently per family:
+
+    - **Dragon Pung/Big Three Dragons (59/2) and Prevalent/Seat Wind (60/61): "N of 3 held."**
+      Exact — `Math.round(completionProbability * 3)` recovers the underlying discrete count
+      losslessly (all four families' own formula is exactly `concealedCount / 3`, always a
+      multiple of 1/3, never clamped in range).
+    - **Seven Pairs (19) / All Pungs (49): "N tile types still needed"** — `tilesNeeded.tiles.length`
+      directly, an already-computed exact count, not a shanten re-derivation. Falls back to "no
+      specific tile stands out yet" for the documented empty-`tilesNeeded`-but-`inProgress` case
+      (decisions.md #40/#41/#44 — All Pungs mid-distance with no count-1/count-2 structure to
+      name).
+    - **Half/Full Flush (22/50) and All Simples/No Honors (68/76): a word bucket** ("close" /
+      "some way off" / "a long way off") from `rawOffendingTileCount` (hints.ts, now exported
+      for this), reusing the SAME raw-physical-count currency `passesCredibilityGate` already
+      gates on (decisions.md #41) rather than re-deriving an offending predicate in the UI.
+
+    **A correction to the brief, made before writing, not after (per owner's own "confirm or
+    correct" instruction): Prevalent/Seat Wind is tagged `probabilityBasis: 'heuristic'`, NOT
+    `'shanten'`** — the brief's phrasing ("shanten families... for dragon/wind counters '2 of 3
+    held'") assumed Wind sat in the shanten group. `fan-targets.ts`'s own `windTarget` comment
+    says the `'heuristic'` tag is a CLASSIFICATION-CONVENTION choice (decisions.md #35: "no
+    multi-unit structure backing it, just a single count"), not a claim the number itself is
+    rough — it's the identical `concealedCount/3` formula as Dragon Pung. Applying the
+    word-bucket treatment to Wind via `rawOffendingTileCount` would have been actively WRONG, not
+    just imprecise: Wind's `tilesNeeded` is `'acquire'`-kind (decisions.md #47) — the wind tile
+    itself, HELD not offending — so a higher raw count means CLOSER, the exact opposite of what
+    the offending-tile bucket boundaries assume. Grouped with Dragon Pung's exact treatment
+    instead; `probabilityBasis` itself is untouched, per instruction.
+
+    **Bucket boundaries measured, not picked by feel (`validation/src/selfplay/
+    heuristic-bucket-boundaries.ts`, new, reuses the EXISTING 33,300-sample dataset from item
+    #41's own run, seeds [5000,7000) — no fresh self-play run needed):**
+
+    | family | n | p25 | p50 | p75 | p90 |
+    |---|---|---|---|---|---|
+    | All Simples/No Honors (68/76) | 26,936 | 2 | 3 | 4 | 6 |
+    | Half/Full Flush (22/50) | 25,805 | 5 | 6 | 7 | 8 |
+
+    Chose `<=1` / `2-4` / `>=5`. The `<=1` "close" cutoff is not arbitrary — it's the EXACT
+    boundary `passesCredibilityGate` already uses for both families (`FLUSH_CREDIBLE_TILES_NEEDED_MAX`
+    / `SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX = 1`, decisions.md #41), so "close" in this chip
+    reliably predicts "credible now" elsewhere in the same panel. `2-4` sits at or just past each
+    family's own p75, `>=5` covers the tail. The two families' raw-count distributions differ
+    sharply (Flush sits far higher — a Full/Half Flush candidate is a much bigger structural
+    commitment than a Simples/Honors one), so under a SHARED boundary set most Flush candidates
+    land in "a long way off" (79.8% of Flush's own `inProgress` candidates, vs. 19.3% for
+    Simples/Honors) — read as the buckets correctly reflecting a real difference between the two
+    families, not evidence the shared boundaries are miscalibrated for one of them.
+
+    **Plumbing:** `rawOffendingTileCount` exported from `hints.ts` (was private). `RouteToPointsTab.tsx`
+    now computes `concealedCounts` (`groupConcealedByType`, already-exported) and threads it
+    through `RouteToPointsPanelProps`/`CandidateRow` — needed only by the two `'shed'` families;
+    acquire-kind candidates never read it. `routeToPointsFixtures.ts` gained a matching
+    `concealedCounts` companion export per fixture, one deliberately exercising both bucket
+    extremes on the same result (a pair held toward Half Flush's own offending count -> "a long
+    way off"; a single offending tile toward All Simples -> "close").
+
+    **Not touched, per instruction:** `probabilityBasis`, `completionProbability`, every
+    estimator in `fan-targets.ts`. This is a display-layer change only.
+
+    **Validation:** full engine suite green (592 tests, 1 pre-existing skip), full UI suite green
+    (573 tests), typecheck clean across all three workspaces.
+
 ## Open follow-up work
 
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually
@@ -2462,6 +2623,14 @@ corrected to match. See each item's status.
   priority than the chow fans above (Thirteen Orphans hands are rarer and more recognizable to a
   player once shanten is low, per the route table's own always-shown shanten numbers) but named
   explicitly so it isn't rediscovered from scratch.
+- **A concealed-complete (never melded) Dragon Pung is invisible to the Strategy Coach entirely**
+  (fan 59, found 2026-09-05 via item #47's property test — see that item for the full repro and
+  the distinction from the already-tracked "Dragon Pung undercounting" gap below). Neither
+  `estimateDragonTargets` (`fan-targets.ts`) nor `computeHandPlan.lockedInFansFromMelds`
+  (melds-only) surfaces it, so completing one concealed dragon pung can make the reported fan-59
+  candidate's value visibly REGRESS (re-pointing at a weaker, still-incomplete dragon) at the
+  exact moment the player drew a tile that helped. Candidate fix sketched in item #47, not yet
+  built — touches both `fan-targets.ts` and `hints.ts`'s `lockedInFansFromMelds`.
 - ~~**Highest priority, a live scoring regression:** revert `exclusions.ts`'s `[4,56]`/`[6,56]`/
   `[7,56]`/`[12,56]`/`[19,56]`~~ — **done, item #32(a) (2026-08-06).**
 - ~~Add a test asserting every `exclusions.ts` entry carries a rulebook citation~~ — **done, item

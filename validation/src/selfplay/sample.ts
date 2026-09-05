@@ -116,7 +116,7 @@ function recordSample(seed: number, turnIndex: number, hand: Hand, prevailingWin
       points: c.points,
       probabilityBasis: c.probabilityBasis,
       completionProbability: c.completionProbability,
-      tilesNeededCount: c.tilesNeeded.length,
+      tilesNeededCount: c.tilesNeeded.tiles.length,
       status: c.status,
     })),
     lockedInFans: plan.lockedInFans,

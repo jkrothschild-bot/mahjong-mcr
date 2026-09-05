@@ -271,7 +271,7 @@ function routeLeanFeature(candidate: FanTargetEstimate | undefined, rtp: RouteTo
   // surface as "locked in" either, only as a "✓ Locked" development row.
   if (!candidate) return null
   const name = FAN_REGISTRY[candidate.fanId]!.name
-  const tilesLeft = candidate.tilesNeeded.length
+  const tilesLeft = candidate.tilesNeeded.tiles.length
   // decisions.md #44: an empty tilesNeeded means UNNAMEABLE, not near — the
   // missing-pair fallback (decisions.md #40/#41, estimateAllPungs) only
   // POPULATES tilesNeeded when it has something to point at; a hand that's
@@ -805,7 +805,12 @@ const SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX = 1
 // rarer overall: 697 gate-passers vs. 9,696 for simples/honors in the same
 // dataset), so both families are fixed together rather than deferring
 // flush on an unmeasured "probably fine" assumption.
-function rawOffendingTileCount(concealedCounts: Readonly<Record<TileTypeId, number>>, tilesNeeded: readonly TileTypeId[]): number {
+// Exported for RouteToPointsTab.tsx's own proximity-chip wording (item #2
+// Pass A): the SAME raw-count currency used to gate credibility should
+// describe "close"/"some way off"/"a long way off" for the SAME two
+// heuristic-shed families, rather than the UI re-deriving an offending
+// predicate of its own.
+export function rawOffendingTileCount(concealedCounts: Readonly<Record<TileTypeId, number>>, tilesNeeded: readonly TileTypeId[]): number {
   return tilesNeeded.reduce((sum, id) => sum + (concealedCounts[id] ?? 0), 0)
 }
 
@@ -829,10 +834,10 @@ function passesCredibilityGate(candidate: FanTargetEstimate, concealedCounts: Re
       return sevenPairsShantenFromCounts(concealedCounts, meldCount) <= SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX
     case 22: // Full Flush
     case 50: // Half Flush
-      return rawOffendingTileCount(concealedCounts, candidate.tilesNeeded) <= FLUSH_CREDIBLE_TILES_NEEDED_MAX
+      return rawOffendingTileCount(concealedCounts, candidate.tilesNeeded.tiles) <= FLUSH_CREDIBLE_TILES_NEEDED_MAX
     case 68: // All Simples
     case 76: // No Honors
-      return rawOffendingTileCount(concealedCounts, candidate.tilesNeeded) <= SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX
+      return rawOffendingTileCount(concealedCounts, candidate.tilesNeeded.tiles) <= SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX
     default:
       return true
   }
