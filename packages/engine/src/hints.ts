@@ -1,6 +1,6 @@
 import { rankDiscards } from './bots/policy.js'
 import { isRouteCompatible, STAGE3_FAN_IDS } from './fan-target-compatibility.js'
-import { estimateFanTargets, type FanTargetEstimate } from './fan-targets.js'
+import { allPungsShantenFromCounts, estimateFanTargets, type FanTargetEstimate } from './fan-targets.js'
 import { groupConcealedByType } from './win-detection.js'
 import type { Hand } from './hand.js'
 import type { Meld } from './meld.js'
@@ -260,7 +260,53 @@ export function isCurrentRouteCandidate(candidate: FanTargetEstimate, result: Ro
 //      broken grammar regardless. `nearness` is now IDENTICAL in both
 //      branches — the only thing that varies is whether the total clears
 //      the minimum, not how the fan's own distance gets described.
-function routeLeanFeature(candidate: FanTargetEstimate | undefined, rtp: RouteToPointsResult): HintFeature | null {
+// Exact "how many more useful draws" a candidate needs to complete —
+// deliberately NOT `tilesNeeded.tiles.length` (decisions.md #52, item B5):
+// that count answers "how many distinct tile TYPES did the estimator name,"
+// which only equals distance-to-completion by coincidence, and is actively
+// wrong for two families in opposite ways:
+//   - Seven Pairs (19) / All Pungs (49): tilesNeeded names tiles the player
+//     ALREADY HOLDS (a single awaiting its pair; a pair awaiting its third
+//     copy) — a hand with several such groups reports a LARGER tilesLeft
+//     the MORE progress it's made, not less. Fixed by calling the exact
+//     same shanten functions passesCredibilityGate already calls for these
+//     two families, converting shanten (steps to TENPAI) into steps to WIN
+//     via `+ 1`.
+//   - Dragon Pung/Big Three Dragons/Prevalent/Seat Wind (59/2/60/61):
+//     tilesNeeded always names exactly ONE type regardless of how many MORE
+//     copies of it are needed (1 vs 2) — a constant, not a distance. Fixed
+//     via `unitProgress` (decisions.md #50), which already carries the
+//     real held/of-3 count this family needs.
+// Half/Full Flush and All Simples/No Honors (22/50/68/76) are NOT included
+// here — their tilesNeeded genuinely IS a "must go" obstacle list (shed-kind,
+// decisions.md #47), so `tilesNeeded.tiles.length` remains a legitimate
+// distance proxy for them and is left as `routeLeanFeature`'s own fallback.
+function stepsRemaining(candidate: FanTargetEstimate, concealedCounts: Readonly<Record<TileTypeId, number>>, meldCount: number): number | null {
+  switch (candidate.fanId) {
+    case 19: {
+      const shanten = sevenPairsShantenFromCounts(concealedCounts, meldCount)
+      return shanten === Infinity ? null : shanten + 1
+    }
+    case 49: {
+      const shanten = allPungsShantenFromCounts(concealedCounts, meldCount)
+      return shanten === Infinity ? null : shanten + 1
+    }
+    case 59:
+    case 2:
+    case 60:
+    case 61:
+      return candidate.unitProgress ? candidate.unitProgress.of - candidate.unitProgress.held : null
+    default:
+      return null
+  }
+}
+
+function routeLeanFeature(
+  candidate: FanTargetEstimate | undefined,
+  rtp: RouteToPointsResult,
+  concealedCounts: Readonly<Record<TileTypeId, number>>,
+  meldCount: number,
+): HintFeature | null {
   // `candidate` is always either undefined or already `isCurrentRouteCandidate`
   // (see computeBestMoveHint's own call below) — never `credibleSelected[0]`
   // raw, and never a locked candidate. A locked family's own guarantee is
@@ -271,16 +317,22 @@ function routeLeanFeature(candidate: FanTargetEstimate | undefined, rtp: RouteTo
   // surface as "locked in" either, only as a "✓ Locked" development row.
   if (!candidate) return null
   const name = FAN_REGISTRY[candidate.fanId]!.name
+  const steps = stepsRemaining(candidate, concealedCounts, meldCount)
   const tilesLeft = candidate.tilesNeeded.tiles.length
   // decisions.md #44: an empty tilesNeeded means UNNAMEABLE, not near — the
   // missing-pair fallback (decisions.md #40/#41, estimateAllPungs) only
   // POPULATES tilesNeeded when it has something to point at; a hand that's
   // simply far off, with no type at count 2 anywhere and fewer than 4
-  // pung/kong-equivalent sets complete, also leaves tilesNeeded empty.
+  // pung/kong-equivalent sets complete, also leaves tilesNeeded empty. Only
+  // still relevant for the shed-kind families below — `steps` (real shanten,
+  // not naming success) is always available for the other 6, so this
+  // "unnameable" branch can no longer be reached for them.
   const primary =
-    tilesLeft > 0
-      ? `${candidate.points} point${candidate.points === 1 ? '' : 's'} if it comes together — ${tilesLeft} tile type${tilesLeft === 1 ? '' : 's'} still ${tilesLeft === 1 ? 'stands' : 'stand'} in the way.`
-      : `${candidate.points} point${candidate.points === 1 ? '' : 's'} if it comes together — no single tile type stands out yet.`
+    steps !== null
+      ? `${candidate.points} point${candidate.points === 1 ? '' : 's'} if it comes together — ${steps} tile${steps === 1 ? '' : 's'} away from completing it.`
+      : tilesLeft > 0
+        ? `${candidate.points} point${candidate.points === 1 ? '' : 's'} if it comes together — ${tilesLeft} tile type${tilesLeft === 1 ? '' : 's'} still ${tilesLeft === 1 ? 'stands' : 'stand'} in the way.`
+        : `${candidate.points} point${candidate.points === 1 ? '' : 's'} if it comes together — no single tile type stands out yet.`
 
   // Names the SAME candidate as `primary` above, always — never a
   // separately-"closest" pick (decisions.md #45's own round-1 bug). #35
@@ -436,7 +488,7 @@ export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext 
   const currentRoute = routeToPoints.credibleSelected.find((c) => isCurrentRouteCandidate(c, routeToPoints))
   const features: HintFeature[] = [
     isolationFeature(counts, topTypeId),
-    routeLeanFeature(currentRoute, routeToPoints),
+    routeLeanFeature(currentRoute, routeToPoints, counts, hand.melds.length),
     flexibilityFeature(top, ranked, routeTable, routeToPoints),
   ].filter((f): f is HintFeature => f !== null)
 

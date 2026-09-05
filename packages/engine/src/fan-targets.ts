@@ -419,7 +419,12 @@ function pungOnlyBlockValue(counts: Readonly<Record<TileTypeId, number>>, budget
   return 2 * usedPungs + usedPairs
 }
 
-function allPungsShantenFromCounts(counts: Readonly<Record<TileTypeId, number>>, meldCount: number): number {
+// Exported for hints.ts's own routeLeanFeature (item #B5, decisions.md #52):
+// the SAME exact distance metric passesCredibilityGate already calls should
+// drive the Best Move tab's "how far away" number too, rather than a second
+// site re-deriving (or, as found, MISDERIVING) distance from tilesNeeded's
+// naming success.
+export function allPungsShantenFromCounts(counts: Readonly<Record<TileTypeId, number>>, meldCount: number): number {
   const n = 4 - meldCount
   if (n < 0) return Infinity
 

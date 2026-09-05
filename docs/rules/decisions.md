@@ -2717,6 +2717,70 @@ corrected to match. See each item's status.
     **Validation:** full engine suite green (601 tests, 1 pre-existing skip), full UI suite green
     (584 tests), typecheck clean across all three workspaces.
 
+52. **B5: Best Move's distance display counted the wrong quantity — things already held,
+    not steps remaining (2026-09-05).**
+
+    **The bug, live (evidence hand: melded pung of 5 Characters, concealed 1m2m3m 5p5p6p7p
+    5s6s7s8s):** `routeLeanFeature` (`hints.ts`) narrated `candidate.tilesNeeded.tiles.length`
+    as "N tile types still stand in the way." For All Pungs (fan 49), `tilesNeeded` names types
+    at count 2 — pair-toward-pung groups the player ALREADY HOLDS, not tiles still to find.
+    Verified directly: this hand is genuinely 5-shanten for All Pungs
+    (`allPungsShantenFromCounts`), yet the bullet read "1 tile type still stands in the way" —
+    a number that would have read the SAME (or smaller) if the hand were even closer, since it
+    counts existing pairs, not remaining distance. Item #2 Pass A's own "N tile types still
+    needed" display for Seven Pairs/All Pungs (decisions.md #48) carried the identical bug,
+    confirmed before writing rather than assumed.
+
+    **Fix:** a new `stepsRemaining(candidate, concealedCounts, meldCount)` helper in `hints.ts`
+    calls the EXACT distance functions `passesCredibilityGate` already calls for these two
+    families — `sevenPairsShantenFromCounts` (fan 19) and `allPungsShantenFromCounts` (fan 49,
+    now exported from `fan-targets.ts` for this) — converting shanten (steps to TENPAI) into
+    steps to WIN via `+ 1`. `routeLeanFeature`'s signature now takes `concealedCounts`/`meldCount`
+    (already computed in `computeBestMoveHint`, just not previously threaded through). The old
+    "no single tile type stands out yet" fallback (decisions.md #44 item 3) is now unreachable
+    for fan 49: real shanten is always available regardless of whether a tile can be NAMED, so
+    the evidence hand's own analogous case now reads "7 tiles away from completing it" instead
+    of silence.
+
+    **Checked whether any other family has the same confusion, per instruction — yes, a
+    different shape of it.** Dragon Pung/Big Three Dragons/Prevalent/Seat Wind (59/2/60/61)
+    always name exactly ONE tile type in `tilesNeeded` regardless of how many MORE copies are
+    needed (1 vs 2) — not an overcount like Seven Pairs/All Pungs, but a CONSTANT that never
+    reflected real distance either ("1 tile type still stands in the way" whether one copy or
+    two remained). Fixed via `unitProgress` (decisions.md #50), which already carries the exact
+    remaining count (`of - held`) for these four families — no new distance function needed.
+    Confirmed live: concealed Red Dragon x1 plus assorted isolated singles/honors (nothing else
+    outranks it) makes Dragon Pung the current route at `held: 1, of: 3` — now reads "2 tiles
+    away from completing it," not a flat "1 tile type."
+
+    **Half/Full Flush and All Simples/No Honors (22/50/68/76) are NOT affected** — their
+    `tilesNeeded` is `'shed'`-kind (decisions.md #47): the named types genuinely ARE obstacles
+    currently held that must be discarded, so "N tile types still stand in the way" is an
+    accurate description for them, unlike the acquire-kind families above. `stepsRemaining`
+    returns `null` for these and `routeLeanFeature` falls back to the original
+    `tilesNeeded.tiles.length`-based wording, unchanged. **Flagged, not fixed, as a separate,
+    lower-priority observation:** this deduped count is still a different CURRENCY than the raw
+    physical count `passesCredibilityGate` itself uses for these same two families (decisions.md
+    #41) — a currency mismatch, not a held-vs-remaining framing bug, and out of this pass's
+    scope.
+
+    **Existing fixtures updated, not left pinning the old (buggy) behavior:** two `hints.test.ts`
+    fixtures asserted the OLD `tilesNeeded.tiles.length`-derived text verbatim (one via the exact
+    "no single tile type stands out yet" fallback string, decisions.md #44 item 3; one via a
+    literal "2 tile types still stand in the way" pin) — both updated to the corrected,
+    shanten-verified numbers (7 and 5 respectively), with the arithmetic cross-checked against
+    each fixture's own already-pinned `completionProbability`. New fixture added for the Dragon
+    Pung case.
+
+    **Validation:** full engine suite green (602 tests, 1 pre-existing skip), typecheck clean
+    across all three workspaces. `scoring/`, `win-detection.ts`, `exclusions.ts` untouched.
+
+    **Numbering note:** the owner's own numbering instruction assigned #52 to B4 and #53 to Pass
+    C's scope-reversal entry, written before B5/B6 were known to need their own entries (the
+    RESUME ordering runs B5/B6 before B4). Renumbered here: B5 is #52, B6 (next) is #53, B4
+    becomes #54, and Pass C's entry becomes #55 — flagged explicitly rather than silently
+    resolved, same posture as the #47/#48 renumbering earlier in this file.
+
 ## Open follow-up work
 
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually

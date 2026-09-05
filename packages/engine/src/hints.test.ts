@@ -270,8 +270,14 @@ describe('computeBestMoveHint', () => {
 
     const hint = computeBestMoveHint(hand)!
     const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))!
+    // decisions.md #52 (item B5): "2 tile types still stand in the way" used
+    // to be `tilesNeeded.tiles.length` (the deduped count of pair-toward-pung
+    // TYPES already held) — a real number, but the wrong one to call
+    // "distance." The real distance is shanten + 1 = 5 (consistent with the
+    // 44% completionProbability already pinned below: clamp01((8-4)/9) ≈
+    // 0.44), now read directly from allPungsShantenFromCounts.
     expect(routeFeature.detail).toBe(
-      "6 points if it comes together — 2 tile types still stand in the way. That takes your credible total to 7 of 8 — it's about 44% there.",
+      "6 points if it comes together — 5 tiles away from completing it. That takes your credible total to 7 of 8 — it's about 44% there.",
     )
   })
 
@@ -391,7 +397,15 @@ describe('computeBestMoveHint', () => {
     expect(hint.features.some((f) => f.title.startsWith('Keeps'))).toBe(false)
   })
 
-  it('states All Pungs\' real distance instead of "already structurally close" when tilesNeeded is empty because nothing is nameable (decisions.md #44, item 3)', () => {
+  // decisions.md #52 (item B5): this test used to pin "no single tile type
+  // stands out yet" for this exact empty-tilesNeeded case — that wording was
+  // itself a symptom of the bug B5 fixes (routeLeanFeature deriving distance
+  // from tilesNeeded's NAMING success rather than the real shanten computed
+  // one line above it in estimateAllPungs). Real shanten was always
+  // available regardless of whether a tile could be named; the fix now uses
+  // it directly, so this hand — genuinely 6-shanten (2/9 completionProbability,
+  // "shanten 6 of 8 worst-case") — correctly reads "7 tiles away," not silence.
+  it('states All Pungs\' real shanten-derived distance, not a naming-based "nothing stands out" fallback (decisions.md #44 item 3, corrected by #52)', () => {
     const hand = handWith(damagesOwnRouteHand())
     const rtp = computeRouteToPoints(hand, damagesOwnRouteContext)
     const allPungs = rtp.credibleSelected.find((c) => c.fanId === 49)!
@@ -401,8 +415,37 @@ describe('computeBestMoveHint', () => {
 
     const hint = computeBestMoveHint(hand, damagesOwnRouteContext)!
     const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))!
-    expect(routeFeature.detail).toMatch(/no single tile type stands out yet\. That clears the 8-point minimum, at 8 — it's about 22% there\./)
+    expect(routeFeature.detail).toMatch(/7 tiles away from completing it\. That clears the 8-point minimum, at 8 — it's about 22% there\./)
+    expect(routeFeature.detail).not.toMatch(/no single tile type stands out yet/)
     expect(routeFeature.detail).not.toMatch(/already structurally close/)
+  })
+
+  // decisions.md #52 (item B5): checked whether any OTHER family had the same
+  // things-held-vs-steps-remaining confusion, per instruction — Dragon Pung/
+  // Big Three Dragons/Prevalent/Seat Wind do, in a different shape: their
+  // tilesNeeded always names exactly ONE type regardless of how many MORE
+  // copies are needed (1 vs 2), so "1 tile type still stands in the way" was
+  // a constant that never reflected real distance. Live repro: concealed
+  // Red Dragon x1 plus assorted isolated singles/honors (nothing else fires
+  // strongly enough to outrank it) makes Dragon Pung the current route at
+  // held 1 of 3 — should read "2 tiles away," not a flat "1 tile type."
+  it('shows Dragon Pung\'s real remaining-copy count via unitProgress, not a constant "1 tile type" (decisions.md #52)', () => {
+    const hand = handWith([
+      ...idsFor('DR', 1),
+      ...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1),
+      ...idsFor('D1', 1), ...idsFor('D4', 1), ...idsFor('D7', 1),
+      ...idsFor('B1', 1), ...idsFor('B4', 1), ...idsFor('B7', 1),
+      ...idsFor('WE', 1), ...idsFor('WS', 1), ...idsFor('WW', 1),
+    ])
+    const rtp = computeRouteToPoints(hand)
+    const current = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))
+    expect(current?.fanId).toBe(59)
+    expect(current?.unitProgress).toEqual({ held: 1, of: 3 })
+
+    const hint = computeBestMoveHint(hand)!
+    const routeFeature = hint.features.find((f) => f.title.includes('Dragon Pung'))!
+    expect(routeFeature.detail).toMatch(/2 tiles away from completing it/)
+    expect(routeFeature.detail).not.toMatch(/1 tile type/)
   })
 
   // #35 HARD RULE, decisions.md #45: a `probabilityBasis: 'heuristic'`
