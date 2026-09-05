@@ -16,7 +16,8 @@
     "selfplay:route-damage-tiebreak": "tsx src/selfplay/route-damage-tiebreak-measure.ts",
     "selfplay:bucket-boundaries": "tsx src/selfplay/heuristic-bucket-boundaries.ts",
     "selfplay:all-pungs-gate": "tsx src/selfplay/all-pungs-gate-sweep.ts",
-    "selfplay:route-lean-margin": "tsx src/selfplay/route-lean-relative-margin-measure.ts"
+    "selfplay:route-lean-margin": "tsx src/selfplay/route-lean-relative-margin-measure.ts",
+    "selfplay:route-lean-sample": "tsx src/selfplay/route-lean-before-after-sample.ts"
   },
   "dependencies": {
     "@mahjong-mcr/engine": "*"

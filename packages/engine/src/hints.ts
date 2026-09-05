@@ -310,7 +310,12 @@ function stepsRemaining(candidate: FanTargetEstimate, concealedCounts: Readonly<
   }
 }
 
-function routeLeanFeature(
+// Exported (previously module-private) so validation scripts can render the
+// EXACT production lede text for a chosen candidate without duplicating this
+// function's prose — first needed for item B4' (decisions.md #54)'s
+// before/after narration sample (the follow-up appended to that same entry).
+// Pure function, no behavior change from exporting it.
+export function routeLeanFeature(
   candidate: FanTargetEstimate | undefined,
   rtp: RouteToPointsResult,
   concealedCounts: Readonly<Record<TileTypeId, number>>,

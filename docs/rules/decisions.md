@@ -2933,6 +2933,37 @@ corrected to match. See each item's status.
     (586 tests), typecheck clean across all three workspaces. `scoring/`, `win-detection.ts`,
     `exclusions.ts` untouched throughout both the rejected gate and the shipped relative rule.
 
+    **Follow-up (2026-09-06): qualitative before/after review, since reachable-rate/precision/
+    recall are identical by construction and cannot tell us whether B4' made narration BETTER,
+    only different.** `route-lean-before-after-sample.ts` (new script) reconstructs real `Hand`
+    objects for a stride sample of 12 of the 6,380 changed decision points and calls the real,
+    now-exported `routeLeanFeature` directly (never a re-derived text template) to render the
+    actual BEFORE and AFTER lede for each. Result: **9 of 12 sampled hands went from the
+    All-Pungs claim to NO bullet at all** ("nothing narration-eligible") rather than to a
+    different named route — e.g. seed 5231, turn 13, shanten 0 (already tenpai on a
+    chow-and-pair shape: B6B7B8, two C3s, C4, C5, D2-D3-D4-D5-D6-D7), where the old bullet
+    claimed "leans toward All Pungs... 8 tiles away from completing it" on a hand that was
+    already DONE on a different shape — an actively wrong claim, not just an early one. Going
+    silent there is a real improvement, not a wash. The other 3 of 12 found a genuine
+    replacement (Dragon Pung twice, No Honors once). **The 9-of-12 silent cases are exactly the
+    coverage gap Pass C exists to close**: several are chow-heavy hands (the seed 5231 example
+    has a full run D2-D7, a strong Pure-Straight-shaped hand) that could show a real credible
+    route if a chow-based Stage 3 estimator existed — see the explicit expectation below.
+    `npm run selfplay:route-lean-sample --workspace=@mahjong-mcr/validation` reproduces this.
+
+    **Explicit expectation for Pass C, recorded so a null result is legible as a null result and
+    not silently dropped:** B4' currently only ever fires on All Pungs (fan 49) in the live
+    self-play sample because every other `default: true` family is either gated (19/22/50/68/76)
+    or near-by-construction (2/59/60/61, item #54's own audit above). Pure Straight (fan 28)
+    arrives via Pass C UNGATED and far-capable (a hand can sit many shanten away from it while
+    still nominally "credible" at `completionProbability > 0`) — structurally the same shape as
+    All Pungs before this fix. **B4' SHOULD begin firing on Pure Straight** once Pass C ships:
+    a real chow-heavy hand sitting several steps behind its own standard shanten should get
+    suppressed from "current route" the same way the All-Pungs evidence hand was. Pass C's own
+    entry (#56) must explicitly check and report whether this actually happens — if it never
+    does, `ROUTE_LEAN_RELATIVE_MARGIN` or `candidateDistance`'s Pure-Straight branch is narrower
+    than intended, not evidence that Pure Straight needed no protection.
+
 55. **B7: Best Move's "Completes your wait" headline caveated when the tenpai it completes
     can't legally reach the minimum (2026-09-05).**
 
