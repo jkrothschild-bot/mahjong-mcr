@@ -130,6 +130,7 @@ describe('estimateDragonTargets', () => {
     expect(results[0]!.status).toBe('inProgress')
     expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DR'] })
     expect(results[0]!.unitProgress).toEqual({ held: 2, of: 3 })
+    expect(results[0]!.displayPrecision).toBe('exact')
     expect(results[0]!.completionProbability).toBeCloseTo(2 / 3)
   })
 
@@ -149,6 +150,7 @@ describe('estimateDragonTargets', () => {
       expect(locked.points).toBe(2)
       expect(locked.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
       expect(locked.unitProgress).toEqual({ held: 3, of: 3 })
+      expect(locked.displayPrecision).toBe('exact')
       expect(locked.completionProbability).toBe(1)
     }
 
@@ -156,6 +158,7 @@ describe('estimateDragonTargets', () => {
     expect(dragonPung).toBeDefined()
     expect(dragonPung!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DW'] })
     expect(dragonPung!.unitProgress).toEqual({ held: 2, of: 3 })
+    expect(dragonPung!.displayPrecision).toBe('exact')
     expect(dragonPung!.completionProbability).toBeCloseTo(2 / 3)
 
     const bigThree = results.find((r) => r.fanId === 2)
@@ -164,6 +167,7 @@ describe('estimateDragonTargets', () => {
     expect(bigThree!.points).toBe(88)
     expect(bigThree!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DW'] })
     expect(bigThree!.unitProgress).toEqual({ held: 2, of: 3 })
+    expect(bigThree!.displayPrecision).toBe('exact')
     expect(bigThree!.completionProbability).toBeCloseTo(2 / 3)
   })
 
@@ -175,6 +179,7 @@ describe('estimateDragonTargets', () => {
     expect(results[0]!.status).toBe('locked')
     expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(results[0]!.unitProgress).toEqual({ held: 3, of: 3 })
+    expect(results[0]!.displayPrecision).toBe('exact')
     expect(results[0]!.completionProbability).toBe(1)
     expect(results[0]!.value).toBe(88)
   })
@@ -197,6 +202,7 @@ describe('estimateDragonTargets', () => {
         unitProgress: { held: 3, of: 3 },
         completionProbability: 1,
         probabilityBasis: 'shanten',
+        displayPrecision: 'exact',
         value: 2,
       },
     ])
@@ -293,6 +299,8 @@ describe('estimateWindTargets', () => {
     expect(estimateWindTargets(hand)).toEqual([])
   })
 
+  // decisions.md #51: probabilityBasis 'heuristic' but displayPrecision
+  // 'exact' — the one family among the 10 where the two fields diverge.
   it('reports inProgress for a partial prevailing-wind pung', () => {
     const hand = handWith([...idsFor('WE', 2), ...idsFor('C1', 3)])
     const results = estimateWindTargets(hand, { prevailingWind: 'east' })
@@ -300,6 +308,7 @@ describe('estimateWindTargets', () => {
     expect(results[0]!.fanId).toBe(60)
     expect(results[0]!.points).toBe(2)
     expect(results[0]!.probabilityBasis).toBe('heuristic')
+    expect(results[0]!.displayPrecision).toBe('exact')
     expect(results[0]!.status).toBe('inProgress')
     expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['WE'] })
     expect(results[0]!.unitProgress).toEqual({ held: 2, of: 3 })
@@ -314,6 +323,8 @@ describe('estimateWindTargets', () => {
     expect(results[0]!.status).toBe('locked')
     expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(results[0]!.unitProgress).toEqual({ held: 3, of: 3 })
+    expect(results[0]!.probabilityBasis).toBe('heuristic')
+    expect(results[0]!.displayPrecision).toBe('exact')
     expect(results[0]!.completionProbability).toBe(1)
   })
 
@@ -405,6 +416,7 @@ describe('estimateFanTargets', () => {
         tilesNeeded: { kind: 'acquire', tiles: ['C1'] },
         completionProbability: 8 / 9,
         probabilityBasis: 'shanten',
+        displayPrecision: 'exact',
         value: (8 / 9) * 6,
       },
     ])

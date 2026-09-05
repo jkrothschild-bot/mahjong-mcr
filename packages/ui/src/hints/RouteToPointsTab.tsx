@@ -129,21 +129,26 @@ function proximityText(candidate: FanTargetEstimate, concealedCounts: Readonly<R
 function CandidateRow({ candidate, result, concealedCounts, onFanClick }: { candidate: FanTargetEstimate; result: RouteToPointsResult; concealedCounts: Readonly<Record<TileTypeId, number>>; onFanClick?: (fanId: number) => void }) {
   const meta = FAN_REGISTRY[candidate.fanId]!
   const locked = candidate.status === 'locked'
-  const measured = !locked && candidate.probabilityBasis === 'shanten'
+  // Provenance badge — HOW the number was derived, never how close the hand
+  // is (item #2 Pass A). Driven by `displayPrecision`, NOT `probabilityBasis`
+  // (decisions.md #51): the two fields answer different questions, and
+  // Prevalent/Seat Wind is 'heuristic' basis with 'exact' displayPrecision —
+  // conflating them here would print "Rough estimate" next to an exact
+  // count, the exact bug this field split was built to prevent. "Exact"
+  // reuses this project's own already-validated shanten/discrete-count
+  // machinery (or an equally exact count, per fan-targets.ts); "Rough
+  // estimate" is the explicitly non-rulebook-sourced teaching heuristic
+  // (decisions.md #35). Proximity (below) is a SEPARATE fact so the two can
+  // never blend into one claim about the hand again.
+  const exact = !locked && candidate.displayPrecision === 'exact'
   const treatment = locked
     ? 'border-emerald-700 bg-emerald-950/30'
-    : measured
+    : exact
       ? 'border-sky-700 bg-sky-950/30'
       : 'border-dashed border-amber-800 bg-amber-950/20'
-  const testId = locked ? 'route-candidate-locked' : measured ? 'route-candidate-shanten' : 'route-candidate-heuristic'
-  // Provenance badge — HOW the number was derived, never how close the hand
-  // is (item #2 Pass A): "Exact" reuses this project's own
-  // already-validated shanten/discrete-count machinery; "Rough estimate" is
-  // the explicitly non-rulebook-sourced teaching heuristic (decisions.md
-  // #35). Proximity (below) is a SEPARATE fact so the two can never blend
-  // into one claim about the hand again.
-  const provenanceLabel = locked ? '✓ Locked' : measured ? '◆ Exact' : '◇ Rough estimate'
-  const tierClass = locked ? 'text-emerald-300' : measured ? 'text-sky-300' : 'text-amber-300'
+  const testId = locked ? 'route-candidate-locked' : exact ? 'route-candidate-exact' : 'route-candidate-rough'
+  const provenanceLabel = locked ? '✓ Locked' : exact ? '◆ Exact' : '◇ Rough estimate'
+  const tierClass = locked ? 'text-emerald-300' : exact ? 'text-sky-300' : 'text-amber-300'
 
   return (
     <li data-testid={testId} className={`rounded-lg border p-3 shadow-sm ${treatment}`}>
@@ -180,8 +185,12 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
   const confirmedFanIds = new Set(lockedInFans.map((fan) => fan.fanId))
   const candidates = result.candidates
     .filter((candidate) => !confirmedFanIds.has(candidate.fanId))
+    // Sorts by displayPrecision, NOT probabilityBasis (decisions.md #51) —
+    // otherwise an "◆ Exact"-badged Wind candidate would sort into the
+    // "rough" group below every genuinely-rough one, the same conflation
+    // the badge itself was split to avoid.
     .sort((a, b) => {
-      const tier = (candidate: FanTargetEstimate) => (candidate.status === 'locked' ? 0 : candidate.probabilityBasis === 'shanten' ? 1 : 2)
+      const tier = (candidate: FanTargetEstimate) => (candidate.status === 'locked' ? 0 : candidate.displayPrecision === 'exact' ? 1 : 2)
       return tier(a) - tier(b)
     })
 

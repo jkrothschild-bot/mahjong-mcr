@@ -10,6 +10,8 @@ import {
   reachableFixture,
   sharpDisagreementConcealedCounts,
   sharpDisagreementFixture,
+  windExactPrecisionConcealedCounts,
+  windExactPrecisionFixture,
 } from './routeToPointsFixtures.js'
 
 describe('RouteToPointsPanel', () => {
@@ -38,8 +40,8 @@ describe('RouteToPointsPanel', () => {
   it('separates provenance from proximity, and keeps completionProbability out of the DOM as a percentage for either basis', () => {
     render(<RouteToPointsPanel result={sharpDisagreementFixture} lockedInFans={[]} concealedCounts={sharpDisagreementConcealedCounts} />)
 
-    const measured = screen.getByTestId('route-candidate-shanten') // Seven Pairs
-    const developing = screen.getAllByTestId('route-candidate-heuristic') // Half Flush, All Simples
+    const measured = screen.getByTestId('route-candidate-exact') // Seven Pairs
+    const developing = screen.getAllByTestId('route-candidate-rough') // Half Flush, All Simples
     expect(measured).toHaveTextContent('◆ Exact')
     expect(measured).toHaveTextContent('6 tile types still needed') // sevenPairsCandidate's own 6-tile tilesNeeded
     expect(measured).toHaveClass('border-sky-700')
@@ -60,6 +62,22 @@ describe('RouteToPointsPanel', () => {
   it('shows dragon/wind-style families as an exact "N of 3 held" count, not a word bucket', () => {
     render(<RouteToPointsPanel result={reachableFixture} lockedInFans={[]} concealedCounts={reachableConcealedCounts} />)
     expect(screen.getByText('Dragon Pung').closest('li')).toHaveTextContent('2 of 3 held')
+  })
+
+  // decisions.md #51 (item #2 Pass B3): Prevalent Wind is probabilityBasis
+  // 'heuristic' (classification-convention, decisions.md #35) but
+  // displayPrecision 'exact' — the one family where the two fields diverge.
+  // Before this fix, the badge was driven by probabilityBasis directly and
+  // would have printed "◇ Rough estimate" next to an exact "2 of 3 held"
+  // count. Also confirms sort order: an exact-precision candidate sorts
+  // into the SAME tier as other exact candidates, not the rough one.
+  it('badges a heuristic-basis, exact-precision family (Prevalent Wind) as Exact, not Rough estimate', () => {
+    render(<RouteToPointsPanel result={windExactPrecisionFixture} lockedInFans={[]} concealedCounts={windExactPrecisionConcealedCounts} />)
+    const row = screen.getByText('Prevalent Wind').closest('li')!
+    expect(row).toHaveTextContent('◆ Exact')
+    expect(row).not.toHaveTextContent('◇ Rough estimate')
+    expect(row).toHaveTextContent('2 of 3 held')
+    expect(row).toHaveAttribute('data-testid', 'route-candidate-exact')
   })
 
   it('keeps the credible route primary and labels the aspirational ceiling separately', () => {

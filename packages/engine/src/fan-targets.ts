@@ -99,7 +99,10 @@ export interface FanTargetEstimate {
   // 0-1. See probabilityBasis below for what this number actually means —
   // it is NOT a uniform statistical quantity across every FanTargetEstimate.
   completionProbability: number
-  // Distinguishes two genuinely different kinds of completionProbability:
+  // Distinguishes two genuinely different kinds of completionProbability —
+  // an INTERNAL/ranking distinction (which machinery computed the number;
+  // consulted by hints.ts's credibility-gate routing and Best Move's own
+  // nearness wording):
   //   - 'shanten': derived from this project's own already-validated
   //     shanten/ukeire distance metric, or an equally exact discrete count
   //     (e.g. "2 of 3 required dragon pungs already complete"). As precise
@@ -107,11 +110,23 @@ export interface FanTargetEstimate {
   //   - 'heuristic': a rough, explicitly non-rulebook-sourced teaching
   //     estimate (docs/rules/decisions.md #35) — monotonic and directionally
   //     honest, but not derived from anything resembling real draw
-  //     probability. A future UI MUST NOT present this alongside a
-  //     'shanten' estimate as if the two numbers were equally precise
-  //     (different vocabulary/visual treatment per tier, decided when the
-  //     panel itself is built).
+  //     probability.
+  // NOT itself a display-precision claim — see displayPrecision below,
+  // decisions.md #51. Prevalent/Seat Wind (60/61) are the load-bearing case:
+  // tagged 'heuristic' here for the classification reason above (no
+  // multi-unit structure), yet their underlying count IS exact.
   probabilityBasis: 'shanten' | 'heuristic'
+  // Whether a UI may present this candidate's numbers as EXACT vs. a rough
+  // teaching estimate — decoupled from probabilityBasis on purpose
+  // (decisions.md #51): the two fields answer different questions ("which
+  // machinery computed this, for internal ranking/gating" vs. "how should
+  // a viewer be told to trust this number"), and conflating them is exactly
+  // what produced the original "Measured shape"/"Developing pattern" bug
+  // (decisions.md #48) — Prevalent/Seat Wind is 'heuristic' basis but
+  // 'exact' displayPrecision, the one family where the two diverge. A
+  // future UI must never present a 'rough' candidate's numbers as
+  // equivalently precise to an 'exact' one.
+  displayPrecision: 'exact' | 'rough'
   // completionProbability * points — for ranking/selecting which targets to
   // feature, not itself a points prediction.
   value: number
@@ -151,7 +166,16 @@ export function estimateSevenPairs(hand: Hand): FanTargetEstimate | null {
 
   const status: 'locked' | 'inProgress' = shanten < 0 ? 'locked' : 'inProgress'
   const completionProbability = clamp01((6 - shanten) / 7)
-  return { fanId, points, status, tilesNeeded: status === 'locked' ? acquire([]) : acquire(tilesNeeded), completionProbability, probabilityBasis: 'shanten', value: completionProbability * points }
+  return {
+    fanId,
+    points,
+    status,
+    tilesNeeded: status === 'locked' ? acquire([]) : acquire(tilesNeeded),
+    completionProbability,
+    probabilityBasis: 'shanten',
+    displayPrecision: 'exact',
+    value: completionProbability * points,
+  }
 }
 
 // 50. Half Flush — 6 pts. §3.8.1 p.16 / App.1 p.38: "Formed by tiles from
@@ -214,7 +238,16 @@ export function estimateHalfFullFlush(hand: Hand): FanTargetEstimate | null {
   const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
   const denominator = concealedTypeIds.length || 1
   const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
-  return { fanId, points, status, tilesNeeded: shed(tilesNeeded), completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points }
+  return {
+    fanId,
+    points,
+    status,
+    tilesNeeded: shed(tilesNeeded),
+    completionProbability,
+    probabilityBasis: 'heuristic',
+    displayPrecision: 'rough',
+    value: completionProbability * points,
+  }
 }
 
 const DRAGON_TYPE_IDS = ['DR', 'DG', 'DW'] as const
@@ -259,7 +292,9 @@ function dragonStatuses(hand: Hand): DragonStatus[] {
 // each entry's own completionProbability is derived from, as a first-class
 // field rather than something a UI must invert (decisions.md #50, same
 // discipline estimateSevenPairs already applies by recomputing shanten
-// directly instead of inverting its own formula).
+// directly instead of inverting its own formula). displayPrecision 'exact'
+// for both, matching probabilityBasis here (unlike Wind, below) — both
+// fields agree for this family, decisions.md #51.
 export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
   const statuses = dragonStatuses(hand)
   const completeCount = statuses.filter((s) => s.isPung).length
@@ -294,6 +329,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
         unitProgress: { held: 3, of: 3 },
         completionProbability: 1,
         probabilityBasis: 'shanten',
+        displayPrecision: 'exact',
         value: FAN_REGISTRY[59]!.points,
       })
     }
@@ -315,6 +351,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       unitProgress: { held: bestIncomplete.concealedCount, of: 3 },
       completionProbability,
       probabilityBasis: 'shanten',
+      displayPrecision: 'exact',
       value: completionProbability * points,
     })
   }
@@ -329,6 +366,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       unitProgress: { held: 3, of: 3 },
       completionProbability: 1,
       probabilityBasis: 'shanten',
+      displayPrecision: 'exact',
       value: points,
     })
   } else if (completeCount === 2) {
@@ -343,6 +381,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       unitProgress: { held: remaining.concealedCount, of: 3 },
       completionProbability,
       probabilityBasis: 'shanten',
+      displayPrecision: 'exact',
       value: completionProbability * points,
     })
   }
@@ -462,7 +501,16 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
   // estimateSevenPairs, which never had an analogous tilesNeeded-driven
   // skip at all.
   const completionProbability = status === 'locked' ? 1 : clamp01((ALL_PUNGS_WORST_SHANTEN - shanten) / (ALL_PUNGS_WORST_SHANTEN + 1))
-  return { fanId, points, status, tilesNeeded: status === 'locked' ? acquire([]) : acquire(tilesNeeded), completionProbability, probabilityBasis: 'shanten', value: completionProbability * points }
+  return {
+    fanId,
+    points,
+    status,
+    tilesNeeded: status === 'locked' ? acquire([]) : acquire(tilesNeeded),
+    completionProbability,
+    probabilityBasis: 'shanten',
+    displayPrecision: 'exact',
+    value: completionProbability * points,
+  }
 }
 
 // 60. Prevalent Wind — 2 pts. §3.8.1 p.16 / App.1 p.39: "A Pung or Kong of
@@ -483,6 +531,15 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
 // because, unlike Dragon Pung/Big Three Dragons, there's no multi-unit
 // "how many of N are already done" structure backing it, just a single
 // count; decisions.md #35 covers the classification rationale.
+//
+// displayPrecision is 'exact', NOT 'heuristic'-matching (decisions.md #51):
+// probabilityBasis and displayPrecision answer different questions, and
+// Wind is the one family among the 10 where they diverge. currentCount/3
+// is exactly as precise as Dragon Pung's identical formula — the
+// 'heuristic' tag above is a classification-convention choice (no
+// multi-unit structure), not a claim this specific number is rough. A UI
+// must present it as exact (unitProgress below), never bucketed the way
+// the genuinely-rough Flush/Simples-Honors families are.
 function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTargetEstimate | null {
   if (!wind) return null
   const targetType = windTypeId(wind)
@@ -499,6 +556,7 @@ function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTarg
       unitProgress: { held: 3, of: 3 },
       completionProbability: 1,
       probabilityBasis: 'heuristic',
+      displayPrecision: 'exact',
       value: points,
     }
   }
@@ -512,6 +570,7 @@ function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTarg
     unitProgress: { held: concealedCount, of: 3 },
     completionProbability,
     probabilityBasis: 'heuristic',
+    displayPrecision: 'exact',
     value: completionProbability * points,
   }
 }
@@ -549,7 +608,16 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
     const tilesNeeded = [...new Set(concealedTypeIds.filter(isHonorTypeId))].sort()
     const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
     const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
-    results.push({ fanId, points, status, tilesNeeded: shed(tilesNeeded), completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points })
+    results.push({
+      fanId,
+      points,
+      status,
+      tilesNeeded: shed(tilesNeeded),
+      completionProbability,
+      probabilityBasis: 'heuristic',
+      displayPrecision: 'rough',
+      value: completionProbability * points,
+    })
   }
 
   if (!meldHasHonor && !meldHasTerminal) {
@@ -558,7 +626,16 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
     const tilesNeeded = [...new Set(concealedTypeIds.filter((id) => isHonorTypeId(id) || isTerminalTypeId(id)))].sort()
     const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
     const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
-    results.push({ fanId, points, status, tilesNeeded: shed(tilesNeeded), completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points })
+    results.push({
+      fanId,
+      points,
+      status,
+      tilesNeeded: shed(tilesNeeded),
+      completionProbability,
+      probabilityBasis: 'heuristic',
+      displayPrecision: 'rough',
+      value: completionProbability * points,
+    })
   }
 
   return results

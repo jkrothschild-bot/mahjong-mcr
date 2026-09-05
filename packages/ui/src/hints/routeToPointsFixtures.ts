@@ -10,6 +10,7 @@ const dragonPungCandidate: FanTargetEstimate = {
   unitProgress: { held: 2, of: 3 },
   completionProbability: 0.67,
   probabilityBasis: 'shanten',
+  displayPrecision: 'exact',
   value: 1.34,
 }
 
@@ -20,6 +21,7 @@ const sevenPairsCandidate: FanTargetEstimate = {
   tilesNeeded: { kind: 'acquire', tiles: ['C2', 'C5', 'D4', 'D8', 'B1', 'B6'] },
   completionProbability: 0.14,
   probabilityBasis: 'shanten',
+  displayPrecision: 'exact',
   value: 3.36,
 }
 
@@ -30,6 +32,7 @@ const halfFlushCandidate: FanTargetEstimate = {
   tilesNeeded: { kind: 'shed', tiles: ['C2', 'C5', 'D4', 'D8'] },
   completionProbability: 0.22,
   probabilityBasis: 'heuristic',
+  displayPrecision: 'rough',
   value: 1.32,
 }
 
@@ -40,8 +43,37 @@ const allSimplesCandidate: FanTargetEstimate = {
   tilesNeeded: { kind: 'shed', tiles: ['WE'] },
   completionProbability: 0.31,
   probabilityBasis: 'heuristic',
+  displayPrecision: 'rough',
   value: 0.62,
 }
+
+// decisions.md #51 (item #2 Pass B3): Prevalent Wind is 'heuristic' BASIS
+// (classification-convention, decisions.md #35) but 'exact' displayPrecision
+// — the one family where the two fields diverge. Dedicated fixture so the
+// badge/proximity fix has a direct regression test, not just Dragon Pung's
+// (which agrees on both fields and so can't catch this specific bug class).
+const prevalentWindCandidate: FanTargetEstimate = {
+  fanId: 60,
+  points: 2,
+  status: 'inProgress',
+  tilesNeeded: { kind: 'acquire', tiles: ['WE'] },
+  unitProgress: { held: 2, of: 3 },
+  completionProbability: 0.67,
+  probabilityBasis: 'heuristic',
+  displayPrecision: 'exact',
+  value: 1.34,
+}
+
+export const windExactPrecisionFixture: RouteToPointsResult = {
+  candidates: [prevalentWindCandidate],
+  selected: [prevalentWindCandidate],
+  lockedInPoints: 0,
+  bestCaseTotal: 2,
+  credibleSelected: [prevalentWindCandidate],
+  crediblePointsTotal: 2,
+  minimumPointsStatus: 'reachable',
+}
+export const windExactPrecisionConcealedCounts: Readonly<Record<TileTypeId, number>> = { WE: 2 }
 
 export const reachableFixture: RouteToPointsResult = {
   candidates: [dragonPungCandidate],

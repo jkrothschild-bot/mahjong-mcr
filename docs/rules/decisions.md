@@ -2669,6 +2669,54 @@ corrected to match. See each item's status.
     **Validation:** full engine suite green (601 tests, 1 pre-existing skip), full UI suite green
     (583 tests), typecheck clean across all three workspaces.
 
+51. **B3: `displayPrecision`, a display-precision field decoupled from `probabilityBasis`
+    (2026-09-05) — option (b), decided by the owner, reasoning recorded here.**
+
+    **The bug:** Prevalent/Seat Wind (60/61) render as "◇ Rough estimate · 2 of 3 held" — badge
+    says rough, adjacent number is exact. `estimateWindTargets`'s own comment already justifies
+    the `'heuristic'` tag by STRUCTURAL classification ("no multi-unit how-many-of-N structure
+    backing it, just a single count"), not by precision — that was a fine distinction while
+    `probabilityBasis` only fed internal ranking; it stopped being fine once item #2 Pass A made
+    it also drive a user-visible "how much should you trust this number" badge.
+
+    **Decision: option (b), a separate `displayPrecision: 'exact' | 'rough'` field, fully
+    decoupled from `probabilityBasis`.** Before implementing, checked whether option (a)'s own
+    stated condition ("selfplay impact nil") actually held, since that was the bar the owner set
+    for it to be viable — it does, but not for the reason expected: `passesCredibilityGate`'s
+    switch (`hints.ts`) has cases for fans 19/22/50/68/76 only; 60/61 already fall through to its
+    `default: return true` branch, so `probabilityBasis` was NEVER read by the credibility gate
+    for Wind in the first place. Re-tagging Wind to `'shanten'` would therefore have been safe
+    re: selfplay calibration too — but (b) is still the right call regardless: it fixes the CLASS
+    (one field serving two unrelated questions) rather than patching the one instance found so
+    far, at zero cost now that the gate-routing risk is confirmed nil either way.
+
+    **Semantics:** `probabilityBasis` continues to answer "which machinery computed this number"
+    (internal — consulted by `passesCredibilityGate`'s routing and Best Move's own nearness
+    wording, `hints.ts`); `displayPrecision` answers "should a viewer be told to trust this
+    number as exact." Required on every estimator, values: `'exact'` for Seven Pairs/All
+    Pungs/Dragon Pung/Big Three Dragons (19/49/59/2, matching their `'shanten'` tag) AND
+    Prevalent/Seat Wind (60/61, the one family where the two fields diverge — `'heuristic'`
+    basis, `'exact'` precision); `'rough'` for Half/Full Flush/Simples-Honors (22/50/68/76,
+    matching `'heuristic'`). `probabilityBasis` itself untouched everywhere, per instruction —
+    decisions.md #35's classification stands.
+
+    **`RouteToPointsTab.tsx`'s badge AND candidate-list sort both switched from
+    `probabilityBasis` to `displayPrecision`** — the sort needed the identical fix as the badge:
+    an "◆ Exact"-badged Wind candidate sorting into the "rough" tier below genuinely-rough
+    candidates would have been the same conflation resurfacing one control away. Also renamed
+    the badge's test ids (`route-candidate-shanten`/`-heuristic` → `-exact`/`-rough`) to match —
+    internal test hooks only, no behavior change, done now while the terminology was already
+    being untangled rather than left to drift further from what the field is actually called.
+
+    **New regression fixture:** `routeToPointsFixtures.ts` gained a dedicated
+    `windExactPrecisionFixture` (Prevalent Wind, `probabilityBasis: 'heuristic'`,
+    `displayPrecision: 'exact'`) since the existing Dragon Pung fixture agrees on both fields and
+    can't catch a badge/basis divergence bug; a new `RouteToPointsTab.test.tsx` test asserts the
+    row shows "◆ Exact" (never "◇ Rough estimate") and "2 of 3 held."
+
+    **Validation:** full engine suite green (601 tests, 1 pre-existing skip), full UI suite green
+    (584 tests), typecheck clean across all three workspaces.
+
 ## Open follow-up work
 
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually
