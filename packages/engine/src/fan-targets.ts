@@ -82,6 +82,20 @@ export interface FanTargetEstimate {
   // NEVER infer 'locked' from `tilesNeeded.tiles.length === 0` — read
   // `.status`.
   tilesNeeded: TileTargetList
+  // Present ONLY for families with an exact, countable "N of D" unit
+  // structure — Dragon Pung/Big Three Dragons (59/2: "how many of this
+  // dragon's/the 3 dragons' copies are held"), Prevalent/Seat Wind (60/61:
+  // "how many of this wind's copies are held"). undefined for every other
+  // family — there is no such natural denominator to expose (Seven Pairs/
+  // All Pungs already have their own exact count via `tilesNeeded.tiles.length`;
+  // Half/Full Flush and All Simples/No Honors have no unit structure at all).
+  // Exists so a UI can show "N of D held" by reading this field directly
+  // rather than inverting completionProbability's own private per-family
+  // formula (decisions.md #50 — the same discipline estimateSevenPairs
+  // already follows by recomputing shanten directly, "rather than inverting
+  // completionProbability's own formula, which would silently break if that
+  // formula ever changes").
+  unitProgress?: { readonly held: number; readonly of: number }
   // 0-1. See probabilityBasis below for what this number actually means —
   // it is NOT a uniform statistical quantity across every FanTargetEstimate.
   completionProbability: number
@@ -241,7 +255,11 @@ function dragonStatuses(hand: Hand): DragonStatus[] {
 // dragon's 4 copies are already held" and "how many of the 3 dragons are
 // already complete" are both exact discrete counts, not a rough formula,
 // same precision tier as the real shanten machinery even though neither
-// literally calls into shanten.ts.
+// literally calls into shanten.ts. unitProgress carries the "N of 3" count
+// each entry's own completionProbability is derived from, as a first-class
+// field rather than something a UI must invert (decisions.md #50, same
+// discipline estimateSevenPairs already applies by recomputing shanten
+// directly instead of inverting its own formula).
 export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
   const statuses = dragonStatuses(hand)
   const completeCount = statuses.filter((s) => s.isPung).length
@@ -273,6 +291,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
         points: FAN_REGISTRY[59]!.points,
         status: 'locked',
         tilesNeeded: acquire([]),
+        unitProgress: { held: 3, of: 3 },
         completionProbability: 1,
         probabilityBasis: 'shanten',
         value: FAN_REGISTRY[59]!.points,
@@ -293,6 +312,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       points,
       status: 'inProgress',
       tilesNeeded: acquire([bestIncomplete.typeId]),
+      unitProgress: { held: bestIncomplete.concealedCount, of: 3 },
       completionProbability,
       probabilityBasis: 'shanten',
       value: completionProbability * points,
@@ -301,7 +321,16 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
 
   if (completeCount === 3) {
     const points = FAN_REGISTRY[2]!.points
-    results.push({ fanId: 2, points, status: 'locked', tilesNeeded: acquire([]), completionProbability: 1, probabilityBasis: 'shanten', value: points })
+    results.push({
+      fanId: 2,
+      points,
+      status: 'locked',
+      tilesNeeded: acquire([]),
+      unitProgress: { held: 3, of: 3 },
+      completionProbability: 1,
+      probabilityBasis: 'shanten',
+      value: points,
+    })
   } else if (completeCount === 2) {
     const remaining = statuses.find((s) => !s.isPung)!
     const points = FAN_REGISTRY[2]!.points
@@ -311,6 +340,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       points,
       status: 'inProgress',
       tilesNeeded: acquire([remaining.typeId]),
+      unitProgress: { held: remaining.concealedCount, of: 3 },
       completionProbability,
       probabilityBasis: 'shanten',
       value: completionProbability * points,
@@ -461,11 +491,29 @@ function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTarg
   const points = FAN_REGISTRY[fanId]!.points
 
   if (isMeldedPung || concealedCount >= 3) {
-    return { fanId, points, status: 'locked', tilesNeeded: acquire([]), completionProbability: 1, probabilityBasis: 'heuristic', value: points }
+    return {
+      fanId,
+      points,
+      status: 'locked',
+      tilesNeeded: acquire([]),
+      unitProgress: { held: 3, of: 3 },
+      completionProbability: 1,
+      probabilityBasis: 'heuristic',
+      value: points,
+    }
   }
   if (concealedCount === 0) return null // too speculative for v1, same posture as Dragon Pung
   const completionProbability = clamp01(concealedCount / 3)
-  return { fanId, points, status: 'inProgress', tilesNeeded: acquire([targetType]), completionProbability, probabilityBasis: 'heuristic', value: completionProbability * points }
+  return {
+    fanId,
+    points,
+    status: 'inProgress',
+    tilesNeeded: acquire([targetType]),
+    unitProgress: { held: concealedCount, of: 3 },
+    completionProbability,
+    probabilityBasis: 'heuristic',
+    value: completionProbability * points,
+  }
 }
 
 export function estimateWindTargets(hand: Hand, context: WinCircumstanceContext = {}): FanTargetEstimate[] {

@@ -129,6 +129,7 @@ describe('estimateDragonTargets', () => {
     expect(results[0]!.probabilityBasis).toBe('shanten')
     expect(results[0]!.status).toBe('inProgress')
     expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DR'] })
+    expect(results[0]!.unitProgress).toEqual({ held: 2, of: 3 })
     expect(results[0]!.completionProbability).toBeCloseTo(2 / 3)
   })
 
@@ -147,12 +148,14 @@ describe('estimateDragonTargets', () => {
     for (const locked of lockedDragonPungs) {
       expect(locked.points).toBe(2)
       expect(locked.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
+      expect(locked.unitProgress).toEqual({ held: 3, of: 3 })
       expect(locked.completionProbability).toBe(1)
     }
 
     const dragonPung = results.find((r) => r.fanId === 59 && r.status === 'inProgress')
     expect(dragonPung).toBeDefined()
     expect(dragonPung!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DW'] })
+    expect(dragonPung!.unitProgress).toEqual({ held: 2, of: 3 })
     expect(dragonPung!.completionProbability).toBeCloseTo(2 / 3)
 
     const bigThree = results.find((r) => r.fanId === 2)
@@ -160,6 +163,7 @@ describe('estimateDragonTargets', () => {
     expect(bigThree!.status).toBe('inProgress')
     expect(bigThree!.points).toBe(88)
     expect(bigThree!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DW'] })
+    expect(bigThree!.unitProgress).toEqual({ held: 2, of: 3 })
     expect(bigThree!.completionProbability).toBeCloseTo(2 / 3)
   })
 
@@ -170,6 +174,7 @@ describe('estimateDragonTargets', () => {
     expect(results[0]!.fanId).toBe(2)
     expect(results[0]!.status).toBe('locked')
     expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
+    expect(results[0]!.unitProgress).toEqual({ held: 3, of: 3 })
     expect(results[0]!.completionProbability).toBe(1)
     expect(results[0]!.value).toBe(88)
   })
@@ -189,6 +194,7 @@ describe('estimateDragonTargets', () => {
         points: 2,
         status: 'locked',
         tilesNeeded: { kind: 'acquire', tiles: [] },
+        unitProgress: { held: 3, of: 3 },
         completionProbability: 1,
         probabilityBasis: 'shanten',
         value: 2,
@@ -296,6 +302,7 @@ describe('estimateWindTargets', () => {
     expect(results[0]!.probabilityBasis).toBe('heuristic')
     expect(results[0]!.status).toBe('inProgress')
     expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['WE'] })
+    expect(results[0]!.unitProgress).toEqual({ held: 2, of: 3 })
     expect(results[0]!.completionProbability).toBeCloseTo(2 / 3)
   })
 
@@ -306,6 +313,7 @@ describe('estimateWindTargets', () => {
     expect(results[0]!.fanId).toBe(61)
     expect(results[0]!.status).toBe('locked')
     expect(results[0]!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
+    expect(results[0]!.unitProgress).toEqual({ held: 3, of: 3 })
     expect(results[0]!.completionProbability).toBe(1)
   })
 

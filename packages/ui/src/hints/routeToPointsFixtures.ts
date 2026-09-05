@@ -7,6 +7,7 @@ const dragonPungCandidate: FanTargetEstimate = {
   points: 2,
   status: 'inProgress',
   tilesNeeded: { kind: 'acquire', tiles: ['DG'] },
+  unitProgress: { held: 2, of: 3 },
   completionProbability: 0.67,
   probabilityBasis: 'shanten',
   value: 1.34,

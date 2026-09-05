@@ -2641,6 +2641,34 @@ corrected to match. See each item's status.
     **Validation:** full engine suite green (601 tests, 1 pre-existing skip), full UI suite green
     (583 tests), typecheck clean across all three workspaces.
 
+50. **B2: stop inverting `completionProbability` for the "N of 3 held" display (2026-09-05).**
+
+    Pass A's display derived the held count via `Math.round(completionProbability * 3)` —
+    exactly the anti-pattern `hints.ts`'s own doc comment already warns against for Seven Pairs
+    (recomputing shanten directly "rather than inverting completionProbability's own formula,
+    which would silently break if that formula ever changes"). Added `unitProgress?: { held, of
+    }` to `FanTargetEstimate` — populated by Dragon Pung/Big Three Dragons (59/2) and
+    Prevalent/Seat Wind (60/61), the four families with an exact countable-unit structure;
+    `undefined` for the other six. `RouteToPointsTab.tsx` reads it directly; no inversion
+    anywhere.
+
+    Checked whether Seven Pairs/All Pungs' "N tile types still needed" display was ALSO derived
+    rather than read directly, per instruction — it wasn't: `tilesNeeded.tiles.length` is already
+    an exact, directly-computed count (not a shanten re-derivation), so no change was needed
+    there; confirmed, not assumed.
+
+    **`proximityText`'s own branching generalized while touching it, per instruction ("land it on
+    the new shape rather than retrofitting the old one")**: instead of a hardcoded fanId allowlist
+    deciding which families get the "N tile types still needed" treatment, it now branches on
+    `candidate.tilesNeeded.kind === 'acquire'` directly, checked AFTER `unitProgress` presence. A
+    future acquire-kind family with no natural "of N" denominator falls through to the
+    tile-types-needed branch automatically, without needing its fanId added to a list by hand —
+    the same "fix the class, not the instance" posture as `tilesNeeded`'s own acquire/shed tagging
+    (#47).
+
+    **Validation:** full engine suite green (601 tests, 1 pre-existing skip), full UI suite green
+    (583 tests), typecheck clean across all three workspaces.
+
 ## Open follow-up work
 
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually

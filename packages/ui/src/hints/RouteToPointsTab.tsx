@@ -80,30 +80,18 @@ function FanName({ fanId, name, onFanClick }: { fanId: number; name: string; onF
   )
 }
 
-// Dragon Pung/Big Three Dragons (59/2) have a natural "N of 3" unit count
-// baked into their own completionProbability formula (concealedCount/3,
-// fan-targets.ts) — exact, not an estimate, despite the family classifying
-// its two OTHER siblings this way for an unrelated reason. Prevalent/Seat
-// Wind (60/61) share the IDENTICAL "N of 3" formula and are grouped here
-// too, even though they're tagged probabilityBasis 'heuristic' — that tag
-// is a classification-convention choice (decisions.md #35: "no multi-unit
-// structure backing it"), not a claim the underlying count is rough. Word-
-// bucketing Wind via rawOffendingTileCount would be actively wrong: Wind's
-// tilesNeeded is 'acquire'-kind (the wind tile itself, held not offending),
-// so a HIGHER raw count means CLOSER, the opposite of what the offending-
-// tile buckets below assume.
-const OF_THREE_ACQUIRE_FAN_IDS = new Set([59, 2, 60, 61])
-// Seven Pairs (19) / All Pungs (49): 'shanten' basis, 'acquire' kind, but no
-// natural "of N" denominator exposed on FanTargetEstimate — tilesNeeded's
-// own (deduped) length is itself an exact, already-computed count (not a
-// re-derivation of shanten), so it's shown directly rather than inverting
-// completionProbability's private per-family formula.
-const TILE_TYPES_NEEDED_FAN_IDS = new Set([19, 49])
-
-// Boundaries picked from real data, not by feel (same discipline as
-// decisions.md #37/#41): validation/src/selfplay/heuristic-bucket-boundaries.ts
-// against the existing 33,300-sample dataset (decisions.md #41's own run,
-// seeds [5000,7000)). rawOffendingTileCount <= 1 is "close" because it's the
+// Branches purely on DATA SHAPE, never a hardcoded fanId allowlist — the
+// same "fix the class, not the instance" posture as tilesNeeded's own
+// acquire/shed tagging (decisions.md #47). A future acquire-kind family
+// with no natural "of N" denominator falls through to the tile-types-needed
+// branch automatically; only a genuinely new UNIT-COUNTED family needs its
+// own unitProgress wiring in fan-targets.ts to reach the first branch.
+//
+// Boundaries for the remaining ('shed') branch picked from real data, not
+// by feel (same discipline as decisions.md #37/#41):
+// validation/src/selfplay/heuristic-bucket-boundaries.ts against the
+// existing 33,300-sample dataset (decisions.md #41's own run, seeds
+// [5000,7000)). rawOffendingTileCount <= 1 is "close" because it's the
 // EXACT boundary passesCredibilityGate already uses for these two families
 // (hints.ts, FLUSH_CREDIBLE_TILES_NEEDED_MAX / SIMPLES_HONORS_CREDIBLE_TILES_NEEDED_MAX
 // = 1) — a "close" candidate here reliably predicts "credible now" elsewhere
@@ -113,11 +101,19 @@ const TILE_TYPES_NEEDED_FAN_IDS = new Set([19, 49])
 // "a long way off," which matches Flush being the rarer, bigger commitment
 // of the two families).
 function proximityText(candidate: FanTargetEstimate, concealedCounts: Readonly<Record<TileTypeId, number>>): string {
-  if (OF_THREE_ACQUIRE_FAN_IDS.has(candidate.fanId)) {
-    const held = Math.round(candidate.completionProbability * 3)
-    return `${held} of 3 held`
+  // Dragon Pung/Big Three Dragons (59/2) and Prevalent/Seat Wind (60/61) all
+  // carry `unitProgress` (fan-targets.ts, decisions.md #50) — read directly
+  // here, never inverted from completionProbability (the same discipline
+  // estimateSevenPairs already applies to its own shanten, "rather than
+  // inverting completionProbability's own formula, which would silently
+  // break if that formula ever changes").
+  if (candidate.unitProgress) {
+    return `${candidate.unitProgress.held} of ${candidate.unitProgress.of} held`
   }
-  if (TILE_TYPES_NEEDED_FAN_IDS.has(candidate.fanId)) {
+  if (candidate.tilesNeeded.kind === 'acquire') {
+    // Seven Pairs (19) / All Pungs (49) today — tilesNeeded's own (deduped)
+    // length is itself an exact, already-computed count, not a
+    // re-derivation of shanten.
     const n = candidate.tilesNeeded.tiles.length
     // Empty here is the decisions.md #40/#41/#44 "unnameable, not near" case
     // (estimateAllPungs, mid-distance with no count-1/count-2 structure to
