@@ -8,6 +8,8 @@ import {
   meldedNothingToOfferFixture,
   reachableConcealedCounts,
   reachableFixture,
+  routeDamageBeyondMarginConcealedCounts,
+  routeDamageBeyondMarginFixture,
   sharpDisagreementConcealedCounts,
   sharpDisagreementFixture,
   windExactPrecisionConcealedCounts,
@@ -85,6 +87,19 @@ describe('RouteToPointsPanel', () => {
     expect(screen.getByText('Current best route').closest('section')).toHaveTextContent('0 pts')
     expect(screen.getByText(/Absolute ceiling if everything breaks your way/)).toHaveTextContent('24 pts')
     expect(screen.getByText('Seven Pairs').closest('li')).toHaveTextContent('Ceiling only')
+  })
+
+  // decisions.md #54 (item B4'): a credible candidate several steps further
+  // out than the hand's own standard progress is excluded from
+  // narrationEligible while remaining a real, counted member of
+  // credibleSelected — so the panel must label its row "Ceiling only," not
+  // "Current route." Proves RouteToPointsTab's own routeRole actually reads
+  // narrationEligible; the underlying relative-distance rule itself is
+  // covered in more depth by the engine test suite.
+  it('labels a credible-but-relatively-distant candidate "Ceiling only," not "Current route" (decisions.md #54)', () => {
+    render(<RouteToPointsPanel result={routeDamageBeyondMarginFixture} lockedInFans={[]} concealedCounts={routeDamageBeyondMarginConcealedCounts} />)
+    expect(screen.getByText('All Pungs').closest('li')).toHaveTextContent('Ceiling only')
+    expect(screen.getByText('All Pungs').closest('li')).not.toHaveTextContent('Current route')
   })
 
   it('names the fans behind locked-in points', () => {

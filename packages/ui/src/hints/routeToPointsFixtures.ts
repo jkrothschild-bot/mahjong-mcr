@@ -72,6 +72,8 @@ export const windExactPrecisionFixture: RouteToPointsResult = {
   credibleSelected: [prevalentWindCandidate],
   crediblePointsTotal: 2,
   minimumPointsStatus: 'reachable',
+  standardShanten: 2,
+  narrationEligible: [prevalentWindCandidate],
 }
 export const windExactPrecisionConcealedCounts: Readonly<Record<TileTypeId, number>> = { WE: 2 }
 
@@ -83,6 +85,8 @@ export const reachableFixture: RouteToPointsResult = {
   credibleSelected: [dragonPungCandidate],
   crediblePointsTotal: 4,
   minimumPointsStatus: 'reachable',
+  standardShanten: 2,
+  narrationEligible: [dragonPungCandidate],
 }
 // dragonPungCandidate's completionProbability (0.67 ≈ 2/3) is what drives
 // its "N of 3 held" proximity text — concealedCounts isn't actually read
@@ -98,6 +102,8 @@ export const currentWaitsFallShortFixture: RouteToPointsResult = {
   credibleSelected: [],
   crediblePointsTotal: 2,
   minimumPointsStatus: 'currentWaitsFallShort',
+  standardShanten: 0,
+  narrationEligible: [],
 }
 export const currentWaitsFallShortConcealedCounts: Readonly<Record<TileTypeId, number>> = {}
 
@@ -109,6 +115,8 @@ export const sharpDisagreementFixture: RouteToPointsResult = {
   credibleSelected: [],
   crediblePointsTotal: 0,
   minimumPointsStatus: 'unknown',
+  standardShanten: 4,
+  narrationEligible: [],
 }
 // Deliberately exercises both proximity-bucket extremes on ONE result:
 // halfFlushCandidate's tilesNeeded dedupes to 4 types (C2/C5/D4/D8), but C2
@@ -127,5 +135,40 @@ export const meldedNothingToOfferFixture: RouteToPointsResult = {
   credibleSelected: [],
   crediblePointsTotal: 0,
   minimumPointsStatus: 'unknown',
+  standardShanten: 3,
+  narrationEligible: [],
 }
 export const meldedNothingToOfferConcealedCounts: Readonly<Record<TileTypeId, number>> = {}
+
+// decisions.md #54 (item B4'): a credible candidate several steps further
+// out than the hand's own standard progress is EXCLUDED from
+// `narrationEligible` even though it's still a real, counted member of
+// `credibleSelected` — the live evidence-hand shape (melded pung, standard
+// shanten 0, an All-Pungs-style candidate at shanten 5). Dedicated fixture
+// so RouteToPointsTab's own `routeRole` has a direct regression test for
+// "Ceiling only," not "Current route," in this exact situation — the engine
+// test suite (fan-targets.test.ts/hints.test.ts) covers the underlying rule
+// itself in more depth; this fixture only proves the UI reads
+// `narrationEligible` at all.
+const routeDamageBeyondMarginCandidate: FanTargetEstimate = {
+  fanId: 49,
+  points: 6,
+  status: 'inProgress',
+  tilesNeeded: { kind: 'acquire', tiles: ['C1'] },
+  completionProbability: 0.33,
+  probabilityBasis: 'shanten',
+  displayPrecision: 'exact',
+  value: 2,
+}
+export const routeDamageBeyondMarginFixture: RouteToPointsResult = {
+  candidates: [routeDamageBeyondMarginCandidate],
+  selected: [routeDamageBeyondMarginCandidate],
+  lockedInPoints: 0,
+  bestCaseTotal: 6,
+  credibleSelected: [routeDamageBeyondMarginCandidate],
+  crediblePointsTotal: 6,
+  minimumPointsStatus: 'unknown',
+  standardShanten: 0,
+  narrationEligible: [], // excluded: shanten 5 vs standard shanten 0, gap far beyond the margin
+}
+export const routeDamageBeyondMarginConcealedCounts: Readonly<Record<TileTypeId, number>> = { C1: 1 }

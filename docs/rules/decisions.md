@@ -10,6 +10,17 @@ The rulebook was added in session 4 and cross-checked via a research pass (full 
 defaults below turned out to be **wrong**, not just unconfirmed — the engine code has been
 corrected to match. See each item's status.
 
+## Standing methodological rules
+
+- **Any threshold sweep against `validation/src/selfplay/` reports RECALL (P(flagged
+  'reachable' | the hand actually goes on to win) — the complement question to precision)
+  alongside precision (PPV), not precision alone.** Items #37 and #41 both optimized and
+  reported precision only; item #54 found this let a since-considered gate (the All Pungs
+  credibility gate) look like a clean win on precision while cutting the pre-tenpai
+  reachable-rate ~10x with no recall check to catch the corresponding collapse in coverage.
+  For a TEACHING coach specifically, near-total silence is its own failure mode, not a
+  neutral non-issue — recall must be checked every time precision is, from here on.
+
 ## Confirmed
 
 1. **Robbing the kong (qiang gang)** — only a *promoted/added* kong (pung→kong upgrade)
@@ -2824,8 +2835,117 @@ corrected to match. See each item's status.
     **Validation:** full engine suite green (604 tests, 1 pre-existing skip), typecheck clean
     across all three workspaces. `scoring/`, `win-detection.ts`, `exclusions.ts` untouched.
 
+54. **B4's All Pungs credibility gate REJECTED after shipping-review — precision-only
+    measurement missed a recall collapse (2026-09-05).**
+
+    Item #52 swept a shanten-based credibility gate for All Pungs (fan 49) — the same family
+    of fix items #37/#41 shipped for Seven Pairs/Flush/Simples-Honors — and found it improved
+    shanten-1/2 precision substantially (26.9/25.8% → 34-37%) while cutting shanten-3 precision
+    slightly (21.8% → 18.5-20.0%). Flagged for a decision rather than shipped, per the owner's
+    own "no precision may degrade" rule.
+
+    **Rejected outright, not just the shanten-3 dip — for a reason the sweep itself never
+    measured:** the gate cut pre-tenpai reachable-rate from 47.4% to 3.4-7.1% — a ~10x
+    reduction in how often the coach ever says "a route is open" pre-tenpai. #37's own gates
+    (93.3% → 46.6%) made an uninformative-because-near-universal signal informative; this one
+    would have made an already-informative signal go nearly silent. For a TEACHING coach, "no
+    clear route yet" on a hand that goes on to win teaches the player the coach is wrong — a
+    worse failure than an occasional overclaim. The sweep never measured this because it only
+    ever reported precision (P(win | flagged)), never recall (P(flagged | win)) — see the new
+    "Standing methodological rules" section at the top of this file, added here as a direct
+    result.
+
+    **`ALL_PUNGS_CREDIBLE_SHANTEN_MAX` and its `passesCredibilityGate` case reverted, uncommitted
+    work discarded.** `validation/src/selfplay/all-pungs-gate-sweep.ts` KEPT — the measurement
+    tooling is reusable regardless of this particular gate's rejection.
+
+    **B4' shipped instead: a RELATIVE route-lean rule, no calibration needed, recall
+    untouched by construction.** A fan candidate is no longer narrated as "current route"
+    (`isCurrentRouteCandidate`) when its own distance is more than `ROUTE_LEAN_RELATIVE_MARGIN`
+    (= 3) steps further out than the hand's own standard-shape shanten — scoped to NARRATION
+    ONLY: `candidates`/`selected`/`credibleSelected`/`bestCaseTotal`/`crediblePointsTotal`/
+    `minimumPointsStatus` are completely untouched, so recall (and precision, and reachable-rate)
+    are unchanged by construction, not merely by measurement. `RouteToPointsResult` gained two
+    new fields: `standardShanten` (the hand's own standard-shape shanten, read via the
+    already-existing `standardShantenFromCounts`, NOT the min-collapsed one on
+    `computeHandPlan.shanten` — that can be won by Seven Pairs/Thirteen Orphans instead, the
+    wrong reference point) and `narrationEligible` (the subset of `credibleSelected` close
+    enough to be named). `isCurrentRouteCandidate` now checks both `credibleSelected` AND
+    `narrationEligible` membership.
+
+    **Predicate and margin verified on two hands before implementing, per instruction, not
+    after:**
+    - Evidence hand (melded pung of 5 Characters, concealed 1m2m3m 5p5p6p7p 5s6s7s8s): standard
+      shanten 0 (tenpai), All Pungs shanten 5 — gap 5, exceeds margin 3, correctly SUPPRESSED.
+      All Simples (fan 68, genuinely 1 offending tile away) becomes "current route" instead.
+    - Constructed hand (5 concealed honor pairs + 3 scattered cross-suit singles, no chow
+      potential at all): standard shanten 3, Seven Pairs shanten 1 — gap −2, well within margin,
+      correctly NOT suppressed; Seven Pairs stays "current route," matching that it's genuinely
+      the best plan on this hand.
+
+    **`candidateDistance` (the per-candidate "steps" number compared against standard)
+    generalizes item B5's `stepsRemaining` to all 10 families** — B5 deliberately left the
+    shed-kind families (22/50/68/76) returning `null` (a DISPLAY number wasn't needed for them
+    there); this needs a comparable number for every family, so it falls back to
+    `rawOffendingTileCount` for those two — the same raw-physical-count currency
+    `passesCredibilityGate` already gates them on (#41), not a new invention. Not "+1"'d the way
+    the shanten-based cases are; both scales are already treated as comparable-order-of-magnitude
+    integers elsewhere in this file (every credibility-gate constant is calibrated to small
+    integers like `1`), so this reuses that same posture rather than asserting a new one.
+
+    **Harness re-run, all FOUR numbers reported (the new standing rule applied to itself):**
+    reused the existing 33,300-sample dataset; sanity-checked against the frozen dataset's own
+    stored values (33,300/33,300 match) before trusting anything measured on top.
+
+    | metric | value | vs. #41 baseline |
+    |---|---|---|
+    | pre-tenpai reachable-rate | 47.4% | **identical, by construction** — B4' never touches `crediblePointsTotal` |
+    | shanten-1 precision (PPV) | 26.9% | identical |
+    | shanten-2 precision (PPV) | 25.8% | identical |
+    | shanten-3 precision (PPV) | 21.8% | identical |
+    | shanten-1 recall | 44.5% | **newly measured**, no prior baseline exists |
+    | shanten-2 recall | 50.6% | newly measured |
+    | shanten-3 recall | 55.7% | newly measured |
+    | narrated current-route fanId changed | 6,380 / 25,408 decision points (25.11%) | new — the actual effect of B4' |
+
+    Every one of the 6,380 changed decisions had fan 49 (All Pungs) as the suppressed fanId —
+    confirming, independently of the earlier (rejected) gate sweep, that All Pungs alone
+    accounts for the entire measured effect among the live self-play sample; no other family
+    was ever the OLD pick in a case B4' changed.
+
+    **Audit of the remaining `default: true` families, accepted as reported in the prior
+    turn — logged here, not re-litigated:**
+    - **Big Three Dragons (fan 2): self-limiting, no gate needed.** `estimateDragonTargets`
+      structurally never proposes it before 2 of 3 dragon pungs are ALREADY complete.
+    - **Dragon Pung (59) and Prevalent/Seat Wind (60/61): NOT self-limiting** (fire on just 1 of
+      3 copies held, same shape as All Pungs) but real point values are small (2pts each), so
+      their worst-case contribution to a false "reachable" is comparatively minor — B4''s own
+      relative rule (general, not All-Pungs-specific) protects their NARRATION the same way it
+      protects All Pungs', without needing a family-specific credibility gate for any of them.
+      Not blocking Pass C.
+
+    **New tests:** `hints.test.ts` gained two `computeRouteToPoints` fixtures (the evidence hand
+    and the constructed "good" hand above) plus their `computeBestMoveHint` bullet-level
+    assertions; `RouteToPointsTab.test.tsx` gained a dedicated `routeDamageBeyondMarginFixture`
+    proving the UI actually reads `narrationEligible`, not just the engine's own internal logic.
+
+    **Validation:** full engine suite green (606 tests, 1 pre-existing skip), full UI suite green
+    (586 tests), typecheck clean across all three workspaces. `scoring/`, `win-detection.ts`,
+    `exclusions.ts` untouched throughout both the rejected gate and the shipped relative rule.
+
 ## Open follow-up work
 
+- **Dragon Pung (59) and Prevalent/Seat Wind (60/61) have no credibility gate and are NOT
+  structurally self-limiting** (found during item #54's audit, 2026-09-05 — Big Three Dragons,
+  the fourth `default: true` family, IS self-limiting: `estimateDragonTargets` never proposes it
+  before 2 of 3 dragon pungs are already complete, so it needs no separate check). All three of
+  59/60/61 can fire on just 1 of 3 copies held, the same shape as All Pungs' (fan 49) rejected
+  gate candidate — but their point values are small (2pts each), so item #54's own measurement
+  found All Pungs alone accounted for 100% of the real self-play sample's narration changes; 59/
+  60/61's contribution is real but small enough that item B4''s general relative-narration rule
+  (not family-specific) already covers them without a dedicated gate. Not blocking Pass C or
+  anything else — logged so a future session doesn't need to rediscover this from scratch if it
+  ever needs to reason about why only fan 49 got singled out.
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually
   clear the 8-point minimum on its own** (item #42, 2026-08-23). Named explicitly, and
   explicitly NOT `estimateAllChows` (fan 63, only 2 points — see item #42's own correction for

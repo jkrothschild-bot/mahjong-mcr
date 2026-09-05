@@ -709,6 +709,64 @@ describe('computeRouteToPoints', () => {
     expect(result.bestCaseTotal).toBeLessThan(8)
   })
 
+  // decisions.md #54 (item B4'): a fan candidate several steps further from
+  // completion than the hand's OWN standard-shape progress must not be
+  // narrated as "current route" — even though it stays a real, counted
+  // member of credibleSelected (crediblePointsTotal/minimumPointsStatus are
+  // UNCHANGED by this; only narration is filtered). Live evidence hand:
+  // melded pung of 5 Characters, concealed 1m2m3m 5p5p6p7p 5s6s7s8s —
+  // standard shanten 0 (tenpai), but All Pungs (fan 49) sits at shanten 5
+  // and previously became "current route" at completionProbability 0.33
+  // anyway, since passesCredibilityGate has no case for it. All Simples
+  // (fan 68), genuinely close (1 offending tile), takes over instead.
+  it('excludes a credible candidate that is several steps further out than the hand\'s own standard progress from being narrated "current route"', () => {
+    const meldedPung: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('C5', 3), ownerSeat: 0 }
+    const hand: Hand = {
+      ...emptyHand(),
+      concealedTiles: [
+        ...idsFor('C1', 1), ...idsFor('C2', 1), ...idsFor('C3', 1),
+        ...idsFor('D5', 2), ...idsFor('D6', 1), ...idsFor('D7', 1),
+        ...idsFor('B5', 1), ...idsFor('B6', 1), ...idsFor('B7', 1), ...idsFor('B8', 1),
+      ],
+      melds: [meldedPung],
+    }
+    const rtp = computeRouteToPoints(hand)
+    expect(rtp.standardShanten).toBe(0)
+    expect(rtp.credibleSelected.map((c) => c.fanId)).toContain(49) // still a real, counted credible candidate
+    expect(rtp.narrationEligible.map((c) => c.fanId)).not.toContain(49) // but not eligible for narration
+    expect(rtp.narrationEligible.map((c) => c.fanId)).toContain(68) // All Simples takes over instead
+
+    const current = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))
+    expect(current?.fanId).toBe(68)
+
+    const hint = computeBestMoveHint(hand)!
+    const routeFeature = hint.features.find((f) => f.title.includes('leans toward'))!
+    expect(routeFeature.title).toContain('All Simples')
+    expect(routeFeature.title).not.toContain('All Pungs')
+  })
+
+  // The other half of the same check: a candidate genuinely CLOSER than (or
+  // comparable to) standard must never be suppressed. Concealed hand of 5
+  // honor pairs + 3 scattered singles across suits — standard shanten 3
+  // (no chow potential at all in honor pairs), Seven Pairs shanten 1 — Seven
+  // Pairs is legitimately the best plan here and must stay "current route."
+  it('does not exclude a candidate that is genuinely closer than (or comparable to) the hand\'s own standard progress', () => {
+    const hand = handWith([
+      ...idsFor('WE', 2), ...idsFor('WS', 2), ...idsFor('WW', 2), ...idsFor('WN', 2), ...idsFor('DR', 2),
+      ...idsFor('C1', 1), ...idsFor('D5', 1), ...idsFor('B9', 1),
+    ])
+    const rtp = computeRouteToPoints(hand)
+    expect(rtp.standardShanten).toBe(3)
+    expect(rtp.narrationEligible.map((c) => c.fanId)).toContain(19) // Seven Pairs
+
+    const current = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))
+    expect(current?.fanId).toBe(19)
+
+    const hint = computeBestMoveHint(hand)!
+    const routeFeature = hint.features.find((f) => f.title.includes('leans toward'))!
+    expect(routeFeature.title).toContain('Seven Pairs')
+  })
+
   it('is reachable once a real candidate clears the minimum on its own', () => {
     // Two dragon pungs sitting CONCEALED (never declared as melds), plus a
     // partial third — lockedInFansFromMelds sees nothing (melds-only), but

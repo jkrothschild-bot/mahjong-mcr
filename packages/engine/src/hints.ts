@@ -9,7 +9,7 @@ import { areExclusive } from './scoring/exclusions.js'
 import { FAN_REGISTRY } from './scoring/registry.js'
 import { isDragonTypeId, isWindTypeId, parseSuited } from './scoring/set-helpers.js'
 import type { FanMatch } from './scoring/types.js'
-import { calculateShantenFromCounts, sevenPairsShantenFromCounts, type ShantenResult } from './shanten.js'
+import { calculateShantenFromCounts, sevenPairsShantenFromCounts, standardShantenFromCounts, type ShantenResult } from './shanten.js'
 import { ALL_SHANTEN_SHAPES, evaluateDiscards, routeTableFor, type DiscardEvaluation, type RouteAssessment } from './tile-efficiency.js'
 import { typeIdOf, typeIdOfInstance, type TileInstanceId, type TileTypeId } from './tiles.js'
 import { computeWaits, type WaitOption, type WinCircumstanceContext } from './waits.js'
@@ -198,8 +198,17 @@ function isolationFeature(counts: Readonly<Record<TileTypeId, number>>, typeId: 
 // close). A locked fan is already guaranteed, not a route still being
 // pursued — "leans toward" implies motion, and there's nothing left to move
 // on a locked candidate.
+//
+// Item B4' (decisions.md #54): also requires `result.narrationEligible`
+// membership — a candidate can be genuinely credible (real, counted toward
+// crediblePointsTotal) while sitting several steps further from completion
+// than the hand's own standard shanten, which is exactly the shape of the
+// bug this closes (a shanten-5 All Pungs candidate narrated as "current
+// route" on a hand already tenpai on Standard). See `narrationEligible`'s
+// own doc comment on `RouteToPointsResult` for why this is additive, never
+// a replacement for the `credibleSelected` check.
 export function isCurrentRouteCandidate(candidate: FanTargetEstimate, result: RouteToPointsResult): boolean {
-  return candidate.status !== 'locked' && result.credibleSelected.includes(candidate)
+  return candidate.status !== 'locked' && result.credibleSelected.includes(candidate) && result.narrationEligible.includes(candidate)
 }
 
 // KICKOFF-phase10 §1c's "shape lean" bullet, REPLACED (decisions.md #42,
@@ -830,6 +839,26 @@ export interface RouteToPointsResult {
   // render this, not merely permitted to. See MinimumPointsStatus's own
   // comment for what grounds each of the three states.
   minimumPointsStatus: MinimumPointsStatus
+  // Item B4' (decisions.md #54): the hand's own standard-shape shanten —
+  // NOT the min-collapsed one on `computeHandPlan.shanten` (that can be won
+  // by Seven Pairs/Thirteen Orphans instead, the wrong reference point for
+  // "how close is the ORDINARY path"). Used ONLY by `isCurrentRouteCandidate`
+  // below to decide whether a Stage 3 fan candidate is close enough to
+  // standard's own progress to be narrated as "current route" — never
+  // consulted by `crediblePointsTotal`/`minimumPointsStatus`/`bestCaseTotal`
+  // above, which keep their existing admission behavior unchanged (recall
+  // is untouched by this field's existence).
+  standardShanten: number
+  // The subset of `credibleSelected` close enough to `standardShanten` (see
+  // `ROUTE_LEAN_RELATIVE_MARGIN`'s own comment) to be named "current route" —
+  // `isCurrentRouteCandidate` checks membership here IN ADDITION TO
+  // `credibleSelected`, never instead of it. A candidate can be a real,
+  // counted, credible route (still in `credibleSelected`, still contributing
+  // to `crediblePointsTotal`) while being EXCLUDED from narration — e.g. a
+  // shanten-5 All Pungs candidate on a hand already tenpai on Standard.
+  // Deliberately a NARRATION-only filter: nothing above this field changes
+  // behavior because of it.
+  narrationEligible: readonly FanTargetEstimate[]
 }
 
 // Distance thresholds for crediblePointsTotal's per-family admission gate
@@ -1018,6 +1047,42 @@ function selectCompatibleRoute(
   return selected
 }
 
+// Item B4' (decisions.md #54): a candidate's own "steps to completion,"
+// generalized from `stepsRemaining` (item B5) to cover ALL 10 families —
+// `stepsRemaining` deliberately returns null for the shed-kind families
+// (22/50/68/76) since B5 only needed a DISPLAY number for the other 6; this
+// needs a comparable number for every family, so it falls back to
+// `rawOffendingTileCount` for those two (the SAME raw-physical-count
+// currency `passesCredibilityGate` already gates them on, decisions.md #41
+// — a real, already-validated distance proxy, not a new invention). Not
+// "+1"'d the way the shanten-based cases are (0 offending tiles means
+// already qualifying, which reaches 'locked' status before this is ever
+// called) — both scales are already treated as comparable-order-of-
+// magnitude integers elsewhere in this file (SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX
+// and the raw tiles-needed maxes are both calibrated to `1`), so reusing
+// that same posture here is consistent, not a new assumption.
+function candidateDistance(candidate: FanTargetEstimate, concealedCounts: Readonly<Record<TileTypeId, number>>, meldCount: number): number {
+  const steps = stepsRemaining(candidate, concealedCounts, meldCount)
+  if (steps !== null) return steps
+  return rawOffendingTileCount(concealedCounts, candidate.tilesNeeded.tiles)
+}
+
+// How many steps further than the hand's OWN standard-shape progress a fan
+// candidate may sit and still be narrated as "current route" (item B4',
+// decisions.md #54). Chosen to comfortably separate the two example hands
+// checked before implementing, not swept against the self-play harness the
+// way SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX etc. were — this is a narration
+// filter, not an admission threshold, so precision/recall against real
+// outcomes doesn't apply the same way (crediblePointsTotal/minimumPointsStatus
+// are UNCHANGED by this constant's value, by construction): the evidence
+// hand (melded 5-Characters pung, concealed 1m2m3m 5p5p6p7p 5s6s7s8s;
+// standard shanten 0, All Pungs shanten 5, gap 5) must be suppressed; a hand
+// genuinely leaning on a non-standard shape (standard shanten 3, Seven Pairs
+// shanten 1, gap -2) must not be. Margin 3 separates both with room on
+// either side. Measured instead: how many real hands' narrated route this
+// changes at all (see decisions.md #54's own reported count).
+const ROUTE_LEAN_RELATIVE_MARGIN = 3
+
 export function computeRouteToPoints(hand: Hand, context: WinCircumstanceContext = {}): RouteToPointsResult {
   const handPlan = computeHandPlan(hand, context)
   const lockedInFans = handPlan.lockedInFans
@@ -1052,7 +1117,23 @@ export function computeRouteToPoints(hand: Hand, context: WinCircumstanceContext
         ? 'reachable'
         : 'unknown'
 
-  return { candidates, selected, lockedInPoints, bestCaseTotal, credibleSelected, crediblePointsTotal, minimumPointsStatus }
+  const standardShanten = standardShantenFromCounts(concealedCounts, hand.melds.length)
+  const standardSteps = standardShanten + 1
+  const narrationEligible = credibleSelected.filter(
+    (c) => candidateDistance(c, concealedCounts, hand.melds.length) - standardSteps <= ROUTE_LEAN_RELATIVE_MARGIN,
+  )
+
+  return {
+    candidates,
+    selected,
+    lockedInPoints,
+    bestCaseTotal,
+    credibleSelected,
+    crediblePointsTotal,
+    minimumPointsStatus,
+    standardShanten,
+    narrationEligible,
+  }
 }
 
 // Tenpai tie-break: liveCount dominates bestLiveScore in every comparison
