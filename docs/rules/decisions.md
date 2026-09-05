@@ -2781,6 +2781,49 @@ corrected to match. See each item's status.
     becomes #54, and Pass C's entry becomes #55 — flagged explicitly rather than silently
     resolved, same posture as the #47/#48 renumbering earlier in this file.
 
+53. **B6: Best Move's percentage gate was reading `probabilityBasis` after item #2 split
+    display precision out of it (2026-09-05).**
+
+    **The bug:** `routeLeanFeature`'s `nearness` line gated its `"it's about N% there"`
+    percentage on `candidate.probabilityBasis === 'shanten'`. Once decisions.md #51 introduced
+    `displayPrecision` (decoupled from `probabilityBasis` for exactly the Wind divergence),
+    this became stale: Prevalent/Seat Wind is `probabilityBasis: 'heuristic'` but
+    `displayPrecision: 'exact'`, so gating on basis directly suppressed a percentage the
+    candidate's own precision says it's entitled to show — the SAME class of bug #51 fixed for
+    RouteToPointsTab's badge, now found in the one remaining site that hadn't been migrated.
+    Confirmed live before fixing: a hand making Prevalent Wind the current route at exactly 2/3
+    progress read "it's still developing," not "it's about 67% there."
+
+    **Fix:** `nearness` now gates on `candidate.displayPrecision === 'exact'`. Grepped every
+    `completionProbability` render site across both `packages/engine` and `packages/ui`, per
+    instruction — confirmed exactly ONE site renders it as a percentage
+    (`Math.round(completionProbability * 100)`), this one; `RouteToPointsTab.tsx` never renders
+    a raw percentage at all (item #2 Pass A's own, stricter policy — see below).
+
+    **The stale rule comment corrected, not just deleted:** the old comment read "#35 HARD RULE:
+    'heuristic'-basis candidates never get a displayed percentage; only 'shanten'-basis nearness
+    is precise enough" — framing decisions.md #35 (a classification of WHICH MACHINERY computed
+    a number) as if it also governed WHETHER a UI may render a percentage. It never did;
+    `displayPrecision` is the field that answers that question, introduced explicitly (#51)
+    because conflating the two is exactly what produced the "Measured shape" bug (#48). Rewrote
+    the comment to say so, and to explicitly flag that this Best Move bullet and
+    `RouteToPointsTab.tsx` now carry DELIBERATELY DIFFERENT percentage policies — this file still
+    shows one for `'exact'`-precision candidates; `RouteToPointsTab.tsx` shows none for either
+    tier, on its own reasoning (even an exact shanten-derived number is a monotonic proxy, not a
+    literal draw probability, so that panel's chip prefers a proximity phrase instead) — so a
+    future reader doesn't mistake the divergence for an unresolved inconsistency.
+
+    **New regression tests:** the existing #45 fixture (Half Flush, `'heuristic'` basis AND
+    `'rough'` precision — the two agree for this family) still correctly demonstrates the
+    no-percentage case, comment updated to note why it no longer proves the general "heuristic
+    never" rule. A new fixture (Prevalent Wind, same hand shape as B5's own Dragon Pung
+    regression test, swapped to Wind) directly pins the corrected behavior: `probabilityBasis:
+    'heuristic'`, `displayPrecision: 'exact'`, bullet reads "it's about 33% there," never "it's
+    still developing."
+
+    **Validation:** full engine suite green (604 tests, 1 pre-existing skip), typecheck clean
+    across all three workspaces. `scoring/`, `win-detection.ts`, `exclusions.ts` untouched.
+
 ## Open follow-up work
 
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually

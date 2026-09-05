@@ -448,14 +448,18 @@ describe('computeBestMoveHint', () => {
     expect(routeFeature.detail).not.toMatch(/1 tile type/)
   })
 
-  // #35 HARD RULE, decisions.md #45: a `probabilityBasis: 'heuristic'`
-  // candidate must NEVER render a numeric percentage — only 'shanten'-basis
-  // nearness is precise enough to show as a number (fan-targets.ts's own
-  // probabilityBasis doc). Half Flush (50) is heuristic-basis; this hand
-  // (8 Characters + 2 Red Dragon + 1 offending Dots) makes it the current
-  // route (highest-value credible candidate, non-locked) so the bullet
-  // actually fires on it, not just on some other family.
-  it('never shows a percentage for a heuristic-basis current route (decisions.md #45)', () => {
+  // decisions.md #45: a `displayPrecision: 'rough'` candidate must NEVER
+  // render a numeric percentage. Originally stated as "a `probabilityBasis:
+  // 'heuristic'` candidate never renders a percentage" — corrected by #53:
+  // that phrasing stopped being true once `displayPrecision` was split from
+  // `probabilityBasis` (Prevalent/Seat Wind is 'heuristic' basis but 'exact'
+  // precision, and DOES now show one — see the dedicated test below). Half
+  // Flush (50) is 'heuristic' basis AND 'rough' precision (the two agree for
+  // this family), so it still correctly demonstrates the no-percentage rule;
+  // this hand (8 Characters + 2 Red Dragon + 1 offending Dots) makes it the
+  // current route (highest-value credible candidate, non-locked) so the
+  // bullet actually fires on it, not just on some other family.
+  it('never shows a percentage for a rough-precision current route (decisions.md #45, corrected by #53)', () => {
     const hand = handWith([
       ...idsFor('C1', 1), ...idsFor('C2', 1), ...idsFor('C3', 1), ...idsFor('C4', 1),
       ...idsFor('C5', 1), ...idsFor('C6', 1), ...idsFor('C7', 1), ...idsFor('C8', 1),
@@ -464,12 +468,42 @@ describe('computeBestMoveHint', () => {
     const rtp = computeRouteToPoints(hand)
     const halfFlush = rtp.credibleSelected.find((c) => c.fanId === 50)!
     expect(halfFlush.probabilityBasis).toBe('heuristic')
+    expect(halfFlush.displayPrecision).toBe('rough')
     expect(isCurrentRouteCandidate(halfFlush, rtp)).toBe(true)
 
     const hint = computeBestMoveHint(hand)!
     const routeFeature = hint.features.find((f) => f.title.includes('Half Flush'))!
     expect(routeFeature.detail).not.toMatch(/%/)
     expect(routeFeature.detail).toMatch(/it's still developing/)
+  })
+
+  // decisions.md #53 (item B6): the load-bearing case the #45 rule's OLD
+  // phrasing ("heuristic basis never shows a percentage") got wrong.
+  // Prevalent/Seat Wind is `probabilityBasis: 'heuristic'` (classification
+  // convention, decisions.md #35) but `displayPrecision: 'exact'` (the count
+  // really is exact, decisions.md #51) — gating this bullet's percentage on
+  // basis directly, as it did before this fix, would incorrectly show "it's
+  // still developing" for a hand that's genuinely exactly 2/3 of the way
+  // there. Same hand shape as the Dragon Pung test above, swapped to Wind.
+  it('shows a percentage for a heuristic-basis, exact-precision current route (Prevalent Wind, decisions.md #53)', () => {
+    const hand = handWith([
+      ...idsFor('WE', 1),
+      ...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1),
+      ...idsFor('D1', 1), ...idsFor('D4', 1), ...idsFor('D7', 1),
+      ...idsFor('B1', 1), ...idsFor('B4', 1), ...idsFor('B7', 1),
+      ...idsFor('WS', 1), ...idsFor('WW', 1), ...idsFor('WN', 1),
+    ])
+    const context = { prevailingWind: 'east' as const }
+    const rtp = computeRouteToPoints(hand, context)
+    const current = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))
+    expect(current?.fanId).toBe(60)
+    expect(current?.probabilityBasis).toBe('heuristic')
+    expect(current?.displayPrecision).toBe('exact')
+
+    const hint = computeBestMoveHint(hand, context)!
+    const routeFeature = hint.features.find((f) => f.title.includes('Prevalent Wind'))!
+    expect(routeFeature.detail).toMatch(/it's about 33% there/)
+    expect(routeFeature.detail).not.toMatch(/it's still developing/)
   })
 
   // Live playtesting defect, decisions.md #46: the route-aware tie-break's

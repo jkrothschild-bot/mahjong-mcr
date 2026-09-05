@@ -335,14 +335,36 @@ function routeLeanFeature(
         : `${candidate.points} point${candidate.points === 1 ? '' : 's'} if it comes together — no single tile type stands out yet.`
 
   // Names the SAME candidate as `primary` above, always — never a
-  // separately-"closest" pick (decisions.md #45's own round-1 bug). #35
-  // HARD RULE: 'heuristic'-basis candidates never get a displayed
-  // percentage; only 'shanten'-basis nearness is precise enough to show as
-  // a number. Identical wording regardless of whether the total clears the
-  // minimum (decisions.md #45, round 3 — see this function's own header
-  // comment for why the concessive "though...only" version was dropped).
+  // separately-"closest" pick (decisions.md #45's own round-1 bug). Gated on
+  // `displayPrecision`, NOT `probabilityBasis` (decisions.md #53 — the SAME
+  // divergence #51 fixed for RouteToPointsTab's badge): Prevalent/Seat Wind
+  // is `probabilityBasis: 'heuristic'` but `displayPrecision: 'exact'`, so
+  // gating on basis directly suppressed a percentage its precision says
+  // it's entitled to show. Superseded rule, corrected here: this is NOT
+  // "#35 says heuristic candidates never show a percentage, so shanten ones
+  // legitimately do" (the old comment's own framing) — #35 only ever
+  // classified WHICH MACHINERY computed a number, never whether a UI may
+  // display it as a percentage; `displayPrecision` is the field that answers
+  // that question, and #48/#51 are where the "don't blend the two" concern
+  // actually lives.
+  //
+  // NOTE — this Best Move bullet and RouteToPointsTab.tsx now have
+  // DIFFERENT percentage policies, deliberately, not a residual
+  // inconsistency: item #2 Pass A (decisions.md #48) banned a raw
+  // percentage here too originally, then reversed that for THIS file only
+  // when it built RouteToPointsTab's own chip, on the reasoning that even an
+  // 'exact' shanten-derived number is a monotonic proxy, not a literal draw
+  // probability, so that panel's chip prefers a proximity PHRASE instead
+  // (see `proximityText`, `RouteToPointsTab.tsx`) and never shows a number
+  // for either precision tier. This bullet still shows one for
+  // 'exact'-precision candidates. If a future pass wants the two unified,
+  // that's a fresh design decision, not implied by this fix.
+  //
+  // Identical wording regardless of whether the total clears the minimum
+  // (decisions.md #45, round 3 — see this function's own header comment for
+  // why the concessive "though...only" version was dropped).
   const nearness =
-    candidate.probabilityBasis === 'shanten' ? `it's about ${Math.round(candidate.completionProbability * 100)}% there` : `it's still developing`
+    candidate.displayPrecision === 'exact' ? `it's about ${Math.round(candidate.completionProbability * 100)}% there` : `it's still developing`
   const lockedNote = rtp.lockedInPoints > 0 ? `${rtp.lockedInPoints} of those already locked in` : null
   const tail = lockedNote ? `${lockedNote}; ${nearness}` : nearness
   const totalLede =
