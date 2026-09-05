@@ -240,8 +240,13 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
         <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Ways the hand could develop</h4>
         {candidates.length > 0 ? (
           <ul role="list" aria-label="Route candidates" className="mt-1 flex flex-col gap-2">
-            {candidates.map((candidate) => (
-              <CandidateRow key={candidate.fanId} candidate={candidate} result={result} concealedCounts={concealedCounts} onFanClick={onFanClick} />
+            {candidates.map((candidate, index) => (
+              // Keyed by index, not fanId alone (decisions.md #47): Dragon
+              // Pung (fan 59) can now report more than one candidate at once
+              // (one 'locked' entry per already-complete dragon, alongside an
+              // 'inProgress' entry for the closest incomplete one) — fanId is
+              // no longer guaranteed unique within this list.
+              <CandidateRow key={index} candidate={candidate} result={result} concealedCounts={concealedCounts} onFanClick={onFanClick} />
             ))}
           </ul>
         ) : (

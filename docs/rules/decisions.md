@@ -2600,6 +2600,47 @@ corrected to match. See each item's status.
     **Validation:** full engine suite green (592 tests, 1 pre-existing skip), full UI suite green
     (573 tests), typecheck clean across all three workspaces.
 
+49. **B1: the #47 Dragon Pung fanId-collision fix (2026-09-05).**
+
+    `estimateDragonTargets` now pushes a `'locked'` fan-59 entry for EVERY dragon that's already
+    a complete pung/kong — concealed-only (never declared, previously invisible everywhere) or
+    melded (already covered by `lockedInFansFromMelds`, but safe to also report here:
+    `selectCompatibleRoute`'s own `chosenFanIds` walk skips a duplicate fanId, so this never
+    double-counts a melded one) — in ADDITION to the existing `'inProgress'` entry for the single
+    closest incomplete dragon. Suppressed only when ALL THREE are complete
+    (`completeCount === 3`): Big Three Dragons' own `'locked'` entry already states that fact
+    once, more strongly (88pts) — three more "also locked" rows for the same three tiles would be
+    redundant noise, not new information, in that one specific state.
+
+    **Property test re-verified, not just re-asserted:** removed the fan-59 exclusion from
+    `fan-targets.test.ts`'s "acquire-list tiles never disqualify their own fan" sweep and reran
+    it — the strict check (no acquire-family value may drop after drawing its own named tile)
+    passes UNMODIFIED, with a new explicit assertion (`exercisedFanIds.has(59)`) confirming fan
+    59 is actually exercised by the 300-hand sweep, not silently skipped some other way. Nothing
+    else was hiding behind the old exclusion.
+
+    **Checked whether the same shared-fanId shape exists elsewhere among the 10 families, per
+    instruction — it doesn't.** Prevalent Wind (60) and Seat Wind (61) are the obvious candidates
+    to suspect (also wind-based, also a "how many of 3 copies held" formula) but each is a FIXED,
+    single target tile (whichever wind is prevailing / whichever is the seat's own) — there is
+    only ever ONE possible instance per fanId, never three competing ones the way dragon TYPES
+    compete for fanId 59. Confirmed by inspecting every estimator's own return arity: Seven Pairs/
+    All Pungs return at most one estimate (`| null`); Half/Full Flush's own fanId branches
+    (`targetsFullFlush ? 22 : 50`) are mutually exclusive, never both; Simples/Honors and Wind
+    targets each return arrays of at most 2 elements with STRUCTURALLY DISTINCT fanIds (76/68,
+    60/61) by construction. Dragon Pung is the only family among the 10 where one fanId can name
+    more than one independent unit — matching what the already-tracked "Dragon Pung undercounting"
+    note already said, now independently reconfirmed rather than assumed.
+
+    **A necessary UI-layer consequence, not separately requested but required for B1 to render
+    correctly:** `RouteToPointsTab.tsx`'s candidate list previously keyed each row by
+    `candidate.fanId` alone — safe only while every fanId was unique per hand, which B1 breaks
+    (two `'locked'` fan-59 entries, or one locked plus one inProgress, can now coexist). Re-keyed
+    by array index instead.
+
+    **Validation:** full engine suite green (601 tests, 1 pre-existing skip), full UI suite green
+    (583 tests), typecheck clean across all three workspaces.
+
 ## Open follow-up work
 
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually
@@ -2623,14 +2664,12 @@ corrected to match. See each item's status.
   priority than the chow fans above (Thirteen Orphans hands are rarer and more recognizable to a
   player once shanten is low, per the route table's own always-shown shanten numbers) but named
   explicitly so it isn't rediscovered from scratch.
-- **A concealed-complete (never melded) Dragon Pung is invisible to the Strategy Coach entirely**
-  (fan 59, found 2026-09-05 via item #47's property test — see that item for the full repro and
-  the distinction from the already-tracked "Dragon Pung undercounting" gap below). Neither
-  `estimateDragonTargets` (`fan-targets.ts`) nor `computeHandPlan.lockedInFansFromMelds`
-  (melds-only) surfaces it, so completing one concealed dragon pung can make the reported fan-59
-  candidate's value visibly REGRESS (re-pointing at a weaker, still-incomplete dragon) at the
-  exact moment the player drew a tile that helped. Candidate fix sketched in item #47, not yet
-  built — touches both `fan-targets.ts` and `hints.ts`'s `lockedInFansFromMelds`.
+- ~~**A concealed-complete (never melded) Dragon Pung is invisible to the Strategy Coach
+  entirely**~~ — **done, item #49 (2026-09-05):** `estimateDragonTargets` now emits a 'locked'
+  fan-59 entry for every complete dragon, concealed or melded; `selectCompatibleRoute`'s existing
+  chosenFanIds dedup (not a `lockedInFansFromMelds` change) keeps a melded one from
+  double-counting. The SEPARATE "Dragon Pung undercounting" gap below (a second unit dropped once
+  one fanId is already locked in) is NOT fixed by this and remains open.
 - ~~**Highest priority, a live scoring regression:** revert `exclusions.ts`'s `[4,56]`/`[6,56]`/
   `[7,56]`/`[12,56]`/`[19,56]`~~ — **done, item #32(a) (2026-08-06).**
 - ~~Add a test asserting every `exclusions.ts` entry carries a rulebook citation~~ — **done, item

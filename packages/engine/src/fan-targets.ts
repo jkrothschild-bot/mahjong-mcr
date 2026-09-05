@@ -247,6 +247,39 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
   const completeCount = statuses.filter((s) => s.isPung).length
   const results: FanTargetEstimate[] = []
 
+  // decisions.md #47: each dragon that's ALREADY a complete pung/kong is a
+  // real, banked fan-59 unit — reported 'locked' here regardless of
+  // whether it was declared as a meld (lockedInFansFromMelds, hints.ts,
+  // already covers that case; selectCompatibleRoute's own chosenFanIds
+  // walk skips a duplicate fanId, so this never double-counts a melded
+  // one) or sits complete CONCEALED, never declared. Before this fix, a
+  // concealed-complete dragon was invisible to BOTH this function AND
+  // lockedInFansFromMelds — real progress that silently vanished, and
+  // could make the SHARED fanId-59 "closest incomplete" slot below
+  // visibly REGRESS in value at the exact moment the player drew the tile
+  // that completed it (the property test in fan-targets.test.ts pins
+  // this). Suppressed once ALL THREE are complete (completeCount === 3):
+  // Big Three Dragons' own 'locked' entry below already states that fact
+  // once, more strongly (88pts, unambiguous) — three more "also locked"
+  // rows for the same three tiles would be redundant noise in that one
+  // specific state, not new information.
+  if (completeCount < 3) {
+    // One 'locked' entry per complete dragon — the specific TYPE doesn't
+    // matter for the entry's own content (always the same fixed points/
+    // status), only the COUNT of them does.
+    for (let i = 0; i < completeCount; i++) {
+      results.push({
+        fanId: 59,
+        points: FAN_REGISTRY[59]!.points,
+        status: 'locked',
+        tilesNeeded: acquire([]),
+        completionProbability: 1,
+        probabilityBasis: 'shanten',
+        value: FAN_REGISTRY[59]!.points,
+      })
+    }
+  }
+
   const incomplete = statuses.filter((s) => !s.isPung)
   const bestIncomplete = incomplete.reduce<DragonStatus | null>(
     (best, s) => (best === null || s.concealedCount > best.concealedCount ? s : best),

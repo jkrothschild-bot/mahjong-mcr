@@ -132,13 +132,30 @@ describe('estimateDragonTargets', () => {
     expect(results[0]!.completionProbability).toBeCloseTo(2 / 3)
   })
 
-  it('emits both a Dragon Pung target for the closest remaining dragon and an inProgress Big Three Dragons target once 2 are complete', () => {
+  // decisions.md #47: DR and DG are each a real, banked Dragon Pung unit —
+  // reported as their OWN 'locked' fan-59 entries, distinct from the
+  // 'inProgress' fan-59 entry for the closest remaining dragon (DW). Three
+  // fan-59 entries would have been impossible before #47's fix (only the
+  // single "closest incomplete" slot ever existed), so `.find` alone can no
+  // longer disambiguate them — filtered by `status` instead.
+  it('emits two locked Dragon Pung units, an inProgress Dragon Pung target for the closest remaining dragon, and an inProgress Big Three Dragons target once 2 are complete', () => {
     const hand = handWith([...idsFor('DW', 2)], [pungMeld('0-0', 'DR'), pungMeld('0-1', 'DG')])
     const results = estimateDragonTargets(hand)
-    const dragonPung = results.find((r) => r.fanId === 59)
-    const bigThree = results.find((r) => r.fanId === 2)
+
+    const lockedDragonPungs = results.filter((r) => r.fanId === 59 && r.status === 'locked')
+    expect(lockedDragonPungs).toHaveLength(2)
+    for (const locked of lockedDragonPungs) {
+      expect(locked.points).toBe(2)
+      expect(locked.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
+      expect(locked.completionProbability).toBe(1)
+    }
+
+    const dragonPung = results.find((r) => r.fanId === 59 && r.status === 'inProgress')
     expect(dragonPung).toBeDefined()
     expect(dragonPung!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['DW'] })
+    expect(dragonPung!.completionProbability).toBeCloseTo(2 / 3)
+
+    const bigThree = results.find((r) => r.fanId === 2)
     expect(bigThree).toBeDefined()
     expect(bigThree!.status).toBe('inProgress')
     expect(bigThree!.points).toBe(88)
@@ -157,10 +174,26 @@ describe('estimateDragonTargets', () => {
     expect(results[0]!.value).toBe(88)
   })
 
-  it('recognizes a complete dragon pung sitting concealed (never declared as a meld)', () => {
+  // decisions.md #47, fixed: a complete dragon pung sitting concealed (never
+  // declared as a meld, and no other dragon has any copy at all) is now
+  // reported as a real, banked fan-59 unit. This test used to assert
+  // `results` was EMPTY here — that was the bug: real, completed progress
+  // silently vanishing instead of being banked, invisible to both this
+  // function and hints.ts's lockedInFansFromMelds (melds-only).
+  it('reports a locked Dragon Pung target for a complete dragon pung sitting concealed (never declared as a meld)', () => {
     const hand = handWith([...idsFor('DR', 3), ...idsFor('C1', 1)])
     const results = estimateDragonTargets(hand)
-    expect(results).toEqual([])
+    expect(results).toEqual([
+      {
+        fanId: 59,
+        points: 2,
+        status: 'locked',
+        tilesNeeded: { kind: 'acquire', tiles: [] },
+        completionProbability: 1,
+        probabilityBasis: 'shanten',
+        value: 2,
+      },
+    ])
   })
 })
 
@@ -474,22 +507,17 @@ describe('property: acquire-list tiles never disqualify their own fan', () => {
         if (candidate.tilesNeeded.kind !== 'acquire') continue
 
         for (const tileType of candidate.tilesNeeded.tiles) {
-          // Known, SEPARATELY-tracked exception (decisions.md #47): Dragon
-          // Pung (fan 59) shares one fanId across THREE distinct dragon
-          // types, and estimateDragonTargets always reports only the single
-          // CLOSEST incomplete one. Completing one concealed dragon pung
-          // (never declared as a meld) can re-point this same fanId-59 slot
-          // at a weaker, still-incomplete dragon — or drop it entirely if
-          // none remain — making the reported candidate look like it
-          // regressed even though real progress was made. That's a genuine,
-          // separately-scoped representational gap (a concealed-complete
-          // dragon pung is invisible to both this file AND
-          // hints.ts's lockedInFansFromMelds, which is melds-only), NOT the
-          // acquire/shed direction-mislabeling this property test targets —
-          // excluded here rather than silently weakening the check for the
-          // other 5 acquire families, which DO satisfy it (verified below).
-          if (candidate.fanId === 59) continue
-
+          // decisions.md #47's fan-59 exclusion REMOVED (decisions.md #49):
+          // estimateDragonTargets now reports a 'locked' entry for every
+          // complete dragon (not just the single "closest incomplete"
+          // slot), so completing a dragon pung concealed can no longer make
+          // fanId 59 regress — a just-completed dragon's OWN 'locked' entry
+          // (value = points, the maximum any fanId-59 entry can reach)
+          // always sorts at or above whatever inProgress entry it replaces,
+          // so `.find` below (which matches the FIRST, highest-value
+          // same-fanId entry in the value-sorted array) can never land on a
+          // worse number after a helpful draw. No exception needed for any
+          // of the 6 acquire families now.
           const augmented = withOneMoreDrawn(hand, tileType)
           if (!augmented) continue
           acquireChecks++
@@ -511,5 +539,9 @@ describe('property: acquire-list tiles never disqualify their own fan', () => {
     // 59, 2, 60, 61) should exercise most of them.
     expect(acquireChecks).toBeGreaterThan(50)
     expect(exercisedFanIds.size).toBeGreaterThanOrEqual(4)
+    // Specifically confirm fan 59 (Dragon Pung) is exercised — the exact
+    // family the #47/#49 fix targets, and the one previously excluded from
+    // this check entirely.
+    expect(exercisedFanIds.has(59)).toBe(true)
   })
 })

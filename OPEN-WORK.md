@@ -220,10 +220,11 @@ Do not restate these here; follow the link.
   route alone) and call the gap closed.** **Also (item #44, 2026-08-23): no Stage 3 estimator
   for Thirteen Orphans either (fan 7, 88pts) — `flexibilityFeature` can never name it as a
   priced route, lower priority than the chow fans but named so it isn't rediscovered.**
-  **Also (item #47, 2026-09-05): a concealed-complete (never melded) Dragon Pung is invisible
-  to the coach entirely — neither `estimateDragonTargets` nor `lockedInFansFromMelds` surfaces
-  it, so completing one concealed dragon pung can make the reported fan-59 candidate visibly
-  regress. Candidate fix sketched, not built — touches both `fan-targets.ts` and `hints.ts`.**
+  ~~**Also (item #47, 2026-09-05): a concealed-complete (never melded) Dragon Pung is invisible
+  to the coach entirely**~~ — **done, item #49 (2026-09-05):** `estimateDragonTargets` now
+  emits a `'locked'` fan-59 entry for every complete dragon regardless of meld status. The
+  SEPARATE "Dragon Pung undercounting" item below (a second unit dropped once one fanId is
+  already locked in) is unaffected and still open.
 - **Validation harness** — `KICKOFF-validation-harness.md § What's actually still open` (5
   items, overlapping the above). Plus **Stage 2 CI integration, gating every push — specified,
   not started** (`CLAUDE.md`).
