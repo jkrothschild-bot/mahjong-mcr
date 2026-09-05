@@ -531,9 +531,39 @@ export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext 
     relativeScore: topScore > 0 ? clamp01(scores[i + 1]! / topScore) : 0,
   }))
 
+  const baseHeadline = buildHeadline(top, isolationFeature(counts, topTypeId) !== null)
+  // Item B7 (decisions.md #55): "Completes your wait" must not stand
+  // unqualified when the wait it completes can't legally win — attached to
+  // the HEADLINE itself, not a separate bullet, since this is the one thing
+  // about the recommendation a beginner must not miss. Reuses the 8-point
+  // tab's own copy verbatim (MINIMUM_POINTS_STATUS_COPY, shared with
+  // RouteToPointsTab.tsx) so the two surfaces can never disagree about the
+  // wording. 'practice' mode never reaches this line (early return above),
+  // so no separate mode check is needed here. Does not change
+  // recommendedDiscard, confidence, or alternatives — efficiency ranking is
+  // untouched; only the headline gains a caveat.
+  //
+  // Deliberately NOT `routeToPoints.minimumPointsStatus` above: that's
+  // computed on `hand` — the pre-discard, 14-tile hand — which is almost
+  // never itself at tenpai (it still holds the tile `top` is about to shed),
+  // so `bestCaseReachesMinimum` is null there and the exact tenpai-grounded
+  // answer this caveat exists to surface never fires. "Completes your wait"
+  // is a claim about the hand AFTER discarding `top.tile`; the caveat has to
+  // be grounded in that same post-discard hand, not the one still in hand.
+  // Only computed when the headline actually makes the claim
+  // (resultingShanten === 0) — computeHandPlan's bestCaseReachesMinimum is
+  // non-null only at tenpai anyway, so this stays a no-op cost otherwise.
+  const waitsFallShortCopy = MINIMUM_POINTS_STATUS_COPY.currentWaitsFallShort
+  const completesWaitButFallsShort =
+    top.resultingShanten === 0 &&
+    computeHandPlan({ ...hand, concealedTiles: hand.concealedTiles.filter((t) => t !== top.tile) }, context).bestCaseReachesMinimum === false
+  const headline = completesWaitButFallsShort
+    ? `${baseHeadline} — ${waitsFallShortCopy.headline}. ${waitsFallShortCopy.detail}`
+    : baseHeadline
+
   return {
     recommendedDiscard: top.tile,
-    headline: buildHeadline(top, isolationFeature(counts, topTypeId) !== null),
+    headline,
     features,
     routeTable,
     confidence,
@@ -779,6 +809,28 @@ export type MinimumPointsStatus =
   // impossibility — this hand may well complete via a family Stage 3 never
   // modeled, or one it modeled but hasn't reached credible progress on yet.
   | 'unknown'
+
+// Shared source of truth for the actual WORDS describing each status —
+// item B7 (decisions.md #55): RouteToPointsTab.tsx's own status banner and
+// Best Move's headline both need this exact copy, and duplicating it in two
+// places (one per package) is exactly how they'd drift. Only the TEXT lives
+// here; presentation (colors, icons) stays a UI-layer concern in
+// RouteToPointsTab.tsx's own (now narrower) STATUS_COPY.
+export const MINIMUM_POINTS_STATUS_COPY: Record<MinimumPointsStatus, { headline: string; detail: string }> = {
+  reachable: {
+    headline: 'A route to 8 points is open',
+    detail: "There's a way to the 8-point minimum from here — it still has to come together.",
+  },
+  currentWaitsFallShort: {
+    headline: 'Your current waits fall short',
+    detail:
+      "Finishing this exact hand won't reach 8 points on any of its current waits. Breaking tenpai and rebuilding toward a different hand could still get you there.",
+  },
+  unknown: {
+    headline: 'No clear route yet',
+    detail: "Too early to tell — this hand hasn't shown a credible route to 8 points yet, but it's not ruled out either.",
+  },
+}
 
 export interface RouteToPointsResult {
   // Every applicable Stage 3 target for this hand, unfiltered —

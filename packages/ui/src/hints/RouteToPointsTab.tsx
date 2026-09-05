@@ -4,6 +4,7 @@ import {
   FAN_REGISTRY,
   groupConcealedByType,
   isCurrentRouteCandidate,
+  MINIMUM_POINTS_STATUS_COPY,
   rawOffendingTileCount,
   type FanProgress,
   type FanTargetEstimate,
@@ -32,26 +33,13 @@ interface RouteToPointsPanelProps {
   onFanClick?: (fanId: number) => void
 }
 
-const STATUS_COPY: Record<MinimumPointsStatus, { headline: string; detail: string; className: string; icon: string }> = {
-  reachable: {
-    headline: 'A route to 8 points is open',
-    detail: "There's a way to the 8-point minimum from here — it still has to come together.",
-    className: 'border-emerald-600 bg-emerald-950/50 text-emerald-100',
-    icon: '✓',
-  },
-  currentWaitsFallShort: {
-    headline: 'Your current waits fall short',
-    detail:
-      "Finishing this exact hand won't reach 8 points on any of its current waits. Breaking tenpai and rebuilding toward a different hand could still get you there.",
-    className: 'border-rose-600 bg-rose-950/50 text-rose-100',
-    icon: '!',
-  },
-  unknown: {
-    headline: 'No clear route yet',
-    detail: "Too early to tell — this hand hasn't shown a credible route to 8 points yet, but it's not ruled out either.",
-    className: 'border-amber-700 bg-amber-950/35 text-amber-100',
-    icon: '?',
-  },
+// Presentation only (colors, icons) — the actual COPY text is
+// MINIMUM_POINTS_STATUS_COPY (engine, decisions.md #55), shared with Best
+// Move's own headline so the two surfaces can never drift.
+const STATUS_PRESENTATION: Record<MinimumPointsStatus, { className: string; icon: string }> = {
+  reachable: { className: 'border-emerald-600 bg-emerald-950/50 text-emerald-100', icon: '✓' },
+  currentWaitsFallShort: { className: 'border-rose-600 bg-rose-950/50 text-rose-100', icon: '!' },
+  unknown: { className: 'border-amber-700 bg-amber-950/35 text-amber-100', icon: '?' },
 }
 
 // `isCurrentRouteCandidate` (hints.ts) is the SAME predicate Best Move's
@@ -181,7 +169,8 @@ function CandidateRow({ candidate, result, concealedCounts, onFanClick }: { cand
 // three status states and mixed-basis rows can be tested against the brief's
 // reference-identity-preserving fixtures.
 export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFanClick }: RouteToPointsPanelProps) {
-  const status = STATUS_COPY[result.minimumPointsStatus]
+  const statusCopy = MINIMUM_POINTS_STATUS_COPY[result.minimumPointsStatus]
+  const statusPresentation = STATUS_PRESENTATION[result.minimumPointsStatus]
   const confirmedFanIds = new Set(lockedInFans.map((fan) => fan.fanId))
   const candidates = result.candidates
     .filter((candidate) => !confirmedFanIds.has(candidate.fanId))
@@ -196,14 +185,18 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
 
   return (
     <div className="flex flex-col gap-4" data-testid="route-to-points-panel">
-      <section role="status" data-testid={`minimum-status-${result.minimumPointsStatus}`} className={`rounded-lg border p-3 shadow-md ${status.className}`}>
+      <section
+        role="status"
+        data-testid={`minimum-status-${result.minimumPointsStatus}`}
+        className={`rounded-lg border p-3 shadow-md ${statusPresentation.className}`}
+      >
         <div className="flex gap-3">
           <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current font-bold">
-            {status.icon}
+            {statusPresentation.icon}
           </span>
           <div>
-            <h4 className="font-semibold">{status.headline}</h4>
-            <p className="mt-1 text-sm opacity-90">{status.detail}</p>
+            <h4 className="font-semibold">{statusCopy.headline}</h4>
+            <p className="mt-1 text-sm opacity-90">{statusCopy.detail}</p>
           </div>
         </div>
       </section>

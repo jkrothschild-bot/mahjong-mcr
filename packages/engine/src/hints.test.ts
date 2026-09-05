@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chooseDiscard, rankDiscards } from './bots/policy.js'
-import { computeBestMoveHint, computeHandPlan, computeRouteToPoints, deriveOneLinerReason, isCurrentRouteCandidate } from './hints.js'
+import { computeBestMoveHint, computeHandPlan, computeRouteToPoints, deriveOneLinerReason, isCurrentRouteCandidate, MINIMUM_POINTS_STATUS_COPY } from './hints.js'
 import { emptyHand, type Hand } from './hand.js'
 import type { Meld } from './meld.js'
 import { evaluateDiscards } from './tile-efficiency.js'
@@ -568,6 +568,46 @@ describe('computeBestMoveHint', () => {
 
   it('returns null for an empty hand', () => {
     expect(computeBestMoveHint(handWith([]))).toBeNull()
+  })
+
+  // Item B7 (decisions.md #55): "Completes your wait" must not stand
+  // unqualified when the wait it completes can't legally win. Reuses the
+  // exact hand shape from computeRouteToPoints' own
+  // "is currentWaitsFallShort when computeHandPlan's tenpai-exact answer is
+  // a grounded no" test below, plus one extra isolated tile (West Wind) so
+  // there's an actual discard decision to make — discarding it returns to
+  // that same already-verified currentWaitsFallShort tenpai shape.
+  it('qualifies the "Completes your wait" headline when the resulting tenpai currentWaitsFallShort', () => {
+    const pungChar2: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('C2', 3), ownerSeat: 0 }
+    const pungDot2: Meld = { id: '0-1', kind: 'pung', exposure: 'exposed', tiles: idsFor('D2', 3), ownerSeat: 0 }
+    const hand: Hand = {
+      ...emptyHand(),
+      concealedTiles: [
+        ...idsFor('B4', 1), ...idsFor('B5', 1), ...idsFor('B6', 1), ...idsFor('B7', 1), ...idsFor('B8', 1), ...idsFor('B9', 1),
+        ...idsFor('WE', 1), ...idsFor('WS', 1),
+      ],
+      melds: [pungChar2, pungDot2],
+    }
+    const hint = computeBestMoveHint(hand)!
+    expect(hint.headline.startsWith('Completes your wait')).toBe(true)
+    expect(hint.headline).toContain(MINIMUM_POINTS_STATUS_COPY.currentWaitsFallShort.headline)
+    expect(hint.headline).toContain(MINIMUM_POINTS_STATUS_COPY.currentWaitsFallShort.detail)
+  })
+
+  it('does not qualify the "Completes your wait" headline when the resulting tenpai is reachable', () => {
+    // Three concealed... melded pungs (6/9/9 pts of tile-value irrelevant
+    // here) plus a simple ryanmen wait on Characters — a big, unambiguous
+    // hand whose winning tile clears the 8-point minimum on any wait.
+    const pungChar2: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('C2', 3), ownerSeat: 0 }
+    const pungChar5: Meld = { id: '0-1', kind: 'pung', exposure: 'exposed', tiles: idsFor('C5', 3), ownerSeat: 0 }
+    const pungChar8: Meld = { id: '0-2', kind: 'pung', exposure: 'exposed', tiles: idsFor('C8', 3), ownerSeat: 0 }
+    const hand: Hand = {
+      ...emptyHand(),
+      concealedTiles: [...idsFor('C1', 2), ...idsFor('C3', 2), ...idsFor('WE', 1)],
+      melds: [pungChar2, pungChar5, pungChar8],
+    }
+    const hint = computeBestMoveHint(hand)!
+    expect(hint.headline).toBe('Completes your wait')
   })
 })
 

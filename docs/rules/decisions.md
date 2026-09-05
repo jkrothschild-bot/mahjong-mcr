@@ -2933,6 +2933,54 @@ corrected to match. See each item's status.
     (586 tests), typecheck clean across all three workspaces. `scoring/`, `win-detection.ts`,
     `exclusions.ts` untouched throughout both the rejected gate and the shipped relative rule.
 
+55. **B7: Best Move's "Completes your wait" headline caveated when the tenpai it completes
+    can't legally reach the minimum (2026-09-05).**
+
+    Reported live: Best Move recommended a discard reaching tenpai with an unqualified
+    "Completes your wait" headline, on a hand whose only wait scores under
+    `MINIMUM_POINTS_TO_WIN` on every win method — `computeRouteToPoints`'s own
+    `minimumPointsStatus` already says `currentWaitsFallShort` for this exact hand, but
+    nothing in `computeBestMoveHint` ever consulted it. A beginner reading "Completes your
+    wait" with no caveat has no way to know the recommended discard leads to an illegal-to-win
+    hand at the table.
+
+    **Shipped: the headline itself gains a caveat, attached inline (not a separate bullet),
+    reusing the 8-point tab's own copy verbatim.** `MINIMUM_POINTS_STATUS_COPY` (headline/detail
+    text for all three `MinimumPointsStatus` values) moved out of `RouteToPointsTab.tsx`'s
+    UI-local `STATUS_COPY` into a new exported constant in `hints.ts`, so the two surfaces
+    literally share one source of text and can never drift out of sync — `RouteToPointsTab.tsx`
+    kept only presentation (className/icon) locally, renamed `STATUS_PRESENTATION`. `mcr` mode
+    only, per instruction — `practice` mode already returns before this logic runs, so no
+    separate mode check was added. Does not change `recommendedDiscard`, `confidence`, or
+    `alternatives` — only the headline string gains text when the caveat applies.
+
+    **First implementation was wrong, caught by construction before shipping:** the first pass
+    read `routeToPoints.minimumPointsStatus` from the SAME `computeRouteToPoints(hand, context)`
+    call `routeLeanFeature`/`flexibilityFeature` already use — but that call is computed on
+    `hand` as-is, the PRE-discard hand `computeBestMoveHint` is choosing a discard FROM. A
+    14-tile hand is essentially never itself at tenpai (it still holds the tile about to be
+    shed), so `computeHandPlan`'s tenpai-exact `bestCaseReachesMinimum` is null on it almost
+    always, and the caveat never fired — verified directly: on the reported hand, the
+    pre-discard call reported `minimumPointsStatus: 'unknown'`, not `'currentWaitsFallShort'`.
+    "Completes your wait" is a claim about the hand AFTER discarding `top.tile`; the caveat has
+    to be grounded in that same post-discard hand. Fixed by constructing the post-discard hand
+    (`hand.concealedTiles` minus `top.tile`) and checking ITS `computeHandPlan(...,
+    context).bestCaseReachesMinimum` directly — only evaluated when the headline actually makes
+    the completion claim (`top.resultingShanten === 0`), so this is a no-op cost on every other
+    discard. Does not touch the existing `routeToPoints` variable or its callers at all.
+
+    **New tests** (`hints.test.ts`, `describe('computeBestMoveHint'`): reuses the exact hand
+    shape from `computeRouteToPoints`'s own `currentWaitsFallShort` fixture (melded pungs of
+    Character-2/Dot-2, concealed B4-B9+WE) plus one extra isolated tile (West Wind) so there's
+    an actual discard to make — discarding it returns to that already-verified
+    `currentWaitsFallShort` tenpai, and the headline is asserted to contain both the base
+    headline and `MINIMUM_POINTS_STATUS_COPY.currentWaitsFallShort`'s text verbatim. A second
+    test (three melded pungs + a plain ryanmen wait, unambiguously reachable) asserts the
+    headline stays exactly `'Completes your wait'`, uncaveated.
+
+    **Validation:** full engine suite green (608 tests, 1 pre-existing skip), full UI suite
+    green (586 tests), typecheck clean across all three workspaces.
+
 ## Open follow-up work
 
 - **Dragon Pung (59) and Prevalent/Seat Wind (60/61) have no credibility gate and are NOT
