@@ -43,6 +43,10 @@ export function WaitsPanel({ hand, prevailingWind, seatWind }: WaitsPanelProps) 
           </div>
         ))}
       </div>
+      <p className="text-xs text-neutral-500">
+        A floor, not the final total — situational bonuses (last tile, replacement tile, robbing a kong, and similar) can only add to
+        these, never subtract.
+      </p>
     </div>
   )
 }

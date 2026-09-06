@@ -166,6 +166,10 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
       <div>
         <h3 className="font-semibold text-neutral-100">Scoring Opportunities</h3>
         <p className="text-xs text-neutral-400">Scoring opportunities towards 8 points</p>
+        <p className="mt-1 text-xs text-neutral-500">
+          Each row is an independent structural possibility, not a recommendation — completing one still has to fit a valid winning
+          hand and the rulebook's own scoring rules, and rows aren't necessarily achievable together.
+        </p>
       </div>
 
       <section>

@@ -67,6 +67,12 @@ export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' 
             </li>
           ))}
         </ul>
+        {rulesMode === 'mcr' && (
+          <p className="text-xs text-neutral-500">
+            Shanten counts steps to a complete hand shape, not to a legal 8-point win. "Outs" are structural improvements — copies not
+            visible in discards or melds aren't guaranteed to still be in the wall.
+          </p>
+        )}
       </div>
 
       {rulesMode === 'mcr' && plan.lockedInFans.length > 0 && (
@@ -86,6 +92,7 @@ export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' 
               )
             })}
           </ul>
+          <p className="mt-1 text-xs text-neutral-500">Already guaranteed by your melds or waits — final scoring still applies the rulebook's combination and exclusion rules.</p>
         </div>
       )}
 
