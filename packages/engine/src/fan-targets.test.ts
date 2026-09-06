@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { DECAY_BASE, estimateAllPungs, estimateDragonTargets, estimateFanTargets, estimateHalfFullFlush, estimatePureStraight, estimateSevenPairs, estimateSimplesAndHonors, estimateWindTargets } from './fan-targets.js'
+import { estimateAllPungs, estimateDragonTargets, estimateFanTargets, estimateHalfFullFlush, estimatePureStraight, estimateSevenPairs, estimateSimplesAndHonors, estimateWindTargets } from './fan-targets.js'
 import { emptyHand, type Hand } from './hand.js'
 import type { Meld } from './meld.js'
 import { mulberry32 } from './rng.js'
+import { FAN_REGISTRY } from './scoring/registry.js'
 import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileInstanceId, type TileTypeId, type Wind } from './tiles.js'
 import { ORDERED_STANDARD_TYPE_IDS } from './win-detection.js'
 import type { WinCircumstanceContext } from './waits.js'
@@ -60,7 +61,6 @@ describe('estimateSevenPairs', () => {
     expect([...estimate!.tilesNeeded.tiles].sort()).toEqual(['C6', 'C7', 'C8'])
     expect(estimate!.completionProbability).toBeCloseTo((6 - 1) / 7)
     expect(estimate!.distance).toBe(2) // shanten 1 + 1
-    expect(estimate!.value).toBeCloseTo(24 * DECAY_BASE ** 2)
   })
 
   it('reports locked with empty tilesNeeded for a complete seven-pairs hand', () => {
@@ -182,7 +182,6 @@ describe('estimateDragonTargets', () => {
     expect(results[0]!.unitProgress).toEqual({ held: 3, of: 3 })
     expect(results[0]!.displayPrecision).toBe('exact')
     expect(results[0]!.completionProbability).toBe(1)
-    expect(results[0]!.value).toBe(88)
   })
 
   // decisions.md #47, fixed: a complete dragon pung sitting concealed (never
@@ -205,7 +204,6 @@ describe('estimateDragonTargets', () => {
         probabilityBasis: 'shanten',
         displayPrecision: 'exact',
         distance: 0,
-        value: 2,
       },
     ])
   })
@@ -237,12 +235,6 @@ describe('estimateAllPungs', () => {
     expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(estimate!.completionProbability).toBe(0)
     expect(estimate!.distance).toBe(9) // shanten 8 (worst case) + 1
-    // Pass E (decisions.md #57): decayValue never hits a literal 0 (unlike
-    // the old completionProbability*points formula) — harmless, since
-    // hints.ts's selectCompatibleRoute still excludes this candidate from
-    // every total via completionProbability, not value. Only affects this
-    // candidate's own (otherwise-unused) sort position.
-    expect(estimate!.value).toBeCloseTo(6 * DECAY_BASE ** 9)
   })
 
   // The live hand decisions.md #40 was found from: three complete
@@ -286,7 +278,6 @@ describe('estimateAllPungs', () => {
     expect([...estimate!.tilesNeeded.tiles].sort()).toEqual(['C2', 'C3', 'C4', 'C5', 'C6'])
     expect(estimate!.completionProbability).toBeCloseTo((8 - 2) / 9)
     expect(estimate!.distance).toBe(3) // shanten 2 + 1
-    expect(estimate!.value).toBeCloseTo(6 * DECAY_BASE ** 3)
   })
 
   it('reports locked with empty tilesNeeded for a complete all-pungs hand', () => {
@@ -324,7 +315,6 @@ describe('estimatePureStraight', () => {
     expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['C7', 'C8', 'C9'] })
     expect(estimate!.completionProbability).toBeGreaterThan(0)
     expect(estimate!.distance).toBe(4) // shanten 3 + 1
-    expect(estimate!.value).toBeCloseTo(16 * DECAY_BASE ** 4)
   })
 
   it('reports locked with empty tilesNeeded once all three straight chows are complete', () => {
@@ -456,15 +446,17 @@ describe('estimateSimplesAndHonors', () => {
 })
 
 describe('estimateFanTargets', () => {
-  it('aggregates all applicable families, sorted by value descending', () => {
+  // Hand Coach v1 (decisions.md #58): neutral stable order (fan name), not a
+  // value/points ranking — no family's mere presence should ever imply "this
+  // is the best route."
+  it('aggregates all applicable families, sorted by fan name', () => {
     // 2 dragon pungs concealed/melded plus a near-flush shape: several
     // families should fire at once.
     const hand = handWith([...idsFor('DW', 2), ...idsFor('C1', 3), ...idsFor('C2', 3)], [pungMeld('0-0', 'DR'), pungMeld('0-1', 'DG')])
     const results = estimateFanTargets(hand)
     expect(results.length).toBeGreaterThan(1)
-    for (let i = 1; i < results.length; i++) {
-      expect(results[i - 1]!.value).toBeGreaterThanOrEqual(results[i]!.value)
-    }
+    const names = results.map((r) => FAN_REGISTRY[r.fanId]!.name)
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
     expect(results.some((r) => r.fanId === 2)).toBe(true)
     expect(results.some((r) => r.fanId === 59)).toBe(true)
   })
@@ -493,7 +485,6 @@ describe('estimateFanTargets', () => {
         probabilityBasis: 'shanten',
         displayPrecision: 'exact',
         distance: 1,
-        value: 6 * DECAY_BASE,
       },
     ])
   })
@@ -590,7 +581,7 @@ function withOneMoreDrawn(hand: Hand, typeId: TileTypeId): Hand | undefined {
 }
 
 describe('property: acquire-list tiles never disqualify their own fan', () => {
-  it('drawing a tile named in an "acquire" tilesNeeded list never lowers that fan\'s own value', () => {
+  it('drawing a tile named in an "acquire" tilesNeeded list never increases that fan\'s own distance', () => {
     let acquireChecks = 0
     const exercisedFanIds = new Set<number>()
 
@@ -608,12 +599,13 @@ describe('property: acquire-list tiles never disqualify their own fan', () => {
           // complete dragon (not just the single "closest incomplete"
           // slot), so completing a dragon pung concealed can no longer make
           // fanId 59 regress — a just-completed dragon's OWN 'locked' entry
-          // (value = points, the maximum any fanId-59 entry can reach)
-          // always sorts at or above whatever inProgress entry it replaces,
-          // so `.find` below (which matches the FIRST, highest-value
-          // same-fanId entry in the value-sorted array) can never land on a
-          // worse number after a helpful draw. No exception needed for any
-          // of the 6 acquire families now.
+          // (distance 0, the best any fanId-59 entry can reach) is at least
+          // as good as whatever inProgress entry it replaces, so `.find`
+          // below (which matches the FIRST same-fanId entry in the
+          // name-sorted array — same-name entries keep their original,
+          // locked-before-inProgress push order via the sort's stability)
+          // can never land on a worse number after a helpful draw. No
+          // exception needed for any of the 6 acquire families now.
           const augmented = withOneMoreDrawn(hand, tileType)
           if (!augmented) continue
           acquireChecks++
@@ -622,8 +614,8 @@ describe('property: acquire-list tiles never disqualify their own fan', () => {
           const after = estimateFanTargets(augmented, context)
           const afterCandidate = after.find((c) => c.fanId === candidate.fanId)
           expect(afterCandidate, `fan ${candidate.fanId} vanished after drawing its own acquire tile ${tileType} (seed ${seed})`).toBeDefined()
-          expect(afterCandidate!.value, `fan ${candidate.fanId}'s value dropped after drawing its own acquire tile ${tileType} (seed ${seed})`).toBeGreaterThanOrEqual(
-            candidate.value - 1e-9,
+          expect(afterCandidate!.distance, `fan ${candidate.fanId}'s distance increased after drawing its own acquire tile ${tileType} (seed ${seed})`).toBeLessThanOrEqual(
+            candidate.distance,
           )
         }
       }

@@ -158,7 +158,6 @@ describe('ScoreScreen', () => {
     const human = screen.getByTestId('practice-human-hand-at-end')
     expect(human).toHaveTextContent('Your hand was incomplete when play ended')
     expect(human).toHaveTextContent('not assigned a completed-hand MCR score')
-    expect(human).toHaveTextContent('Route-to-8 snapshot')
     expect(screen.queryByTestId('score-screen-settlement-1')).not.toBeInTheDocument()
     expect(screen.queryByTestId('score-screen-match-score-1')).not.toBeInTheDocument()
   })

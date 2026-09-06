@@ -1,4 +1,4 @@
-import { computeHandPlan, computeRouteToPoints, FAN_REGISTRY, type GameState, type Seat } from '@mahjong-mcr/engine'
+import { computeHandPlan, FAN_REGISTRY, type GameState, type Seat } from '@mahjong-mcr/engine'
 import { deriveHandOutcome } from '../game/deriveScoreContext.js'
 import { HUMAN_SEAT } from '../game/humanSeat.js'
 import { seatDisplayName } from '../game/seatDisplayName.js'
@@ -168,17 +168,18 @@ function WinDetails({ state, onFanClick, rulesMode }: { state: GameState; onFanC
   )
 }
 
-const ROUTE_STATUS_COPY = {
-  reachable: 'A credible route to the full MCR 8-point minimum was still open.',
-  currentWaitsFallShort: 'Your current waits would not have reached the full MCR 8-point minimum.',
-  unknown: 'No clear route to the full MCR 8-point minimum had emerged yet.',
-} as const
-
+// Hand Coach v1 (decisions.md #58): the former "Route-to-8 snapshot" line
+// (computeRouteToPoints' now-removed minimumPointsStatus) stated a
+// reach/fall-short claim for the human's own unfinished hand computed from
+// PARTIAL win context (seat/prevalent wind only — no self-draw, last-tile,
+// replacement-tile, or robbing-a-kong bonuses). That is exactly the kind of
+// negative eligibility claim the hard rule forbids: those omitted fans could
+// have made a "would not have reached 8" claim flatly wrong. Only the
+// factual, shanten-derived structural-progress line survives.
 function HumanHandAtEnd({ state }: { state: GameState }) {
   const player = state.players[HUMAN_SEAT]
   const context = { prevailingWind: state.prevailingWind, seatWind: player.seatWind }
   const plan = computeHandPlan(player.hand, context)
-  const route = computeRouteToPoints(player.hand, context)
   const standard = plan.routes.find((candidate) => candidate.shape === 'standard')
   const progress = standard == null || standard.shanten === Infinity
     ? 'Hand progress could not be determined.'
@@ -191,7 +192,6 @@ function HumanHandAtEnd({ state }: { state: GameState }) {
       <h3 className="text-sm font-semibold text-neutral-200">Your hand when play ended</h3>
       <p className="mt-1 text-sm text-neutral-300">Your hand was incomplete when play ended. It is not assigned a completed-hand MCR score.</p>
       <p className="mt-2 text-sm">{progress}</p>
-      <p className="mt-1 text-sm text-neutral-300">Route-to-8 snapshot: {ROUTE_STATUS_COPY[route.minimumPointsStatus]}</p>
     </section>
   )
 }

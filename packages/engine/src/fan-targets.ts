@@ -150,32 +150,6 @@ export interface FanTargetEstimate {
   // already prohibits for exactly these two heuristic families. 0 for a
   // 'locked' candidate (nothing left to do).
   distance: number
-  // points * DECAY_BASE ** distance (decisions.md #57) — REPLACES the prior
-  // `completionProbability * points` formula, which multiplied together two
-  // numbers from genuinely different distributions across families (see
-  // completionProbability's own comment: NOT a uniform statistical
-  // quantity) and, being LINEAR in completionProbability, let a far-off but
-  // high-points family's mere presence outrank a near-complete low-points
-  // one — the exact defect that let Pure Straight (16pts) outrank a
-  // 1-tile-away Half Flush (6pts) or a 1-tile-away All Simples (2pts) on
-  // value alone (decisions.md #56's own regression table). A single shared
-  // exponential-decay curve, keyed on the ONE comparable `distance` unit
-  // above, ranks every family the same way regardless of points: a bigger
-  // point value can still win at EQUAL distance (correct — a bigger prize
-  // equally close is a better bet) but never merely by being far-off AND
-  // big (decay drives it toward zero as distance grows, regardless of
-  // points). NOT itself a display quantity — this is a ranking/selection
-  // key only, same posture completionProbability*points always had.
-  value: number
-}
-
-// Pass E (decisions.md #57): the single shared curve every family's `value`
-// is computed from — swept against validation/src/selfplay/ (see that
-// script's own report for the chosen base and the full sweep table).
-export const DECAY_BASE = 0.5
-
-function decayValue(points: number, distance: number): number {
-  return points * DECAY_BASE ** distance
 }
 
 function clamp01(value: number): number {
@@ -222,7 +196,6 @@ export function estimateSevenPairs(hand: Hand): FanTargetEstimate | null {
     probabilityBasis: 'shanten',
     displayPrecision: 'exact',
     distance,
-    value: decayValue(points, distance),
   }
 }
 
@@ -300,7 +273,6 @@ export function estimateHalfFullFlush(hand: Hand): FanTargetEstimate | null {
     probabilityBasis: 'heuristic',
     displayPrecision: 'rough',
     distance,
-    value: decayValue(points, distance),
   }
 }
 
@@ -357,9 +329,8 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
   // decisions.md #47: each dragon that's ALREADY a complete pung/kong is a
   // real, banked fan-59 unit — reported 'locked' here regardless of
   // whether it was declared as a meld (lockedInFansFromMelds, hints.ts,
-  // already covers that case; selectCompatibleRoute's own chosenFanIds
-  // walk skips a duplicate fanId, so this never double-counts a melded
-  // one) or sits complete CONCEALED, never declared. Before this fix, a
+  // already covers that case) or sits complete CONCEALED, never declared.
+  // Before this fix, a
   // concealed-complete dragon was invisible to BOTH this function AND
   // lockedInFansFromMelds — real progress that silently vanished, and
   // could make the SHARED fanId-59 "closest incomplete" slot below
@@ -385,7 +356,6 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
         probabilityBasis: 'shanten',
         displayPrecision: 'exact',
         distance: 0,
-        value: FAN_REGISTRY[59]!.points,
       })
     }
   }
@@ -409,7 +379,6 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       probabilityBasis: 'shanten',
       displayPrecision: 'exact',
       distance,
-      value: decayValue(points, distance),
     })
   }
 
@@ -425,7 +394,6 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       probabilityBasis: 'shanten',
       displayPrecision: 'exact',
       distance: 0,
-      value: points,
     })
   } else if (completeCount === 2) {
     const remaining = statuses.find((s) => !s.isPung)!
@@ -442,7 +410,6 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       probabilityBasis: 'shanten',
       displayPrecision: 'exact',
       distance,
-      value: decayValue(points, distance),
     })
   }
 
@@ -479,11 +446,10 @@ function pungOnlyBlockValue(counts: Readonly<Record<TileTypeId, number>>, budget
   return 2 * usedPungs + usedPairs
 }
 
-// Exported for hints.ts's own routeLeanFeature (item #B5, decisions.md #52):
-// the SAME exact distance metric passesCredibilityGate already calls should
-// drive the Best Move tab's "how far away" number too, rather than a second
-// site re-deriving (or, as found, MISDERIVING) distance from tilesNeeded's
-// naming success.
+// Exported so any caller needing this family's real shanten-derived distance
+// (item #B5, decisions.md #52) reads the SAME metric this file's own
+// `distance` field is built from, rather than a second site re-deriving (or,
+// as found, MISDERIVING) it from tilesNeeded's naming success.
 export function allPungsShantenFromCounts(counts: Readonly<Record<TileTypeId, number>>, meldCount: number): number {
   const n = 4 - meldCount
   if (n < 0) return Infinity
@@ -576,7 +542,6 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
     probabilityBasis: 'shanten',
     displayPrecision: 'exact',
     distance,
-    value: decayValue(points, distance),
   }
 }
 
@@ -666,11 +631,10 @@ function pureStraightShantenForSuit(
   return best
 }
 
-// Exported for hints.ts's own stepsRemaining (item B5's rule, decisions.md
-// #52: an acquire-kind family's Best Move bullet must show real shanten-
-// derived steps, never tilesNeeded.tiles.length) — the SAME distance metric
-// passesCredibilityGate and estimatePureStraight itself both use, never a
-// second, independently-derived number.
+// Exported so any caller needing this family's real distance (item B5's
+// rule, decisions.md #52: never tilesNeeded.tiles.length) reads the SAME
+// metric estimatePureStraight itself uses for its own `distance` field,
+// never a second, independently-derived number.
 export function pureStraightShantenFromCounts(counts: Readonly<Record<TileTypeId, number>>, meldCount: number, cache: Map<string, number> = new Map()): number {
   return Math.min(
     pureStraightShantenForSuit(counts, meldCount, 'C', cache),
@@ -720,7 +684,6 @@ export function estimatePureStraight(hand: Hand): FanTargetEstimate | null {
     probabilityBasis: 'shanten',
     displayPrecision: 'exact',
     distance,
-    value: decayValue(points, distance),
   }
 }
 
@@ -769,7 +732,6 @@ function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTarg
       probabilityBasis: 'heuristic',
       displayPrecision: 'exact',
       distance: 0,
-      value: points,
     }
   }
   if (concealedCount === 0) return null // too speculative for v1, same posture as Dragon Pung
@@ -785,7 +747,6 @@ function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTarg
     probabilityBasis: 'heuristic',
     displayPrecision: 'exact',
     distance,
-    value: decayValue(points, distance),
   }
 }
 
@@ -833,7 +794,6 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
       probabilityBasis: 'heuristic',
       displayPrecision: 'rough',
       distance,
-      value: decayValue(points, distance),
     })
   }
 
@@ -854,17 +814,23 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
       probabilityBasis: 'heuristic',
       displayPrecision: 'rough',
       distance,
-      value: decayValue(points, distance),
     })
   }
 
   return results
 }
 
-// Aggregates every family's estimate into one flat, sorted list. No fixed
-// cap here — "top N for display" is a UI-layer decision for the later
-// panel-composition step (KICKOFF-phase10-strategy-coach.md's Stage 3
-// design, "Not solving in the engine layer"), not baked in here.
+// Aggregates every family's estimate into one flat list. No fixed cap here —
+// "top N for display" is a UI-layer decision for the later panel-composition
+// step (KICKOFF-phase10-strategy-coach.md's Stage 3 design, "Not solving in
+// the engine layer"), not baked in here.
+//
+// Hand Coach v1 (decisions.md #58): sorted by fan NAME, a neutral stable
+// order carrying no ranking claim — NOT by points (FAN_REGISTRY's own order
+// runs 88 down to 1 and would read as "best route first") and NOT by the
+// deleted decay-based `value` (Pass E, superseded). Callers wanting an
+// optional distance-based sort must label that metric explicitly and apply
+// it themselves; this function makes no strategic recommendation.
 export function estimateFanTargets(hand: Hand, context: WinCircumstanceContext = {}): FanTargetEstimate[] {
   const estimates: (FanTargetEstimate | null)[] = [
     estimateSevenPairs(hand),
@@ -875,5 +841,7 @@ export function estimateFanTargets(hand: Hand, context: WinCircumstanceContext =
     ...estimateWindTargets(hand, context),
     ...estimateSimplesAndHonors(hand),
   ]
-  return estimates.filter((e): e is FanTargetEstimate => e !== null).sort((a, b) => b.value - a.value)
+  return estimates
+    .filter((e): e is FanTargetEstimate => e !== null)
+    .sort((a, b) => FAN_REGISTRY[a.fanId]!.name.localeCompare(FAN_REGISTRY[b.fanId]!.name))
 }

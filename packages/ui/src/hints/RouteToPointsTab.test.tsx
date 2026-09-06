@@ -2,14 +2,10 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { RouteToPointsPanel } from './RouteToPointsTab.js'
 import {
-  currentWaitsFallShortConcealedCounts,
-  currentWaitsFallShortFixture,
   meldedNothingToOfferConcealedCounts,
   meldedNothingToOfferFixture,
   reachableConcealedCounts,
   reachableFixture,
-  routeDamageBeyondMarginConcealedCounts,
-  routeDamageBeyondMarginFixture,
   sharpDisagreementConcealedCounts,
   sharpDisagreementFixture,
   windExactPrecisionConcealedCounts,
@@ -17,23 +13,6 @@ import {
 } from './routeToPointsFixtures.js'
 
 describe('RouteToPointsPanel', () => {
-  it.each([
-    [reachableFixture, reachableConcealedCounts, 'A route to 8 points is open', "There's a way to the 8-point minimum from here"],
-    [
-      currentWaitsFallShortFixture,
-      currentWaitsFallShortConcealedCounts,
-      'Your current waits fall short',
-      "Finishing this exact hand won't reach 8 points",
-    ],
-    [sharpDisagreementFixture, sharpDisagreementConcealedCounts, 'No clear route yet', 'Too early to tell'],
-  ] as const)('renders the required minimum-points status copy', (result, concealedCounts, headline, detail) => {
-    render(<RouteToPointsPanel result={result} lockedInFans={[]} concealedCounts={concealedCounts} />)
-    const status = screen.getByRole('status')
-    expect(status).toHaveTextContent(headline)
-    expect(status).toHaveTextContent(detail)
-    expect(status).not.toHaveTextContent(/cannot reach 8 points/i)
-  })
-
   // decisions.md #48 (item #2 Pass A): the old single "Measured shape" /
   // "Developing pattern" chip conflated HOW a number was derived with HOW
   // CLOSE the hand is. Provenance ("Exact"/"Rough estimate") and proximity
@@ -56,8 +35,7 @@ describe('RouteToPointsPanel', () => {
     // halfFlushCandidate: raw offending count 5 (C2 held as a pair, decisions.md
     // #41's own dedup-vs-raw divergence) -> "a long way off".
     expect(screen.getByText('Half Flush').closest('li')).toHaveTextContent('a long way off')
-    // allSimplesCandidate: raw offending count 1 -> "close", the exact boundary
-    // passesCredibilityGate itself uses.
+    // allSimplesCandidate: raw offending count 1 -> "close".
     expect(screen.getByText('All Simples').closest('li')).toHaveTextContent('close')
   })
 
@@ -80,26 +58,6 @@ describe('RouteToPointsPanel', () => {
     expect(row).not.toHaveTextContent('◇ Rough estimate')
     expect(row).toHaveTextContent('2 of 3 held')
     expect(row).toHaveAttribute('data-testid', 'route-candidate-exact')
-  })
-
-  it('keeps the credible route primary and labels the aspirational ceiling separately', () => {
-    render(<RouteToPointsPanel result={sharpDisagreementFixture} lockedInFans={[]} concealedCounts={sharpDisagreementConcealedCounts} />)
-    expect(screen.getByText('Current best route').closest('section')).toHaveTextContent('0 pts')
-    expect(screen.getByText(/Absolute ceiling if everything breaks your way/)).toHaveTextContent('24 pts')
-    expect(screen.getByText('Seven Pairs').closest('li')).toHaveTextContent('Ceiling only')
-  })
-
-  // decisions.md #54 (item B4'): a credible candidate several steps further
-  // out than the hand's own standard progress is excluded from
-  // narrationEligible while remaining a real, counted member of
-  // credibleSelected — so the panel must label its row "Ceiling only," not
-  // "Current route." Proves RouteToPointsTab's own routeRole actually reads
-  // narrationEligible; the underlying relative-distance rule itself is
-  // covered in more depth by the engine test suite.
-  it('labels a credible-but-relatively-distant candidate "Ceiling only," not "Current route" (decisions.md #54)', () => {
-    render(<RouteToPointsPanel result={routeDamageBeyondMarginFixture} lockedInFans={[]} concealedCounts={routeDamageBeyondMarginConcealedCounts} />)
-    expect(screen.getByText('All Pungs').closest('li')).toHaveTextContent('Ceiling only')
-    expect(screen.getByText('All Pungs').closest('li')).not.toHaveTextContent('Current route')
   })
 
   it('names the fans behind locked-in points', () => {
@@ -133,5 +91,14 @@ describe('RouteToPointsPanel', () => {
     expect(empty).toHaveTextContent('No fan target stands out from this shape yet.')
     expect(empty).toHaveTextContent('Improve the hand\'s basic structure')
     expect(within(empty).queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  // Hand Coach v1 (decisions.md #58): no result-level status, ranking, or
+  // combined total survives to be rendered — nothing in the DOM may imply
+  // one exists.
+  it('never renders a minimum-points status banner or a combined points total', () => {
+    render(<RouteToPointsPanel result={sharpDisagreementFixture} lockedInFans={[]} concealedCounts={sharpDisagreementConcealedCounts} />)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Current best route|Absolute ceiling|Ceiling only|Current route/)).not.toBeInTheDocument()
   })
 })

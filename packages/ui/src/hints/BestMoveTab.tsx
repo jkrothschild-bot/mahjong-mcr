@@ -92,13 +92,11 @@ const MAX_ALTERNATIVES_SHOWN = 6
 // app's own panel look (matches HandPlanTab/TileSafetyTab) where they'd
 // conflict.
 //
-// prevailingWind/seatWind (decisions.md #42, item 1) — before this, this
-// call and RouteToPointsTab's own `computeRouteToPoints` call ran on
-// DIFFERENT contexts (this one always `{}`), so Prevalent/Seat Wind could
-// never appear as a Best Move candidate even when RouteToPointsTab showed
-// them as the hand's current route. Grounding Best Move's route-lean bullet
-// in `computeRouteToPoints` (routeLeanFeature, hints.ts) is worthless if the
-// two tabs don't call it with the same arguments.
+// prevailingWind/seatWind (decisions.md #42, item 1): still needed for the
+// tenpai-exact tie-break (routeAwareTieBreakValues, hints.ts) to see the
+// same real waits/scores RouteToPointsTab's own computeRouteToPoints call
+// sees, so Best Move's recommendation and the Scoring Opportunities panel
+// are always grounded in identical wind context.
 export function BestMoveTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' }: BestMoveTabProps) {
   const { tileScale } = useSettingsContext()
   const hint = computeBestMoveHint(hand, { prevailingWind, seatWind }, rulesMode)

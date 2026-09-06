@@ -26,10 +26,11 @@ function outsWord(n: number): string {
 }
 
 // SPEC.md §6's Hand Plan tab ≈ Tutor: current hand shape and primary route.
-// The 8-point-minimum answer now lives only in RouteToPointsTab, whose
-// tri-state computeRouteToPoints result supersedes this tab's older binary
-// worstCaseReachesMinimum warning. Reuses computeHandPlan directly (M5
-// engine core), which is itself built on the M4 shanten/waits machinery.
+// Hand Coach v1 (decisions.md #58) removed the 8-point-minimum boolean this
+// tab used to also show — a claim computed from computeWaits' own partial
+// win context, which is a negative pre-win eligibility claim the coach must
+// never make. Reuses computeHandPlan directly (M5 engine core), which is
+// itself built on the M4 shanten/waits machinery.
 //
 // Route rendering matches BestMoveTab's own route table exactly (same
 // viable-dot styling, same shanten/outs format) rather than a second

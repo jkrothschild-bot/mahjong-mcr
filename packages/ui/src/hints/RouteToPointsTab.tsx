@@ -3,13 +3,10 @@ import {
   computeRouteToPoints,
   FAN_REGISTRY,
   groupConcealedByType,
-  isCurrentRouteCandidate,
-  MINIMUM_POINTS_STATUS_COPY,
   rawOffendingTileCount,
   type FanProgress,
   type FanTargetEstimate,
   type Hand,
-  type MinimumPointsStatus,
   type RouteToPointsResult,
   type TileTypeId,
   type Wind,
@@ -31,27 +28,6 @@ interface RouteToPointsPanelProps {
   // own proximity text from completionProbability/tilesNeeded alone.
   concealedCounts: Readonly<Record<TileTypeId, number>>
   onFanClick?: (fanId: number) => void
-}
-
-// Presentation only (colors, icons) — the actual COPY text is
-// MINIMUM_POINTS_STATUS_COPY (engine, decisions.md #55), shared with Best
-// Move's own headline so the two surfaces can never drift.
-const STATUS_PRESENTATION: Record<MinimumPointsStatus, { className: string; icon: string }> = {
-  reachable: { className: 'border-emerald-600 bg-emerald-950/50 text-emerald-100', icon: '✓' },
-  currentWaitsFallShort: { className: 'border-rose-600 bg-rose-950/50 text-rose-100', icon: '!' },
-  unknown: { className: 'border-amber-700 bg-amber-950/35 text-amber-100', icon: '?' },
-}
-
-// `isCurrentRouteCandidate` (hints.ts) is the SAME predicate Best Move's
-// route-lean bullet uses to pick its own candidate (decisions.md #43) — a
-// locked candidate is checked first and separately here only because this
-// row also needs its OWN distinct label ("Locked into this shape"), not
-// because the two checks could disagree about locked status.
-function routeRole(candidate: FanTargetEstimate, result: RouteToPointsResult): string {
-  if (candidate.status === 'locked') return 'Locked into this shape'
-  if (isCurrentRouteCandidate(candidate, result)) return 'Current route'
-  if (result.selected.includes(candidate)) return 'Ceiling only'
-  return 'Alternative'
 }
 
 function FanName({ fanId, name, onFanClick }: { fanId: number; name: string; onFanClick?: (fanId: number) => void }) {
@@ -114,7 +90,7 @@ function proximityText(candidate: FanTargetEstimate, concealedCounts: Readonly<R
   return 'a long way off'
 }
 
-function CandidateRow({ candidate, result, concealedCounts, onFanClick }: { candidate: FanTargetEstimate; result: RouteToPointsResult; concealedCounts: Readonly<Record<TileTypeId, number>>; onFanClick?: (fanId: number) => void }) {
+function CandidateRow({ candidate, concealedCounts, onFanClick }: { candidate: FanTargetEstimate; concealedCounts: Readonly<Record<TileTypeId, number>>; onFanClick?: (fanId: number) => void }) {
   const meta = FAN_REGISTRY[candidate.fanId]!
   const locked = candidate.status === 'locked'
   // Provenance badge — HOW the number was derived, never how close the hand
@@ -152,7 +128,6 @@ function CandidateRow({ candidate, result, concealedCounts, onFanClick }: { cand
         </div>
         <div className="shrink-0 text-right">
           <p className="font-mono font-semibold text-neutral-100">{candidate.points} pts</p>
-          <p className="text-xs text-neutral-400">{routeRole(candidate, result)}</p>
         </div>
       </div>
       {!locked && candidate.tilesNeeded.tiles.length > 0 && (
@@ -166,18 +141,21 @@ function CandidateRow({ candidate, result, concealedCounts, onFanClick }: { cand
 }
 
 // Presentational seam kept separate from the live engine calls so the panel's
-// three status states and mixed-basis rows can be tested against the brief's
-// reference-identity-preserving fixtures.
+// rows can be tested against the brief's reference-identity-preserving
+// fixtures. Hand Coach v1 (decisions.md #58): no overall status banner, no
+// combined ceiling/credible total — every candidate is its own unranked row;
+// see RouteToPointsResult's own doc comment (engine) for why.
 export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFanClick }: RouteToPointsPanelProps) {
-  const statusCopy = MINIMUM_POINTS_STATUS_COPY[result.minimumPointsStatus]
-  const statusPresentation = STATUS_PRESENTATION[result.minimumPointsStatus]
   const confirmedFanIds = new Set(lockedInFans.map((fan) => fan.fanId))
   const candidates = result.candidates
     .filter((candidate) => !confirmedFanIds.has(candidate.fanId))
     // Sorts by displayPrecision, NOT probabilityBasis (decisions.md #51) —
     // otherwise an "◆ Exact"-badged Wind candidate would sort into the
     // "rough" group below every genuinely-rough one, the same conflation
-    // the badge itself was split to avoid.
+    // the badge itself was split to avoid. NOT a value/points ranking —
+    // fan-targets.ts's own estimateFanTargets already returns candidates in
+    // a neutral (fan-name) order; this only groups by evidence tier within
+    // that order, a display grouping, never a "best route" claim.
     .sort((a, b) => {
       const tier = (candidate: FanTargetEstimate) => (candidate.status === 'locked' ? 0 : candidate.displayPrecision === 'exact' ? 1 : 2)
       return tier(a) - tier(b)
@@ -190,35 +168,11 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
         <p className="text-xs text-neutral-400">Scoring opportunities towards 8 points</p>
       </div>
 
-      <section
-        role="status"
-        data-testid={`minimum-status-${result.minimumPointsStatus}`}
-        className={`rounded-lg border p-3 shadow-md ${statusPresentation.className}`}
-      >
-        <div className="flex gap-3">
-          <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current font-bold">
-            {statusPresentation.icon}
-          </span>
-          <div>
-            <h4 className="font-semibold">{statusCopy.headline}</h4>
-            <p className="mt-1 text-sm opacity-90">{statusCopy.detail}</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-lg border border-neutral-700 bg-neutral-800/80 p-3 shadow-md">
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Current best route</h4>
-          <p className="text-xs text-neutral-400">Fans this coach can credibly name now; exact waits can add others</p>
-        </div>
-        <p className="row-span-2 self-center font-mono text-xl font-bold text-indigo-200">{result.crediblePointsTotal} pts</p>
-        <p className="col-span-2 mt-1 text-xs text-neutral-400">
-          {result.lockedInPoints} pts confirmed · Absolute ceiling if everything breaks your way: {result.bestCaseTotal} pts
-        </p>
-      </section>
-
       <section>
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Locked in</h4>
+        <div className="flex items-baseline justify-between">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Locked in</h4>
+          {result.lockedInPoints > 0 && <span className="font-mono text-xs text-emerald-300">{result.lockedInPoints} pts confirmed</span>}
+        </div>
         {lockedInFans.length > 0 ? (
           <ul role="list" aria-label="Route locked-in fans" className="mt-1 flex flex-col gap-1">
             {lockedInFans.map((fan) => {
@@ -249,13 +203,13 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
               // (one 'locked' entry per already-complete dragon, alongside an
               // 'inProgress' entry for the closest incomplete one) — fanId is
               // no longer guaranteed unique within this list.
-              <CandidateRow key={index} candidate={candidate} result={result} concealedCounts={concealedCounts} onFanClick={onFanClick} />
+              <CandidateRow key={index} candidate={candidate} concealedCounts={concealedCounts} onFanClick={onFanClick} />
             ))}
           </ul>
         ) : (
           <div data-testid="route-candidates-empty" className="mt-1 rounded-lg border border-neutral-700 bg-neutral-800/50 p-3 text-sm text-neutral-300 shadow-sm">
             <p className="font-medium text-neutral-200">No fan target stands out from this shape yet.</p>
-            <p className="mt-1 text-neutral-400">Improve the hand's basic structure; a route can emerge as it develops.</p>
+            <p className="mt-1 text-neutral-400">Improve the hand's basic structure; more scoring opportunities may show up as it develops.</p>
           </div>
         )}
       </section>
