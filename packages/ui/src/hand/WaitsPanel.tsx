@@ -1,4 +1,4 @@
-import { computeTenpaiCompletions, MINIMUM_POINTS_TO_WIN, type GameState, type Seat } from '@mahjong-mcr/engine'
+import { computeTenpaiCompletions, MINIMUM_POINTS_TO_WIN, type CompletionScenario, type GameState, type Seat } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
 import { TileFaceContent } from '../tiles/TileFaceContent.js'
@@ -7,6 +7,32 @@ import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
 export interface WaitsPanelProps {
   state: GameState
   forSeat: Seat
+}
+
+// The beginner trap this exists for: a hand can be genuinely tenpai on a
+// wait that CANNOT be legally declared (§3.9.1.1) — deleting
+// MinimumPointsStatus (decisions.md #58) correctly removed the blanket
+// "this cannot win" claim built on partial context, but a below-minimum
+// scenario still needs to be VISIBLE, not merely present in a muted aside
+// indistinguishable from the score line it qualifies. States two facts
+// side by side — the scenario's own score, and the rulebook minimum — and
+// stops there; the learner draws the "not enough" conclusion themselves,
+// this never states it for them.
+function ScoreFacts({ scenario }: { scenario: CompletionScenario }) {
+  if (scenario.meetsMinimum) return <span data-testid="scenario-score">{scenario.score.basicPoints} pts</span>
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <span data-testid="scenario-score" className="font-semibold text-amber-200">
+        {scenario.score.basicPoints} pts
+      </span>
+      <span
+        data-testid="scenario-minimum"
+        className="rounded border border-amber-600 bg-amber-950/50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300"
+      >
+        Minimum to win: {MINIMUM_POINTS_TO_WIN} pts
+      </span>
+    </span>
+  )
 }
 
 // SPEC.md §9's ready-hand/waits display, upgraded for Section 4 (Hand Coach
@@ -42,20 +68,20 @@ export function WaitsPanel({ state, forSeat }: WaitsPanelProps) {
               <div className={tileFaceCompactClassName({ scale: tileScale })}>
                 <TileFaceContent typeId={tileType} />
               </div>
-              <div className="flex flex-col text-xs leading-tight text-neutral-300">
+              <div className="flex flex-col gap-0.5 text-xs leading-tight text-neutral-300">
                 <span className="font-medium text-neutral-100">{tileDisplayName(tileType)}</span>
                 <span>
-                  {discard.score.basicPoints} pts if claimed{!discard.meetsMinimum && ` (below the ${MINIMUM_POINTS_TO_WIN}-point minimum)`}
+                  <ScoreFacts scenario={discard} /> if claimed
                 </span>
                 <span>
-                  {selfDraw.score.basicPoints} pts if self-drawn{!selfDraw.meetsMinimum && ` (below the ${MINIMUM_POINTS_TO_WIN}-point minimum)`}
+                  <ScoreFacts scenario={selfDraw} /> if self-drawn
                 </span>
                 <details className="mt-1">
                   <summary className="cursor-pointer text-neutral-400">Other winning conditions</summary>
-                  <ul className="mt-1 flex flex-col gap-0.5">
+                  <ul className="mt-1 flex flex-col gap-1">
                     {additional.map((scenario) => (
                       <li key={scenario.label}>
-                        {scenario.label}: {scenario.score.basicPoints} pts{!scenario.meetsMinimum && ' (below the minimum)'}
+                        {scenario.label}: <ScoreFacts scenario={scenario} />
                       </li>
                     ))}
                   </ul>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { emptyHand, startHand, TILE_TYPE_BY_ID, typeIdOfInstance, type GameState, type Hand, type Meld, type TileInstanceId, type TileTypeId, type Wind } from '@mahjong-mcr/engine'
 import { HandPlanTab } from './HandPlanTab.js'
@@ -77,9 +77,10 @@ describe('HandPlanTab', () => {
     expect(currentShapeSummary()).not.toHaveTextContent(/8-point minimum/)
 
     const c9 = screen.getByTestId('wait-C9')
-    expect(c9).toHaveTextContent('7 pts if claimed (below the 8-point minimum)')
+    expect(within(c9).getAllByTestId('scenario-score')[0]).toHaveTextContent('7 pts')
+    expect(within(c9).getAllByTestId('scenario-minimum')[0]).toHaveTextContent('Minimum to win: 8 pts')
     const dg = screen.getByTestId('wait-DG')
-    expect(dg).not.toHaveTextContent(/below the 8-point minimum/)
+    expect(within(dg).queryAllByTestId('scenario-minimum')).toHaveLength(0)
   })
 
   it('preserves real ready-hand waits and their scores inside Hint', () => {

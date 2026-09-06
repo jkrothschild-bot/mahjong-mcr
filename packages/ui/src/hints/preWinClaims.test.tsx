@@ -86,7 +86,7 @@ describe('property: no player-facing string claims a completion cannot qualify p
       ...idsFor('DW', 3), ...idsFor('C9', 2), ...idsFor('DG', 2),
     ])
     const text = sweepAllTabs(hand, state, 'mcr')
-    expect(text).toMatch(/below the 8-point minimum/) // the real, scenario-scoped caveat is expected
+    expect(text).toMatch(/Minimum to win: 8 pts/) // the real, scenario-scoped fact is expected, stated plainly
     for (const pattern of FORBIDDEN_PATTERNS) expect(text).not.toMatch(pattern)
   })
 
