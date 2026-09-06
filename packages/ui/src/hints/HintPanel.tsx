@@ -185,7 +185,7 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
 
         <div role="tabpanel">
           {tab === 'bestMove' && <BestMoveTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} />}
-          {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} />}
+          {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} state={state} forSeat={forSeat} />}
           {tab === 'routeToPoints' && (
             <RouteToPointsTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} onFanClick={onOpenEncyclopedia} />
           )}

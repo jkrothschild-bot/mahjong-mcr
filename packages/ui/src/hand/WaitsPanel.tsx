@@ -1,25 +1,30 @@
-import { computeWaits, type Hand, type Wind } from '@mahjong-mcr/engine'
+import { computeTenpaiCompletions, MINIMUM_POINTS_TO_WIN, type GameState, type Seat } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
 import { TileFaceContent } from '../tiles/TileFaceContent.js'
 import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
 
 export interface WaitsPanelProps {
-  hand: Hand
-  prevailingWind: Wind
-  seatWind: Wind
+  state: GameState
+  forSeat: Seat
 }
 
-// SPEC.md §9's ready-hand/waits display: once the hand is exactly one tile
-// from complete (shanten 0), show exactly which tile(s) complete it and
-// what each would score — the single highest-value addition for a learner
-// beyond the original scope ("am I even close, and to what"). Reuses the
-// shanten engine directly via computeWaits (M4), which is why this is
-// bundled into M4 rather than M5. Renders nothing outside tenpai.
-export function WaitsPanel({ hand, prevailingWind, seatWind }: WaitsPanelProps) {
+// SPEC.md §9's ready-hand/waits display, upgraded for Section 4 (Hand Coach
+// v1, decisions.md #58): "which tile(s) complete it and what each would
+// score" now uses computeTenpaiCompletions, grounded in the REAL current
+// table state (wall emptiness, visible discards/melds, action log) via the
+// same deriveWinLegalityContext moves.ts's own win-legality gate uses for
+// an actual win — not the old computeWaits' partial (wind-only) context.
+// The two primary scenarios per tile are exact for "if this happened right
+// now"; the two "Other winning conditions" are explicitly labelled
+// hypotheticals for branches no current fact settles (a self-draw hasn't
+// happened yet, so whether it turns out to be a kong's replacement is
+// still open; any wait could in principle be claimed by robbing a kong).
+// Renders nothing outside tenpai (computeTenpaiCompletions' own contract).
+export function WaitsPanel({ state, forSeat }: WaitsPanelProps) {
   const { tileScale } = useSettingsContext()
-  const waits = computeWaits(hand.concealedTiles, hand.melds, { prevailingWind, seatWind })
-  if (waits.length === 0) return null
+  const completions = computeTenpaiCompletions(state, forSeat)
+  if (completions.length === 0) return null
 
   return (
     <div
@@ -30,23 +35,36 @@ export function WaitsPanel({ hand, prevailingWind, seatWind }: WaitsPanelProps) 
     >
       <h3 className="font-semibold text-sky-300">Ready hand — waiting on</h3>
       <div className="flex flex-wrap gap-3">
-        {waits.map((wait) => (
-          <div key={wait.tileType} data-testid={`wait-${wait.tileType}`} className="flex items-center gap-2">
-            <div className={tileFaceCompactClassName({ scale: tileScale })}>
-              <TileFaceContent typeId={wait.tileType} />
+        {completions.map(({ tileType, primary, additional }) => {
+          const [discard, selfDraw] = primary
+          return (
+            <div key={tileType} data-testid={`wait-${tileType}`} className="flex items-start gap-2">
+              <div className={tileFaceCompactClassName({ scale: tileScale })}>
+                <TileFaceContent typeId={tileType} />
+              </div>
+              <div className="flex flex-col text-xs leading-tight text-neutral-300">
+                <span className="font-medium text-neutral-100">{tileDisplayName(tileType)}</span>
+                <span>
+                  {discard.score.basicPoints} pts if claimed{!discard.meetsMinimum && ` (below the ${MINIMUM_POINTS_TO_WIN}-point minimum)`}
+                </span>
+                <span>
+                  {selfDraw.score.basicPoints} pts if self-drawn{!selfDraw.meetsMinimum && ` (below the ${MINIMUM_POINTS_TO_WIN}-point minimum)`}
+                </span>
+                <details className="mt-1">
+                  <summary className="cursor-pointer text-neutral-400">Other winning conditions</summary>
+                  <ul className="mt-1 flex flex-col gap-0.5">
+                    {additional.map((scenario) => (
+                      <li key={scenario.label}>
+                        {scenario.label}: {scenario.score.basicPoints} pts{!scenario.meetsMinimum && ' (below the minimum)'}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
             </div>
-            <div className="flex flex-col text-xs leading-tight text-neutral-300">
-              <span className="font-medium text-neutral-100">{tileDisplayName(wait.tileType)}</span>
-              <span>{wait.discardScore.basicPoints} pts if claimed</span>
-              <span>{wait.selfDrawScore.basicPoints} pts if self-drawn</span>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
-      <p className="text-xs text-neutral-500">
-        A floor, not the final total — situational bonuses (last tile, replacement tile, robbing a kong, and similar) can only add to
-        these, never subtract.
-      </p>
     </div>
   )
 }

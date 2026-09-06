@@ -1,4 +1,4 @@
-import { computeHandPlan, FAN_REGISTRY, type Hand, type Wind } from '@mahjong-mcr/engine'
+import { computeHandPlan, FAN_REGISTRY, type GameState, type Hand, type Seat, type Wind } from '@mahjong-mcr/engine'
 import { WaitsPanel } from '../hand/WaitsPanel.js'
 
 export interface HandPlanTabProps {
@@ -6,6 +6,10 @@ export interface HandPlanTabProps {
   prevailingWind: Wind
   seatWind: Wind
   rulesMode?: 'mcr' | 'practice'
+  // Only needed for WaitsPanel's own real-table-state scoring (Section 4) —
+  // computeHandPlan above stays purely hand+wind based, unaffected.
+  state: GameState
+  forSeat: Seat
 }
 
 const SHAPE_LABEL: Record<'standard' | 'sevenPairs' | 'thirteenOrphans', string> = {
@@ -38,7 +42,7 @@ function outsWord(n: number): string {
 // 5-shanten by Standard is a 1-shanten gap, still within
 // VIABLE_ROUTE_SHANTEN_MARGIN, so BOTH stay listed and no route is named
 // primary (plan.primaryRoute is null in that case; see hints.ts).
-export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' }: HandPlanTabProps) {
+export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr', state, forSeat }: HandPlanTabProps) {
   const plan = computeHandPlan(hand, { prevailingWind, seatWind })
 
   return (
@@ -96,7 +100,7 @@ export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' 
         </div>
       )}
 
-      <WaitsPanel hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} />
+      {rulesMode === 'mcr' && <WaitsPanel state={state} forSeat={forSeat} />}
     </div>
   )
 }

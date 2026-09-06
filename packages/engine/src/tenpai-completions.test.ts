@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest'
+import { computeTenpaiCompletions } from './tenpai-completions.js'
+import { startHand } from './game-state.js'
+import { emptyHand, type Hand } from './hand.js'
+import { MINIMUM_POINTS_TO_WIN } from './scoring/derive-context.js'
+import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileInstanceId, type TileTypeId } from './tiles.js'
+
+function idsFor(typeId: TileTypeId, count: number, exclude: ReadonlySet<TileInstanceId> = new Set()): TileInstanceId[] {
+  const ids: TileInstanceId[] = []
+  for (let i = 0; i < TILE_TYPE_BY_ID.length && ids.length < count; i++) {
+    if (typeIdOfInstance(i) === typeId && !exclude.has(i)) ids.push(i)
+  }
+  if (ids.length < count) throw new Error(`Not enough tiles of type ${typeId} (wanted ${count})`)
+  return ids
+}
+
+// Base fixture: seat 0 tenpai on a simple ryanmen (Characters 4-5, waiting
+// 3 or 6), no melds, no flowers — deliberately far from any special-shape
+// fan so each scenario's own situational bonus is the only thing moving the
+// score, easy to isolate.
+function tenpaiState(handOverrides: Partial<Hand> = {}) {
+  const state = startHand({ seed: 1, handNumber: 1, prevailingWind: 'east', dealerSeat: 0 })
+  const hand: Hand = {
+    ...emptyHand(),
+    // 3 complete pungs + 1 pair + a Characters ryanmen (4-5, waiting 3 or
+    // 6) = 3*3 + 2 + 2 = 13 tiles, tenpai.
+    concealedTiles: [
+      ...idsFor('C4', 1), ...idsFor('C5', 1),
+      ...idsFor('D1', 3), ...idsFor('D4', 3), ...idsFor('B8', 3),
+      ...idsFor('B2', 2),
+    ],
+    ...handOverrides,
+  }
+  state.players[0]!.hand = hand
+  return state
+}
+
+describe('computeTenpaiCompletions', () => {
+  it('returns [] when the hand is not at tenpai', () => {
+    const state = startHand({ seed: 1, handNumber: 1, prevailingWind: 'east', dealerSeat: 0 })
+    state.players[0]!.hand = { ...emptyHand(), concealedTiles: idsFor('C1', 3) }
+    expect(computeTenpaiCompletions(state, 0)).toEqual([])
+  })
+
+  it('lists every structurally completing tile type, each with real primary and additional scenarios', () => {
+    const state = tenpaiState()
+    const completions = computeTenpaiCompletions(state, 0)
+    const tileTypes = completions.map((c) => c.tileType)
+    expect(tileTypes).toContain('C3')
+    expect(tileTypes).toContain('C6')
+
+    const c3 = completions.find((c) => c.tileType === 'C3')!
+    expect(c3.primary).toHaveLength(2)
+    expect(c3.primary[0].winMethod).toBe('discard')
+    expect(c3.primary[1].winMethod).toBe('selfDraw')
+    expect(c3.additional).toHaveLength(2)
+    expect(c3.additional[0].winMethod).toBe('robKong')
+    expect(c3.additional[1].winMethod).toBe('selfDraw')
+  })
+
+  it('separates structural completion, score, and legal qualification: meetsMinimum tracks basicPoints against the real MCR minimum, per scenario', () => {
+    const state = tenpaiState()
+    const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')!
+    for (const s of [...c3.primary, ...c3.additional]) {
+      expect(s.meetsMinimum).toBe(s.score.basicPoints >= MINIMUM_POINTS_TO_WIN)
+    }
+  })
+
+  // Grounds the "if you draw it yourself right now" primary scenario in the
+  // REAL, current wall state (via deriveWinLegalityContext — the same
+  // function moves.ts's own win-legality gate uses for a genuine win),
+  // never a silent default: a wall with zero drawable tiles left makes a
+  // self-draw win right now genuinely Last Tile Draw (fan 44, +8), and this
+  // must show up in the PRIMARY scenario, not require the caller to guess.
+  it('grounds the self-draw primary scenario in the real current wall state (Last Tile Draw when the wall is empty)', () => {
+    const state = tenpaiState()
+    state.wall = { ...state.wall, frontIndex: 1, backIndex: 0 } // drawableRemaining === 0
+    const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')!
+    const fanIds = c3.primary[1].score.fanMatches.map((m) => m.fanId)
+    expect(fanIds).toContain(44) // Last Tile Draw
+    // The discard scenario is a DIFFERENT win method — an empty wall there
+    // means Last Tile CLAIM territory (fan 45), never fan 44, and only when
+    // isLastDiscardOfGame is separately true (real precondition, not
+    // implied merely by wall emptiness for a discard win).
+    expect(c3.primary[0].score.fanMatches.map((m) => m.fanId)).not.toContain(44)
+  })
+
+  // Same grounding for isLastCopyOfItsKind (fan 58) — a real fact about
+  // which physical copies are already visible on the table, not a
+  // hypothetical toggle.
+  it('grounds the primary scenarios in real visible-copy evidence (Last Tile when the other 3 copies are already visible)', () => {
+    const state = tenpaiState()
+    // Three of the four C3 copies already sitting in an opponent's discard
+    // pile — the 4th is the only one left to complete this wait.
+    state.players[1]!.discards = idsFor('C3', 3)
+    const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')!
+    expect(c3.primary[0].score.fanMatches.map((m) => m.fanId)).toContain(58) // Last Tile
+    expect(c3.primary[1].score.fanMatches.map((m) => m.fanId)).toContain(58)
+  })
+
+  it('additional[0] (robbing a kong) matches winMethod robKong for real (fan 47)', () => {
+    const state = tenpaiState()
+    const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')!
+    expect(c3.additional[0].score.fanMatches.map((m) => m.fanId)).toContain(47) // Robbing the Kong
+  })
+
+  // additional[1] is an explicitly-labelled HYPOTHETICAL — real current
+  // state has no pending kong replacement, so the PRIMARY self-draw
+  // scenario must not carry fan 46, while the labelled hypothetical
+  // (wonOnKongReplacement: true, applied deliberately, not inferred from
+  // the real action log) does.
+  it('additional[1] (self-draw as a kong replacement) is a labelled hypothetical distinct from the real primary self-draw scenario', () => {
+    const state = tenpaiState()
+    const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')!
+    expect(c3.primary[1].score.fanMatches.map((m) => m.fanId)).not.toContain(46)
+    expect(c3.additional[1].score.fanMatches.map((m) => m.fanId)).toContain(46) // Out with Replacement Tile
+    expect(c3.additional[1].label).toMatch(/kong's replacement/i)
+  })
+
+  it('degrades gracefully (never throws) when every physical copy of a completing type is already accounted for elsewhere', () => {
+    // All 4 physical C3 tiles spoken for across two seats' discards —
+    // nothing "unseen" is left to pick as the hypothetical winning
+    // instance for C3 specifically, exercising pickCandidateInstance's
+    // fallback path (the same edge case computeWaits already accepts:
+    // structural completion doesn't guarantee wall availability).
+    const c3Copies = idsFor('C3', 4)
+    const state = tenpaiState()
+    state.players[1]!.discards = c3Copies.slice(0, 3)
+    state.players[2]!.discards = [c3Copies[3]!]
+    expect(() => computeTenpaiCompletions(state, 0)).not.toThrow()
+    const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')
+    expect(c3).toBeDefined()
+  })
+})
