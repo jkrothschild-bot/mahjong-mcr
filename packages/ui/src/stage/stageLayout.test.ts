@@ -377,7 +377,7 @@ describe('Phase 7: worst-case occupancy hits fit-scale exactly 1.0', () => {
     }
   })
 
-  it('a skewed pile past the 25-tile zone capacity extends additively (never rescales below 1) — KICKOFF\'s own "open point," resolved in favor of keeping 67px', () => {
+  it('a skewed pile past the 25-tile zone capacity extends additively (never rescales below 1) — KICKOFF\'s own "open point," resolved in favor of keeping 66px', () => {
     // Table capacity is 4x25=100 against the 83-tile rulebook ceiling, so
     // only a single very skewed seat could ever reach this — verified up to
     // 30 (the per-pile soft limit).
@@ -400,6 +400,33 @@ describe('Phase 7: worst-case occupancy hits fit-scale exactly 1.0', () => {
         expect(heights[i]!).toBeGreaterThanOrEqual(heights[i - 1]!)
       }
     }
+  })
+
+  it('uses the 66px discard cap on wide boards while retaining the existing iPad-width fit', () => {
+    const nominal = DISCARD_FIELD_PX.normal
+    expect(nominal).toEqual({ width: 66, height: 76.2 })
+
+    const narrowGrid = splitDiscardZone(getBoardRegions(MIN_DESIGN_WIDTH).discards.west).grid
+    const narrow = fitGridTileWidth(
+      DISCARD_ZONE_GRID_COLUMNS,
+      narrowGrid.width,
+      nominal.width,
+      nominal.height,
+      4,
+      DISCARD_FIELD_WIDTH_FLOOR,
+    )
+    expect(narrow.width).toBe(DISCARD_FIELD_WIDTH_FLOOR)
+
+    const wideGrid = splitDiscardZone(getBoardRegions(MAX_DESIGN_WIDTH).discards.west).grid
+    const wide = fitGridTileWidth(
+      DISCARD_ZONE_GRID_COLUMNS,
+      wideGrid.width,
+      nominal.width,
+      nominal.height,
+      4,
+      DISCARD_FIELD_WIDTH_FLOOR,
+    )
+    expect(wide).toEqual(nominal)
   })
 })
 

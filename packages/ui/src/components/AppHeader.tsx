@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.js'
 import { HomeIcon } from './HomeIcon.js'
+import { AccountControl } from './AccountControl.js'
 
 export function AppHeader() {
   const auth = useAuth()
@@ -17,7 +18,7 @@ export function AppHeader() {
             <span className="hidden truncate font-serif text-lg font-semibold tracking-tight text-emerald-950 sm:inline">MCR Mahjong Mentor</span>
           </Link>
         </div>
-        {auth.user ? <nav aria-label="Account navigation" className="flex items-center gap-1 text-sm font-medium sm:gap-2"><Link to="/account" className="min-h-11 rounded-lg px-3 py-3 text-emerald-950 hover:bg-emerald-950/5 sm:px-4">Account</Link><button type="button" onClick={() => void logout()} className="min-h-11 rounded-lg border border-emerald-900/20 px-3 text-emerald-950 hover:bg-emerald-50 sm:px-4">Log out</button></nav> : <nav aria-label="Account navigation" className="flex items-center gap-1 text-sm font-medium sm:gap-2"><Link to="/login" className="min-h-11 rounded-lg px-3 py-3 text-emerald-950 hover:bg-emerald-950/5 sm:px-4">Log In</Link><Link to="/register" className="hidden min-h-11 rounded-lg bg-emerald-900 px-4 py-3 text-white shadow-sm hover:bg-emerald-800 sm:inline-flex">Create Account</Link></nav>}
+        {auth.user ? <AccountControl user={auth.user} onSignOut={logout} /> : <nav aria-label="Account navigation" className="flex items-center gap-1 text-sm font-medium sm:gap-2"><Link to="/login" className="min-h-11 rounded-lg px-3 py-3 text-emerald-950 hover:bg-emerald-950/5 sm:px-4">Log In</Link><Link to="/register" className="hidden min-h-11 rounded-lg bg-emerald-900 px-4 py-3 text-white shadow-sm hover:bg-emerald-800 sm:inline-flex">Create Account</Link></nav>}
       </div>
     </header>
   )

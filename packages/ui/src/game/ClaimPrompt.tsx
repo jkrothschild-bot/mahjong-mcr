@@ -5,6 +5,7 @@ import { TileFaceContent } from '../tiles/TileFaceContent.js'
 import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
 import { HUMAN_SEAT } from './humanSeat.js'
 import { seatDisplayName } from './seatDisplayName.js'
+import { Tooltip } from '../components/Tooltip.js'
 
 export interface ClaimPromptProps {
   state: GameState
@@ -34,6 +35,17 @@ function moveLabel(move: Move): string {
     }
     default:
       return move.kind
+  }
+}
+
+function moveHelp(move: Move): string {
+  switch (move.kind) {
+    case 'chow': return 'Claim this discard to make three consecutive suited tiles. A Chow can only be claimed from the player immediately before you.'
+    case 'pung': return 'Claim this discard to make three identical tiles. A Pung can be claimed from any player.'
+    case 'kong': return 'Claim this discard to make four identical tiles. A Kong can be claimed from any player, then you receive a replacement tile.'
+    case 'win': return 'Claim this discard to complete Mahjong when your hand meets the winning requirements.'
+    case 'pass': return 'Do not claim this discard.'
+    default: return 'Choose this claim.'
   }
 }
 
@@ -118,8 +130,7 @@ export function ClaimPrompt({ state, pendingClaim, obscured = false, onDeclare }
 
         <div className="mt-4 flex flex-wrap gap-2">
           {options.map((move, index) => (
-            <button
-              key={index}
+            <Tooltip key={index} content={moveHelp(move)}><button
               type="button"
               onClick={() => declare(move)}
               className={`min-h-12 touch-manipulation rounded-md border px-5 text-sm font-semibold transition-colors ${
@@ -131,7 +142,7 @@ export function ClaimPrompt({ state, pendingClaim, obscured = false, onDeclare }
               }`}
             >
               {moveLabel(move)}
-            </button>
+            </button></Tooltip>
           ))}
         </div>
       </div>

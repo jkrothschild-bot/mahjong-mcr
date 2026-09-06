@@ -5,6 +5,7 @@ import {
   startHand,
   startMatch,
   type GameState,
+  type GameRulesMode,
   type MatchState,
   type Move,
   type PendingClaim,
@@ -51,21 +52,22 @@ interface BegunHand {
   startParams: StartHandParams
 }
 
-function beginHandFrom(matchState: MatchState): BegunHand {
+function beginHandFrom(matchState: MatchState, rulesMode: GameRulesMode): BegunHand {
   const { seed, matchState: begun } = beginHand(matchState)
   const startParams: StartHandParams = {
     seed,
     handNumber: begun.matchHandNumber,
     prevailingWind: begun.prevailingWind,
     dealerSeat: begun.dealerSeat,
+    rulesMode,
   }
   return { gameState: startHand(startParams), matchState: begun, startParams }
 }
 
 // Exported for direct testing of the match/hand-boundary wiring without a
 // full startMatch call.
-export function initLoopState(matchSeed: number): LoopState {
-  const begun = beginHandFrom(startMatch(matchSeed))
+export function initLoopState(matchSeed: number, rulesMode: GameRulesMode = 'mcr'): LoopState {
+  const begun = beginHandFrom(startMatch(matchSeed), rulesMode)
   return {
     gameState: begun.gameState,
     matchState: begun.matchState,
@@ -80,6 +82,10 @@ export function initLoopState(matchSeed: number): LoopState {
 // needing to play a live hand through to a real win via the timer-driven
 // hook (see useGameLoop.test.ts).
 export function applySettlement(endedGameState: GameState, scores: Record<Seat, number>): Record<Seat, number> {
+  // Practice teaches hand completion and reports the winner's MCR fan total
+  // for learning, but it is not an MCR settlement match. Keep the running
+  // totals untouched rather than merely hiding payments on the result UI.
+  if (endedGameState.rulesMode === 'practice') return scores
   const outcome = deriveHandOutcome(endedGameState)
   if (!outcome) return scores
   const next = { ...scores }
@@ -116,7 +122,7 @@ function loopReducer(state: LoopState, action: LoopAction): LoopState {
     }
     case 'startNextHand': {
       if (state.matchState.completed) return state
-      const begun = beginHandFrom(advanceMatch(state.matchState))
+      const begun = beginHandFrom(advanceMatch(state.matchState), state.gameState.rulesMode ?? 'mcr')
       return {
         gameState: begun.gameState,
         matchState: begun.matchState,
@@ -133,7 +139,7 @@ function loopReducer(state: LoopState, action: LoopAction): LoopState {
     // keyed off state.phase === 'handEnded', which an abandoned/reset match
     // never reaches), so restarting can never inflate or skew hands-played.
     case 'reset':
-      return initLoopState(action.matchSeed)
+      return initLoopState(action.matchSeed, state.gameState.rulesMode ?? 'mcr')
   }
 }
 
@@ -159,6 +165,7 @@ export interface UseGameLoopResult {
 
 export interface UseGameLoopParams {
   matchSeed: number
+  rulesMode?: GameRulesMode
   // A validated persistence snapshot. Reducer state is initialized from it
   // exactly once; UI-only modal/selection state intentionally stays fresh.
   initialSnapshot?: LoopState
@@ -194,8 +201,8 @@ export function useGameLoop(params: UseGameLoopParams): UseGameLoopResult {
   const onSnapshotChange = params.onSnapshotChange
   const [loopState, dispatch] = useReducer(
     loopReducer,
-    { matchSeed: params.matchSeed, initialSnapshot: params.initialSnapshot },
-    ({ matchSeed, initialSnapshot }) => initialSnapshot ?? initLoopState(matchSeed),
+    { matchSeed: params.matchSeed, initialSnapshot: params.initialSnapshot, rulesMode: params.rulesMode },
+    ({ matchSeed, initialSnapshot, rulesMode }) => initialSnapshot ?? initLoopState(matchSeed, rulesMode ?? 'mcr'),
   )
   const { gameState, matchState, matchScores, matchMoveLogs } = loopState
 

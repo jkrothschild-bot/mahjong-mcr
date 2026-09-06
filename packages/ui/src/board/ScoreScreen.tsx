@@ -1,5 +1,6 @@
-import { FAN_REGISTRY, type GameState, type Seat } from '@mahjong-mcr/engine'
+import { computeHandPlan, computeRouteToPoints, FAN_REGISTRY, type GameState, type Seat } from '@mahjong-mcr/engine'
 import { deriveHandOutcome } from '../game/deriveScoreContext.js'
+import { HUMAN_SEAT } from '../game/humanSeat.js'
 import { seatDisplayName } from '../game/seatDisplayName.js'
 
 export interface ScoreScreenProps {
@@ -16,6 +17,8 @@ export interface ScoreScreenProps {
   onReviewHand?: () => void
   matchCompleted?: boolean
   onMatchComplete?: () => void
+  rulesMode?: 'mcr' | 'practice'
+  onTryFullMcr?: () => void
 }
 
 const ALL_SEATS: readonly Seat[] = [0, 1, 2, 3]
@@ -36,7 +39,7 @@ function formatSigned(amount: number): string {
 // flower points are winner.hand.flowers.length * FAN_REGISTRY[81].points —
 // both derived, not hardcoded — so this can never drift from the scoring
 // engine as new fans/rulings land.
-export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onReviewHand, matchCompleted = false, onMatchComplete }: ScoreScreenProps) {
+export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onReviewHand, matchCompleted = false, onMatchComplete, rulesMode = 'mcr', onTryFullMcr }: ScoreScreenProps) {
   if (state.phase !== 'handEnded' || !state.result) return null
   const { result } = state
 
@@ -53,18 +56,24 @@ export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onRevi
             <p className="text-sm text-neutral-400">The wall ran out — this hand is a draw.</p>
           </div>
         ) : (
-          <WinDetails state={state} onFanClick={onFanClick} />
+          <WinDetails state={state} onFanClick={onFanClick} rulesMode={rulesMode} />
         )}
 
-        <div className="flex flex-col gap-1 border-t border-neutral-700 pt-3">
-          <h3 className="text-sm font-semibold text-neutral-300">Match scores</h3>
-          {ALL_SEATS.map((seat) => (
-            <div key={seat} data-testid={`score-screen-match-score-${seat}`} className="flex justify-between text-sm font-mono">
-              <span>{seatDisplayName(seat, state)}</span>
-              <span>{formatSigned(matchScores[seat])}</span>
-            </div>
-          ))}
-        </div>
+        {rulesMode === 'practice' ? (
+          <div data-testid="practice-no-match-score" className="rounded-lg border border-sky-800 bg-sky-950/35 p-3 text-sm text-sky-100">
+            This is a practice result and does not affect match score.
+          </div>
+        ) : (
+          <div className="flex flex-col gap-1 border-t border-neutral-700 pt-3">
+            <h3 className="text-sm font-semibold text-neutral-300">Match scores</h3>
+            {ALL_SEATS.map((seat) => (
+              <div key={seat} data-testid={`score-screen-match-score-${seat}`} className="flex justify-between text-sm font-mono">
+                <span>{seatDisplayName(seat, state)}</span>
+                <span>{formatSigned(matchScores[seat])}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="flex gap-2">
           {onReviewHand && (
@@ -76,12 +85,13 @@ export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onRevi
               Review this hand
             </button>
           )}
+          {rulesMode === 'practice' && onTryFullMcr && <button type="button" onClick={onTryFullMcr} className="min-h-11 flex-1 rounded-md border border-emerald-400 px-4 text-sm font-semibold text-emerald-200 hover:bg-emerald-950">Try Full MCR</button>}
           <button
             type="button"
             onClick={matchCompleted ? onMatchComplete ?? onNextHand : onNextHand}
             className="min-h-11 flex-1 rounded-md border border-amber-400 bg-amber-500 px-4 text-sm font-semibold text-neutral-900 hover:bg-amber-400"
           >
-            {matchCompleted ? 'Finish match' : 'Next hand'}
+            {matchCompleted ? 'Finish match' : rulesMode === 'practice' ? 'Keep practising' : 'Next hand'}
           </button>
         </div>
       </div>
@@ -89,21 +99,31 @@ export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onRevi
   )
 }
 
-function WinDetails({ state, onFanClick }: { state: GameState; onFanClick?: (fanId: number) => void }) {
+function WinDetails({ state, onFanClick, rulesMode }: { state: GameState; onFanClick?: (fanId: number) => void; rulesMode: 'mcr' | 'practice' }) {
   const result = state.result!
   const winnerSeat = result.winnerSeats![0]!
   const outcome = deriveHandOutcome(state)
   if (!outcome) return null // shouldn't happen for outcome === 'win', but keeps this a pure function of state
 
   const { scoreResult, settlement } = outcome
+  const winnerName = seatDisplayName(winnerSeat, state)
+  const winnerTotal = settlement.basicPoints + settlement.flowerPoints
 
   return (
     <div data-testid="score-screen-win">
       <h2 className="text-lg font-semibold">
-        {seatDisplayName(winnerSeat, state)} won ({WIN_METHOD_LABEL[result.winMethod!]})
+        {rulesMode === 'practice' ? `${winnerName} ${winnerSeat === HUMAN_SEAT ? 'win' : 'wins'} the hand` : `${winnerName} won`}
       </h2>
+      <p className="mt-1 text-sm text-neutral-300">Winning method: {WIN_METHOD_LABEL[result.winMethod!]}</p>
+      {rulesMode === 'practice' && (
+        <div className="mt-2 rounded-lg border border-emerald-700 bg-emerald-950/50 p-3 text-sm">
+          <p>{winnerSeat === HUMAN_SEAT ? 'You completed' : `${winnerName} completed`} four groups and a pair.</p>
+          <p className="mt-1 text-neutral-300">Practice mode ignores the normal 8-point minimum: a standard completed hand can win regardless of its MCR point total.</p>
+        </div>
+      )}
 
-      <ul role="list" aria-label="Fan breakdown" className="mt-2 flex flex-col gap-1 text-sm">
+      <h3 className="mt-3 text-sm font-semibold text-neutral-200">{rulesMode === 'practice' ? winnerSeat === HUMAN_SEAT ? 'Your completed-hand fan breakdown' : `${winnerName}'s completed-hand fan breakdown` : 'Fan breakdown'}</h3>
+      <ul role="list" aria-label="Fan breakdown" className="mt-1 flex flex-col gap-1 text-sm">
         {scoreResult.fanMatches.map((match) => {
           const meta = FAN_REGISTRY[match.fanId]!
           return (
@@ -131,9 +151,9 @@ function WinDetails({ state, onFanClick }: { state: GameState; onFanClick?: (fan
         )}
       </ul>
 
-      <p className="mt-2 text-sm font-semibold">Total: {settlement.basicPoints + settlement.flowerPoints} points</p>
+      <p className="mt-2 text-sm font-semibold">MCR point total: {winnerTotal} points</p>
 
-      <div className="mt-3 flex flex-col gap-1 border-t border-neutral-700 pt-2">
+      {rulesMode === 'mcr' && <div className="mt-3 flex flex-col gap-1 border-t border-neutral-700 pt-2">
         <h3 className="text-sm font-semibold text-neutral-300">Settlement</h3>
         {ALL_SEATS.map((seat) => (
           <div key={seat} data-testid={`score-screen-settlement-${seat}`} className="flex justify-between text-sm font-mono">
@@ -141,7 +161,37 @@ function WinDetails({ state, onFanClick }: { state: GameState; onFanClick?: (fan
             <span>{formatSigned(settlement.payments[seat])}</span>
           </div>
         ))}
-      </div>
+      </div>}
+
+      {rulesMode === 'practice' && winnerSeat !== HUMAN_SEAT && <HumanHandAtEnd state={state} />}
     </div>
+  )
+}
+
+const ROUTE_STATUS_COPY = {
+  reachable: 'A credible route to the full MCR 8-point minimum was still open.',
+  currentWaitsFallShort: 'Your current waits would not have reached the full MCR 8-point minimum.',
+  unknown: 'No clear route to the full MCR 8-point minimum had emerged yet.',
+} as const
+
+function HumanHandAtEnd({ state }: { state: GameState }) {
+  const player = state.players[HUMAN_SEAT]
+  const context = { prevailingWind: state.prevailingWind, seatWind: player.seatWind }
+  const plan = computeHandPlan(player.hand, context)
+  const route = computeRouteToPoints(player.hand, context)
+  const standard = plan.routes.find((candidate) => candidate.shape === 'standard')
+  const progress = standard == null || standard.shanten === Infinity
+    ? 'Hand progress could not be determined.'
+    : standard.shanten === 0
+      ? `You were ready to win, with ${standard.ukeireCount} possible improving tile${standard.ukeireCount === 1 ? '' : 's'}.`
+      : `Your standard hand was ${standard.shanten} step${standard.shanten === 1 ? '' : 's'} from ready, with ${standard.ukeireCount} useful tile${standard.ukeireCount === 1 ? '' : 's'} visible to the coach.`
+
+  return (
+    <section data-testid="practice-human-hand-at-end" className="mt-4 border-t border-neutral-700 pt-3">
+      <h3 className="text-sm font-semibold text-neutral-200">Your hand when play ended</h3>
+      <p className="mt-1 text-sm text-neutral-300">Your hand was incomplete when play ended. It is not assigned a completed-hand MCR score.</p>
+      <p className="mt-2 text-sm">{progress}</p>
+      <p className="mt-1 text-sm text-neutral-300">Route-to-8 snapshot: {ROUTE_STATUS_COPY[route.minimumPointsStatus]}</p>
+    </section>
   )
 }

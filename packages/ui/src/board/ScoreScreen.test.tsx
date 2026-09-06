@@ -77,6 +77,21 @@ function selfDrawWinState(): GameState {
   return state
 }
 
+function practiceWinState(winnerSeat: Seat = 0): GameState {
+  const [c5] = idsFor('C5', 1)
+  const waiting = [
+    ...idsFor('C3', 1), ...idsFor('C4', 1),
+    ...idsFor('D4', 1), ...idsFor('D5', 1), ...idsFor('D6', 1),
+    ...idsFor('B7', 1), ...idsFor('B8', 1), ...idsFor('B9', 1),
+    ...idsFor('DW', 3), ...idsFor('C9', 2),
+  ]
+  const hands = [handWith([]), handWith([]), handWith([]), handWith([])] as [Hand, Hand, Hand, Hand]
+  hands[winnerSeat] = handWith(waiting)
+  let state: GameState = { ...baseState(hands, { currentSeat: winnerSeat, phase: 'awaitingDraw', wall: { tiles: [c5!, ...idsFor('C6', 4)], frontIndex: 0, backIndex: 4 } }), rulesMode: 'practice' }
+  state = applyMove(state, winnerSeat, { kind: 'draw' })
+  return applyMove(state, winnerSeat, { kind: 'selfDrawWin' })
+}
+
 describe('ScoreScreen', () => {
   it('renders nothing while the hand is still in progress', () => {
     const state = baseState([handWith([]), handWith([]), handWith([]), handWith([])])
@@ -111,6 +126,41 @@ describe('ScoreScreen', () => {
       })
       .reduce((sum, amount) => sum + amount, 0)
     expect(total).toBe(0)
+  })
+
+  it('shows an informational MCR score and progression choices for a sub-8 Practice win', () => {
+    const onNextHand = vi.fn()
+    const onTryFullMcr = vi.fn()
+    render(<ScoreScreen state={practiceWinState()} rulesMode="practice" matchScores={ZERO_SCORES} onNextHand={onNextHand} onTryFullMcr={onTryFullMcr} />)
+    expect(screen.getByTestId('score-screen-win')).toHaveTextContent('You win the hand')
+    expect(screen.getByText(/winning method: self-drawn/i)).toBeInTheDocument()
+    expect(screen.getByText(/completed four groups and a pair/i)).toBeInTheDocument()
+    expect(screen.getByText(/MCR point total: 6 points/i)).toBeInTheDocument()
+    expect(screen.getByText(/ignores the normal 8-point minimum/i)).toBeInTheDocument()
+    expect(screen.getByTestId('practice-no-match-score')).toHaveTextContent(/does not affect match score/i)
+    expect(screen.queryByText('Settlement')).not.toBeInTheDocument()
+    expect(screen.queryByText('Match scores')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Keep practising' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Try Full MCR' }))
+    expect(onNextHand).toHaveBeenCalledOnce()
+    expect(onTryFullMcr).toHaveBeenCalledOnce()
+  })
+
+  it('describes a bot Practice win from the winner perspective and keeps the human hand separate', () => {
+    render(<ScoreScreen state={practiceWinState(1)} rulesMode="practice" matchScores={{ 0: -20, 1: 60, 2: -20, 3: -20 }} onNextHand={() => {}} />)
+
+    expect(screen.getByRole('heading', { name: 'South wins the hand' })).toBeInTheDocument()
+    expect(screen.getByText(/South completed four groups and a pair/i)).toBeInTheDocument()
+    expect(screen.queryByText(/You completed four groups and a pair/i)).not.toBeInTheDocument()
+    expect(screen.getByText("South's completed-hand fan breakdown")).toBeInTheDocument()
+    expect(screen.getByText(/MCR point total: 6 points/i)).toBeInTheDocument()
+
+    const human = screen.getByTestId('practice-human-hand-at-end')
+    expect(human).toHaveTextContent('Your hand was incomplete when play ended')
+    expect(human).toHaveTextContent('not assigned a completed-hand MCR score')
+    expect(human).toHaveTextContent('Route-to-8 snapshot')
+    expect(screen.queryByTestId('score-screen-settlement-1')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('score-screen-match-score-1')).not.toBeInTheDocument()
   })
 
   it('renders per-seat match scores', () => {

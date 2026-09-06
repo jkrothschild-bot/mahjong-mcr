@@ -1,4 +1,5 @@
 import { drawableRemaining, type Wall } from '@mahjong-mcr/engine'
+import { Tooltip } from '../components/Tooltip.js'
 
 export interface WallCounterProps {
   wall: Wall
@@ -14,11 +15,11 @@ export interface WallCounterProps {
 // readable at every responsive scale.
 export function WallCounter({ wall }: WallCounterProps) {
   return (
-    <div className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-sm">
+    <Tooltip content="The number of tiles still remaining in the wall."><div tabIndex={0} className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-sm">
       <span className="text-neutral-400">Wall</span>
       <span data-testid="wall-count" className="font-mono font-semibold">
         {drawableRemaining(wall)}
       </span>
-    </div>
+    </div></Tooltip>
   )
 }

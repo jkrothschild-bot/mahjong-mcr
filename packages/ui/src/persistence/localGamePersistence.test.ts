@@ -15,6 +15,13 @@ describe('LocalGamePersistence', () => {
     await persistence.saveActiveGame(validGame())
     expect(await persistence.loadActiveGame()).toEqual(validGame())
   })
+  it.each(['practice', 'mcr'] as const)('preserves the %s rules mode on save and resume', async (rules) => {
+    const persistence = new LocalGamePersistence()
+    const saved: SavedGame = { ...validGame(), config: { ...DEFAULT_GAME_CONFIG, rules }, game: initLoopState(42, rules) }
+    await persistence.saveActiveGame(saved)
+    expect((await persistence.loadActiveGame())?.config.rules).toBe(rules)
+    expect((await persistence.loadActiveGame())?.game.gameState.rulesMode).toBe(rules)
+  })
   it('tolerates corrupt JSON and rejects unsupported schema versions', async () => {
     const persistence = new LocalGamePersistence()
     window.localStorage.setItem(ACTIVE_GAME_STORAGE_KEY, '{bad')

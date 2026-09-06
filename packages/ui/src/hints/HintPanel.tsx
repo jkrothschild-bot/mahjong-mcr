@@ -15,15 +15,16 @@ export interface HintPanelProps {
   selectedTypeId: TileTypeId | null
   onClose: () => void
   onOpenEncyclopedia: (fanId?: number) => void
+  rulesMode?: 'mcr' | 'practice'
 }
 
 type HintTab = 'bestMove' | 'handPlan' | 'routeToPoints' | 'tileSafety'
 
 const TABS: { id: HintTab; label: string }[] = [
-  { id: 'bestMove', label: 'Best move' },
+  { id: 'bestMove', label: 'Hand Coach' },
   { id: 'handPlan', label: 'Hand plan' },
-  { id: 'routeToPoints', label: '8-point route' },
-  { id: 'tileSafety', label: 'Tile safety' },
+  { id: 'routeToPoints', label: 'Scoring Opportunities' },
+  { id: 'tileSafety', label: 'Tile Discard Safety' },
 ]
 
 interface WindowPosition {
@@ -46,7 +47,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-// SPEC.md §6's Strategy Coach: on-demand only, hidden until the player taps
+// SPEC.md §6's Hand Coach: on-demand only, hidden until the player taps
 // Hint (CLAUDE.md — never automatic, never shown for bots). The original
 // three tabs map onto nudge/options/tutor; the space-driven fourth route tab
 // is the owner-reviewed exception tracked in OPEN-WORK.md §A13 until the
@@ -57,7 +58,7 @@ function clamp(value: number, min: number, max: number): number {
 // transparent click-through layer keeps the hand visible and usable while
 // the window stays above the table. Dragging is constrained to the viewport
 // so the Close button can never be stranded off-screen.
-export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, selectedTypeId, onClose, onOpenEncyclopedia }: HintPanelProps) {
+export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, selectedTypeId, onClose, onOpenEncyclopedia, rulesMode = 'mcr' }: HintPanelProps) {
   const [tab, setTab] = useState<HintTab>('bestMove')
   const [position, setPosition] = useState<WindowPosition>({ x: 0, y: 0 })
   const panelRef = useRef<HTMLDivElement>(null)
@@ -126,18 +127,18 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
       <div
         ref={panelRef}
         role="dialog"
-        aria-label="Strategy Coach"
+        aria-label="Hand Coach"
         data-testid="hint-panel"
         style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0)` }}
         className="pointer-events-auto flex max-h-[85vh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-lg border border-indigo-700 bg-neutral-900 p-4 shadow-2xl"
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-indigo-300">Strategy Coach</h3>
+          <h3 className="font-semibold text-indigo-300">Hand Coach</h3>
           <div className="flex gap-2">
             <button
               type="button"
-              aria-label="Move Strategy Coach window"
-              aria-describedby="strategy-coach-move-help"
+              aria-label="Move Hand Coach window"
+              aria-describedby="hand-coach-move-help"
               onPointerDown={startDrag}
               onPointerMove={continueDrag}
               onPointerUp={finishDrag}
@@ -147,7 +148,7 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
             >
               Move
             </button>
-            <span id="strategy-coach-move-help" className="sr-only">Drag to move this window, or use the arrow keys. Press Home to recenter it.</span>
+            <span id="hand-coach-move-help" className="sr-only">Drag to move this window, or use the arrow keys. Press Home to recenter it.</span>
             <button
               type="button"
               onClick={() => onOpenEncyclopedia()}
@@ -165,8 +166,8 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
           </div>
         </div>
 
-        <div role="tablist" aria-label="Strategy Coach views" className="grid grid-cols-2 gap-1 sm:grid-cols-4">
-          {TABS.map(({ id, label }) => (
+        <div role="tablist" aria-label="Hand Coach views" className="grid grid-cols-2 gap-1 sm:grid-cols-4">
+          {TABS.filter(({ id }) => rulesMode === 'mcr' || id !== 'routeToPoints').map(({ id, label }) => (
             <button
               key={id}
               type="button"
@@ -183,8 +184,8 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
         </div>
 
         <div role="tabpanel">
-          {tab === 'bestMove' && <BestMoveTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} />}
-          {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} />}
+          {tab === 'bestMove' && <BestMoveTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} />}
+          {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} />}
           {tab === 'routeToPoints' && (
             <RouteToPointsTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} onFanClick={onOpenEncyclopedia} />
           )}

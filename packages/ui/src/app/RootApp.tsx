@@ -8,15 +8,17 @@ import { RegisterPage } from '../pages/RegisterPage.js'
 import { ResetPasswordPage } from '../pages/ResetPasswordPage.js'
 import { AccountPage } from '../pages/AccountPage.js'
 import { AuthProvider } from '../auth/AuthContext.js'
+import { CurrentUserRoleProvider } from '../auth/CurrentUserRoleContext.js'
 import { GuestSaveMigration } from '../components/GuestSaveMigration.js'
 import { AnalyticsProvider } from '../analytics/AnalyticsContext.js'
 import { soundEffectsPlayer, type SoundEffectsPlayer } from '../audio/soundEffects.js'
 import { storedSoundEffectsEnabled } from '../settings/useSettings.js'
+import { LearningProgressProvider } from '../learning/LearningProgressContext.js'
 
 const GamePage = lazy(async () => ({ default: (await import('../pages/GamePage.js')).GamePage }))
 
 export function RootApp() {
-  return <SoundUnlockBoundary><BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><AnalyticsProvider><GuestSaveMigration /><AppRoutes /></AnalyticsProvider></AuthProvider></BrowserRouter></SoundUnlockBoundary>
+  return <SoundUnlockBoundary><BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><LearningProgressProvider><CurrentUserRoleProvider><AnalyticsProvider><GuestSaveMigration /><AppRoutes /></AnalyticsProvider></CurrentUserRoleProvider></LearningProgressProvider></AuthProvider></BrowserRouter></SoundUnlockBoundary>
 }
 
 export function SoundUnlockBoundary({ children, player = soundEffectsPlayer }: { children: ReactNode; player?: SoundEffectsPlayer }) {

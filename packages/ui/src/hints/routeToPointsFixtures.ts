@@ -11,6 +11,7 @@ const dragonPungCandidate: FanTargetEstimate = {
   completionProbability: 0.67,
   probabilityBasis: 'shanten',
   displayPrecision: 'exact',
+  distance: 1,
   value: 1.34,
 }
 
@@ -22,6 +23,7 @@ const sevenPairsCandidate: FanTargetEstimate = {
   completionProbability: 0.14,
   probabilityBasis: 'shanten',
   displayPrecision: 'exact',
+  distance: 6,
   value: 3.36,
 }
 
@@ -33,6 +35,7 @@ const halfFlushCandidate: FanTargetEstimate = {
   completionProbability: 0.22,
   probabilityBasis: 'heuristic',
   displayPrecision: 'rough',
+  distance: 4,
   value: 1.32,
 }
 
@@ -44,6 +47,7 @@ const allSimplesCandidate: FanTargetEstimate = {
   completionProbability: 0.31,
   probabilityBasis: 'heuristic',
   displayPrecision: 'rough',
+  distance: 1,
   value: 0.62,
 }
 
@@ -61,6 +65,7 @@ const prevalentWindCandidate: FanTargetEstimate = {
   completionProbability: 0.67,
   probabilityBasis: 'heuristic',
   displayPrecision: 'exact',
+  distance: 1,
   value: 1.34,
 }
 
@@ -158,6 +163,7 @@ const routeDamageBeyondMarginCandidate: FanTargetEstimate = {
   completionProbability: 0.33,
   probabilityBasis: 'shanten',
   displayPrecision: 'exact',
+  distance: 6,
   value: 2,
 }
 export const routeDamageBeyondMarginFixture: RouteToPointsResult = {

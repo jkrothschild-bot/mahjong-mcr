@@ -13,6 +13,13 @@ interface GameSessionRow {
   updated_at: string
 }
 
+function persistedRulesMode(state: unknown): 'mcr' | 'practice' {
+  if (typeof state !== 'object' || state === null) return 'mcr'
+  const gameState = (state as { gameState?: unknown }).gameState
+  if (typeof gameState !== 'object' || gameState === null) return 'mcr'
+  return (gameState as { rulesMode?: unknown }).rulesMode === 'practice' ? 'practice' : 'mcr'
+}
+
 export class SupabaseGamePersistence implements GamePersistence {
   private readonly client: SupabaseClient
   private readonly userId: string
@@ -23,7 +30,7 @@ export class SupabaseGamePersistence implements GamePersistence {
     if (error) throw error
     if (!data) return null
     const row = data as GameSessionRow
-    return parseSavedGame(JSON.stringify({ schemaVersion: row.state_version, id: row.id, ownerId: row.user_id, status: row.status, startedAt: row.started_at, savedAt: row.updated_at, config: { variant: 'mcr', mode: 'solo', assistance: row.assistance_mode }, game: row.state_json }))
+    return parseSavedGame(JSON.stringify({ schemaVersion: row.state_version, id: row.id, ownerId: row.user_id, status: row.status, startedAt: row.started_at, savedAt: row.updated_at, config: { variant: 'mcr', rules: persistedRulesMode(row.state_json), mode: 'solo', assistance: row.assistance_mode }, game: row.state_json }))
   }
 
   async saveActiveGame(game: SavedGame): Promise<void> { await this.upsert(game) }

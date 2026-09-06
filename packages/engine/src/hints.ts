@@ -482,12 +482,27 @@ function clamp01(value: number): number {
 // ran on DIFFERENT contexts, so the two tabs could disagree even after this
 // file's own logic was unified, defeating the whole point of grounding one
 // in the other. Omitting context remains supported for any other caller.
-export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext = {}): BestMoveHint | null {
+export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext = {}, rulesMode: 'mcr' | 'practice' = 'mcr'): BestMoveHint | null {
   const evaluations = evaluateDiscards(hand)
   if (evaluations.length === 0) return null
 
-  const ranked = rankDiscards(evaluations, hand, context) // already just the best-resultingShanten group, ordered
+  const ranked = rankDiscards(evaluations, hand, context, rulesMode) // already just the best-resultingShanten group, ordered
   const top = ranked[0]!
+  if (rulesMode === 'practice') {
+    const standardRoute = top.routes.find((route) => route.shape === 'standard')!
+    const bestOuts = Math.max(...ranked.map((evaluation) => evaluation.routes.find((route) => route.shape === 'standard')!.ukeireCount))
+    return {
+      recommendedDiscard: top.tile,
+      headline: 'This keeps your strongest path to four groups and a pair.',
+      features: [
+        { title: 'Hand completion', detail: standardRoute.shanten <= 0 ? 'Your standard hand is ready to complete.' : `${standardRoute.shanten} step${standardRoute.shanten === 1 ? '' : 's'} remain before your standard hand is ready.` },
+        { title: 'Useful tiles', detail: `${standardRoute.ukeireCount} tile${standardRoute.ukeireCount === 1 ? '' : 's'} can improve this standard hand route.` },
+      ],
+      routeTable: [{ ...standardRoute, viable: true }],
+      confidence: ranked.length <= 1 || bestOuts <= 0 ? 1 : clamp01((bestOuts - (ranked[1]?.routes.find((route) => route.shape === 'standard')?.ukeireCount ?? 0)) / bestOuts),
+      alternatives: ranked.slice(1).map((evaluation) => ({ tile: evaluation.tile, relativeScore: bestOuts > 0 ? clamp01(evaluation.routes.find((route) => route.shape === 'standard')!.ukeireCount / bestOuts) : 0 })),
+    }
+  }
   const regretByTile = computeRouteRegret(evaluations)
 
   const minShanten = top.resultingShanten

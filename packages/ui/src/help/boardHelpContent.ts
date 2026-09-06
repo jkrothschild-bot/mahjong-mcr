@@ -1,0 +1,5 @@
+export const DISCARD_HELP = 'Double-click a tile, or drag it to the discard area.'
+export const REARRANGE_HELP = 'Drag tiles left or right within your hand.'
+export const DISCARD_AREA_HELP = 'You can also drag a tile here to discard it.'
+export const CLAIM_AREA_HELP = 'Available claims appear here when another player discards a tile you can use.'
+export const REOPEN_HELP = 'Need this again? Select ? at any time.'

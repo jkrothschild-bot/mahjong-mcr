@@ -9,6 +9,8 @@ import { useAuth } from '../auth/AuthContext.js'
 import { gamePersistenceForUser } from '../persistence/persistenceCoordinator.js'
 import { useAnalytics } from '../analytics/AnalyticsContext.js'
 import { trackSafely } from '../analytics/AnalyticsService.js'
+import { useLearningProgress } from '../learning/LearningProgressContext.js'
+import { isCompletedPracticeHand } from '../learning/practiceMilestone.js'
 
 interface GameLocationState { config?: GameConfig }
 
@@ -17,6 +19,7 @@ export function GamePage() {
   const navigate = useNavigate()
   const auth = useAuth()
   const analytics = useAnalytics()
+  const { complete } = useLearningProgress()
   const routeConfig = (location.state as GameLocationState | null)?.config
   const freshConfigRef = useRef<GameConfig | null>(isGameConfig(routeConfig) ? routeConfig : null)
   const freshConfig = freshConfigRef.current
@@ -58,6 +61,7 @@ export function GamePage() {
     }
     if (snapshot.gameState.phase === 'handEnded' && !completedHands.current.has(handKey)) {
       completedHands.current.add(handKey)
+      if (isCompletedPracticeHand(config, snapshot.gameState)) complete('practice')
       trackSafely(analytics, 'hand_completed', { handNumber: snapshot.gameState.handNumber, outcome: snapshot.gameState.result?.outcome ?? null })
       if (isMatchComplete(snapshot)) trackSafely(analytics, 'game_completed')
     }
@@ -81,7 +85,7 @@ export function GamePage() {
     } catch {
       setSaveStatus('local-only')
     }
-  }, [analytics, auth.user, config, persistence, restored])
+  }, [analytics, auth.user, complete, config, persistence, restored])
   const onSnapshotChange = useCallback((snapshot: LoopState) => { void saveSnapshot(snapshot) }, [saveSnapshot])
   const onHome = useCallback(async (snapshot: LoopState) => { await saveSnapshot(snapshot); navigate('/') }, [navigate, saveSnapshot])
   const onLogout = useCallback(async (snapshot: LoopState) => {
@@ -102,5 +106,5 @@ export function GamePage() {
   storeCurrentGameConfig(config)
   sessionRef.current ??= restored ? { id: restored.id, startedAt: restored.startedAt } : { id: createSessionId(), startedAt: new Date().toISOString() }
 
-  return <App config={config} initialSnapshot={restored?.game} animateInitialDeal={!restored} onSnapshotChange={onSnapshotChange} saveStatus={saveStatus} onRestart={onRestart} onHome={onHome} onLogout={auth.user ? onLogout : undefined} />
+  return <App config={config} initialSnapshot={restored?.game} onSnapshotChange={onSnapshotChange} saveStatus={saveStatus} onRestart={onRestart} onHome={onHome} onLogout={auth.user ? onLogout : undefined} onScoringBasicsComplete={() => complete('scoringBasics')} onTutorialComplete={() => complete('tutorial')} />
 }

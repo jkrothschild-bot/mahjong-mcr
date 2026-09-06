@@ -15,10 +15,10 @@ import { StartNewGameDialog } from '../components/StartNewGameDialog.js'
 const VISITED_KEY = 'mcr-mahjong:has-visited:v1'
 
 const BENEFITS = [
-  ['Learn as you play', 'Ask for explanations in the situations that actually arise at the table.'],
-  ['Understand MCR scoring', 'See how scoring combinations contribute toward the eight-point minimum.'],
-  ['Play at your own level', 'Choose Learning Mode guidance or the same game without strategic help.'],
-  ['Continue later', 'Create an account to save an unfinished match and resume on another device.'],
+  ['Learn the basics', 'Understand the tiles, turns, groups and what makes a Mahjong hand.'],
+  ['Practice without scoring', 'Play real hands while focusing on four groups and a pair—no 8-point minimum.'],
+  ['Understand MCR scoring', 'Learn practical scoring patterns and how they combine toward 8 points.'],
+  ['Play with a strategy coach', 'Ask for discard advice, hand planning, scoring routes and safety guidance while you play.'],
 ] as const
 
 export function LandingPage() {
@@ -79,7 +79,7 @@ export function LandingPage() {
             <div>
               <p className="mb-5 text-sm font-bold uppercase tracking-[0.2em] text-emerald-800">Chinese Official Mahjong · MCR</p>
               <h1 className="max-w-xl font-serif text-5xl leading-[1.02] font-semibold tracking-tight text-emerald-950 sm:text-6xl">Learn Mahjong by actually playing it</h1>
-              <p className="mt-6 max-w-xl text-lg leading-8 text-stone-600">Play Chinese Official Mahjong (MCR) against computer opponents, with strategy and scoring explained while you play.</p>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-stone-600">Learn the basics, practise real hands, then play Chinese Official Mahjong (MCR) with strategy and scoring explained as you go.</p>
               {!stateLoaded && <button type="button" disabled className="mt-8 min-h-12 rounded-xl bg-amber-300/60 px-6 py-3 font-bold text-emerald-950/70">Checking saved game…</button>}
               {stateLoaded && activeGame && <ResumeGameCard game={activeGame} guest={isGuest} onStartNewGame={() => { setReplaceError(null); setConfirmNewGame(true) }} />}
               {stateLoaded && !activeGame && auth.user && <div className="mt-8"><Link to="/play" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-400 px-6 py-3 font-bold text-emerald-950 shadow-lg shadow-amber-700/15 hover:bg-amber-300">Start New Game</Link></div>}
@@ -99,11 +99,12 @@ export function LandingPage() {
         </section>
         <section aria-labelledby="how-heading" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
           <h2 id="how-heading" className="font-serif text-3xl font-semibold text-emerald-950 sm:text-4xl">How it works</h2>
-          <ol className="mt-9 grid gap-8 md:grid-cols-3">
+          <ol className="mt-9 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
             {([
-              ['1', 'Choose how you want to play', 'Use Learning Mode or play without strategic assistance.'],
-              ['2', 'Play against computer opponents', 'Start a solo MCR match immediately—no waiting room required.'],
-              ['3', 'Learn from real situations', 'Ask for guidance as scoring and strategy decisions occur naturally.'],
+              ['1', 'Learn the basics', 'Start with a short introduction to the tiles, turns, groups and winning hand structure.'],
+              ['2', 'Practice a real hand', 'Play against the computer without the 8-point minimum. Just make four groups and a pair.'],
+              ['3', 'Learn how scoring works', 'Learn common MCR patterns and how they can take a hand to 8 points.'],
+              ['4', 'Play full MCR', 'Put it together in a real MCR game, with hints and strategy whenever you want them.'],
             ] as const).map(([number, title, body]) => <li key={number} className="border-t border-emerald-900/20 pt-5"><span className="text-sm font-bold text-amber-700">{number.padStart(2, '0')}</span><h3 className="mt-2 font-serif text-xl font-semibold text-emerald-950">{title}</h3><p className="mt-2 leading-7 text-stone-600">{body}</p></li>)}
           </ol>
           <div className="mt-12 rounded-2xl bg-amber-100 px-6 py-7 sm:flex sm:items-center sm:justify-between sm:gap-6"><div><h2 className="font-serif text-2xl font-semibold text-emerald-950">Ready to take a seat?</h2><p className="mt-1 text-stone-600">{activeGame ? 'Your unfinished match is ready when you are.' : auth.user ? 'Start a new MCR match whenever you are ready.' : 'Try a complete MCR match without creating an account.'}</p></div>{!stateLoaded ? <button type="button" disabled className="mt-5 min-h-12 rounded-xl bg-emerald-900/60 px-6 py-3 font-bold text-white sm:mt-0">Checking…</button> : activeGame ? <Link to="/game" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-900 px-6 py-3 font-bold text-white hover:bg-emerald-800 sm:mt-0">Resume Game</Link> : <Link to="/play" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-900 px-6 py-3 font-bold text-white hover:bg-emerald-800 sm:mt-0">{auth.user ? 'Start New Game' : 'Start Playing Free'}</Link>}</div>

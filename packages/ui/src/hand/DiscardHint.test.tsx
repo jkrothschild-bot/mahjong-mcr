@@ -8,7 +8,8 @@ describe('DiscardHint', () => {
     const hint = screen.getByTestId('discard-hint')
     expect(hint.textContent).toMatch(/double-click/i)
     expect(hint.textContent).toMatch(/drag/i)
-    expect(hint).toHaveTextContent('Tiles can be moved around your hand, using drag and drop.')
+    expect(hint).toHaveTextContent('Drag tiles left or right within your hand.')
+    expect(hint).toHaveTextContent('Need this again? Select ? at any time.')
   })
 
   it('renders nothing once the player has discarded', () => {

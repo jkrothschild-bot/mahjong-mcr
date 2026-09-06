@@ -4,6 +4,13 @@ Single-player web game for learning Chinese Official Mahjong (MCR rules),
 playable in browser and on iPad Safari. Built per SPEC.md and PLAN.md — read
 both before any work.
 
+Product intent — why the app is shaped the way it is, and the deliberate
+Learn → Practice Mahjong → Full MCR progression — lives in
+docs/product-learning-strategy.md. Read it before any structural, UX or
+feature change, and before "simplifying" anything that looks redundant to an
+experienced Mahjong player. It also records where the code currently diverges
+from that intent.
+
 ## Non-negotiable rules
 - Rules ground truth is docs/rules/mcr_EN.pdf ONLY. Never implement a scoring
   rule from memory; cite the rulebook section in code comments for every fan.

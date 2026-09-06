@@ -25,6 +25,10 @@ import {
 } from '../tiles/tileStyles.js'
 import { DISCARD_ZONE_ID, END_ZONE_ID } from './resolveReorderTarget.js'
 
+// Shared with side-seat overflow positioning so it can stop above the
+// human holder's actual padded top edge, not the broader human-row band.
+export const HUMAN_RACK_PAD_PX = 6
+
 export interface HandTilesProps {
   order: readonly TileInstanceId[]
   // The stage region (stageLayout.ts's getBoardRegions(designWidth).human.row)
@@ -378,7 +382,7 @@ export function HandTiles({
       bottom: bay.bottom,
     })),
   ]
-  const rackPad = 6
+  const rackPad = HUMAN_RACK_PAD_PX
   const rackBounds = rackBoxes.length > 0
     ? {
         left: Math.min(...rackBoxes.map((box) => box.left)) - rackPad,

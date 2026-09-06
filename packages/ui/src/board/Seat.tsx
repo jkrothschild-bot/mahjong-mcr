@@ -1,7 +1,7 @@
 import type { PlayerState, Seat as SeatId } from '@mahjong-mcr/engine'
 import type { SortMode } from '../hand/handOrder.js'
 import { DISCARD_ZONE_ID, END_ZONE_ID } from '../hand/resolveReorderTarget.js'
-import { HandTiles } from '../hand/HandTiles.js'
+import { HandTiles, HUMAN_RACK_PAD_PX } from '../hand/HandTiles.js'
 import { DiscardHint } from '../hand/DiscardHint.js'
 import { SortToolbar } from '../hand/SortToolbar.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
@@ -61,6 +61,7 @@ const SEAT_MELD_SHIFT: Record<SeatRole, { dx: number; dy: number }> = {
 const SORT_BUTTON_TOP = 4
 const DISCARD_HINT_TOP = SORT_BUTTON_TOP + SORT_CONTROL_HEIGHT + 8
 const DISCARD_HINT_HEIGHT = 84
+const SIDE_TO_HUMAN_RACK_GAP = 4
 
 // Spelled out, not the E/S/W/N abbreviation. The seat band sits on the table
 // rail with room to spare, and a learner shouldn't have to expand an initial
@@ -135,6 +136,9 @@ export interface SeatProps {
   // The tile that completed this seat's win — ring-marked at reveal.
   revealWinningTileId?: number | null
   recentMeldId?: string
+  // Maximum flower demand shared by the west/east seats, used only to
+  // coordinate their whole-holder overflow offset.
+  sideHolderFlowerDemand?: number
 }
 
 // Phase 7 (KICKOFF-phase7-board-rebuild.md): a player's identity header plus
@@ -169,6 +173,7 @@ export function Seat({
   revealExtraTiles,
   revealWinningTileId,
   recentMeldId,
+  sideHolderFlowerDemand,
 }: SeatProps) {
   const { designWidth } = useStageMetrics()
   const { tileScale } = useSettingsContext()
@@ -201,6 +206,13 @@ export function Seat({
   const playingWidth = handRegion.width - flowerReserve
   const firstTileLeft = handRegion.x + Math.max(0, (playingWidth - naturalHandWidth) / 2)
   const controlCenterX = Math.max(SORT_CONTROL_WIDTH / 2, firstTileLeft - 8 - SORT_CONTROL_WIDTH / 2)
+  // Conservative top edge of the human holder: nominal height is at least
+  // as tall as any responsive fitted hand. SeatLine only consults this
+  // after side flowers wrap, so the accepted 0–3-flower position is stable.
+  const sideFlowerOverflowMaximumBottom = board.human.row.y
+    + (board.human.row.height - nominal.height) / 2
+    - HUMAN_RACK_PAD_PX
+    - SIDE_TO_HUMAN_RACK_GAP
 
   // One centered group per table edge — wind letter, badges and match score
   // together. This was previously justify-between across a full-width band,
@@ -279,6 +291,7 @@ export function Seat({
                 y={sortRegion.y + SORT_BUTTON_TOP + SORT_CONTROL_HEIGHT / 2}
                 naturalWidth={SORT_CONTROL_WIDTH}
                 naturalHeight={SORT_CONTROL_HEIGHT}
+                className="z-30"
               >
                 <SortToolbar onSort={onSort} />
               </Positioned>
@@ -325,6 +338,8 @@ export function Seat({
           region={seatLine.line}
           flowerRegion={seatLine.flowers}
           flowerAxis="horizontal"
+          flowerOverflowMaximumBottom={sideFlowerOverflowMaximumBottom}
+          synchronizedFlowerDemand={sideHolderFlowerDemand}
           grid={
             role === 'north'
               ? { columns: 18, rows: 1, axis: 'horizontal' }

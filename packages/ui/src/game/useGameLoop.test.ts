@@ -84,6 +84,17 @@ describe('applySettlement', () => {
     const scoresAfterTwoHands = applySettlement(state, scores)
     expect(scoresAfterTwoHands[0]).toBe(scores[0] * 2)
   })
+
+  it('does not apply normal match settlement to a Practice win', () => {
+    const [c5] = idsFor('C5', 1)
+    let state: GameState = { ...baseState([handWith(tenpaiWaitingOnC5()), handWith([]), handWith([]), handWith([])]), rulesMode: 'practice' }
+    state.wall = { tiles: [c5!, ...idsFor('C6', 4)], frontIndex: 0, backIndex: 4 }
+    state = applyMove(state, 0, { kind: 'draw' })
+    state = applyMove(state, 0, { kind: 'selfDrawWin' })
+    const existingScores: Record<Seat, number> = { 0: 12, 1: -4, 2: -4, 3: -4 }
+
+    expect(applySettlement(state, existingScores)).toBe(existingScores)
+  })
 })
 
 describe('initLoopState', () => {
@@ -113,6 +124,7 @@ describe('initLoopState', () => {
       handNumber: gameState.handNumber,
       prevailingWind: gameState.prevailingWind,
       dealerSeat: gameState.dealerSeat,
+      rulesMode: 'mcr',
     })
   })
 })
@@ -294,6 +306,7 @@ describe('useGameLoop', () => {
       handNumber: result.current.state.handNumber,
       prevailingWind: result.current.state.prevailingWind,
       dealerSeat: result.current.state.dealerSeat,
+      rulesMode: 'mcr',
     })
   })
 
@@ -386,5 +399,20 @@ describe('useGameLoop', () => {
     // Astronomically unlikely to collide by chance (a uint32 seed space) —
     // a collision here would mean resetMatch stopped randomizing.
     expect(result.current.state.seed).not.toBe(seedBefore)
+  })
+
+  it('resetMatch keeps Practice rules active', () => {
+    const { result } = renderHook(() =>
+      useGameLoop({ matchSeed: 42, botSpeedMs: 20, rulesMode: 'practice' }),
+    )
+
+    expect(result.current.state.rulesMode).toBe('practice')
+
+    act(() => {
+      result.current.resetMatch()
+    })
+
+    expect(result.current.state.rulesMode).toBe('practice')
+    expect(result.current.matchMoveLogs[0]!.startParams.rulesMode).toBe('practice')
   })
 })

@@ -7,7 +7,7 @@ import {
   type Wall,
   type WallEnd,
 } from './wall.js'
-import { groupConcealedByType, isWinningHand } from './win-detection.js'
+import { decomposeHand, groupConcealedByType, isWinningHand } from './win-detection.js'
 import { typeIdOf, typeIdOfInstance, typeOf, type Rank, type TileInstanceId, type TileTypeId } from './tiles.js'
 import type { GameState, HandResult, PendingClaim, PlayerState } from './game-state.js'
 import { allDeclared, resolvePendingClaim, type ResolvedClaim } from './claims.js'
@@ -22,6 +22,22 @@ function wouldMeetMinimumToWin(
 ): boolean {
   const params = buildProspectiveScoreHandParams(state, seat, winMethod, winningTile)
   return scoreHand(params).basicPoints >= MINIMUM_POINTS_TO_WIN
+}
+
+export function rulesModeOf(state: GameState): 'mcr' | 'practice' {
+  return state.rulesMode ?? 'mcr'
+}
+
+function hasWinningStructure(state: GameState, seat: Seat, concealedTiles: readonly TileInstanceId[]): boolean {
+  const melds = state.players[seat].hand.melds
+  return rulesModeOf(state) === 'practice'
+    ? decomposeHand(concealedTiles, melds).length > 0
+    : isWinningHand(concealedTiles, melds)
+}
+
+function canDeclareWin(state: GameState, seat: Seat, winMethod: 'selfDraw' | 'discard' | 'robKong', winningTile: TileInstanceId, concealedTiles: readonly TileInstanceId[]): boolean {
+  if (!hasWinningStructure(state, seat, concealedTiles)) return false
+  return rulesModeOf(state) === 'practice' || wouldMeetMinimumToWin(state, seat, winMethod, winningTile)
 }
 
 export type Move =
@@ -66,9 +82,8 @@ function legalDiscardPhaseMoves(state: GameState, seat: Seat): Move[] {
   const moves: Move[] = []
 
   if (
-    isWinningHand(hand.concealedTiles, hand.melds) &&
     state.lastDrawnTile !== undefined &&
-    wouldMeetMinimumToWin(state, seat, 'selfDraw', state.lastDrawnTile)
+    canDeclareWin(state, seat, 'selfDraw', state.lastDrawnTile, hand.concealedTiles)
   ) {
     moves.push({ kind: 'selfDrawWin' })
   }
@@ -109,10 +124,8 @@ function computeClaimOptionsForSeat(
   const hand = state.players[seat].hand
   const options: Move[] = []
 
-  if (isWinningHand([...hand.concealedTiles, tile], hand.melds)) {
-    const winMethod = windowKind === 'addedKongRob' ? 'robKong' : 'discard'
-    if (wouldMeetMinimumToWin(state, seat, winMethod, tile)) options.push({ kind: 'win' })
-  }
+  const winMethod = windowKind === 'addedKongRob' ? 'robKong' : 'discard'
+  if (canDeclareWin(state, seat, winMethod, tile, [...hand.concealedTiles, tile])) options.push({ kind: 'win' })
 
   if (windowKind === 'addedKongRob') {
     return options // only a win claim is ever relevant for a rob-kong window
@@ -303,8 +316,12 @@ function finalizeWin(
   // of the three win paths that doesn't first pass through a validated
   // claim declaration) trusts its caller otherwise — this re-check ensures
   // finalizeWin itself can never complete an illegal win regardless of path.
-  if (!wouldMeetMinimumToWin(state, winnerSeat, winMethod, winTile)) {
-    throw new Error(`Seat ${winnerSeat}'s hand does not meet the ${MINIMUM_POINTS_TO_WIN}-point minimum to declare Hu (§3.9.1.1)`)
+  const winningHand = state.players[winnerSeat].hand
+  const concealedTiles = winMethod === 'selfDraw' ? winningHand.concealedTiles : [...winningHand.concealedTiles, winTile]
+  if (!canDeclareWin(state, winnerSeat, winMethod, winTile, concealedTiles)) {
+    throw new Error(rulesModeOf(state) === 'practice'
+      ? `Seat ${winnerSeat}'s hand is not a standard four-groups-and-a-pair hand`
+      : `Seat ${winnerSeat}'s hand does not meet the ${MINIMUM_POINTS_TO_WIN}-point minimum to declare Hu (§3.9.1.1)`)
   }
   const winAction: Action = {
     seq: state.actionLog.length,

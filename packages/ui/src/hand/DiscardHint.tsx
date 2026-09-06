@@ -33,8 +33,10 @@ export function DiscardHint({ visible }: DiscardHintProps) {
       aria-hidden="true"
       className="pointer-events-none flex h-full w-full flex-col justify-center rounded-md border border-sky-400/40 bg-neutral-950/80 px-2 py-1 text-[10px] leading-tight text-sky-200"
     >
-      <span>Double-click a tile to discard, or drag it to the discard area.</span>
-      <span className="mt-1 text-sky-100">Tiles can be moved around your hand, using drag and drop.</span>
+      <span>{DISCARD_HELP}</span>
+      <span className="mt-1 text-sky-100">{REARRANGE_HELP}</span>
+      <span className="mt-1 text-sky-300">{REOPEN_HELP}</span>
     </div>
   )
 }
+import { DISCARD_HELP, REARRANGE_HELP, REOPEN_HELP } from '../help/boardHelpContent.js'

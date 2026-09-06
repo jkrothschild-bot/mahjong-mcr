@@ -6,17 +6,29 @@ test.beforeEach(async ({ page }) => {
   await page.reload()
 })
 
-test('a fresh hand shows the complete physical wall, deals it, and restores without replaying the deal', async ({ page }) => {
+test('a fresh hand opens directly on the completed post-deal board and restores unchanged', async ({ page }) => {
   test.slow()
+  await expect(page.getByRole('button', { name: 'Account' })).toHaveCount(0)
   await page.getByRole('link', { name: 'Start Playing Free' }).first().click()
-  await page.getByRole('button', { name: 'Start Game' }).click()
+  await page.getByRole('button', { name: 'Start Learning Game' }).click()
+  await page.getByRole('button', { name: 'Learn MCR Mahjong' }).click()
+  const beginnerGuide = page.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
+  await expect(beginnerGuide.getByRole('heading', { name: 'The Goal of Mahjong' })).toBeVisible()
+  await beginnerGuide.getByRole('button', { name: 'Next' }).click()
+  await expect(beginnerGuide.getByRole('heading', { name: 'Tiles and Groups' })).toBeVisible()
+  const guideBox = (await beginnerGuide.boundingBox())!
+  const guideViewport = page.viewportSize()!
+  expect(guideBox.x).toBeGreaterThanOrEqual(0)
+  expect(guideBox.y).toBeGreaterThanOrEqual(0)
+  expect(guideBox.x + guideBox.width).toBeLessThanOrEqual(guideViewport.width)
+  expect(guideBox.y + guideBox.height).toBeLessThanOrEqual(guideViewport.height)
+  expect(await page.evaluate('document.documentElement.scrollWidth')).toBeLessThanOrEqual(guideViewport.width)
+  await beginnerGuide.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Start Learning Game' }).click()
 
   const board = page.getByTestId('game-board')
-  await expect(board).toHaveAttribute('data-initial-deal', 'wall-built')
-  await expect(page.locator('[data-wall-layer]')).toHaveCount(144)
-  await expect(page.getByText('144', { exact: true })).toBeVisible()
-
-  await expect(board).not.toHaveAttribute('aria-busy', 'true', { timeout: 60_000 })
+  await expect(board).not.toHaveAttribute('data-initial-deal', /.+/)
+  await expect(board).not.toHaveAttribute('aria-busy', 'true')
   // Flowers remain visible bonus tiles but are not part of the dealer's
   // 14-tile playable hand. Fresh games now use random seeds, so count only
   // concealed hand tiles instead of every list item in the hand region.
@@ -25,6 +37,38 @@ test('a fresh hand shows the complete physical wall, deals it, and restores with
 
   const remaining = Number(await page.getByTestId('wall-count').textContent())
   await expect(page.locator('[data-wall-layer]')).toHaveCount(remaining)
+  expect(remaining).toBeLessThan(144)
+
+  const toolbar = page.locator('header')
+  const toolbarBefore = await toolbar.boundingBox()
+  await expect(page.getByRole('button', { name: 'Hand info' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Hint' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Account' })).toHaveCount(0)
+  expect(toolbarBefore!.x + toolbarBefore!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  await page.getByRole('button', { name: 'Hint' }).hover()
+  const tooltip = page.getByRole('tooltip')
+  await expect(tooltip).toContainText('how to build towards 8 points')
+  const tooltipBox = await tooltip.boundingBox()
+  const viewport = page.viewportSize()!
+  expect(tooltipBox!.x).toBeGreaterThanOrEqual(0)
+  expect(tooltipBox!.x + tooltipBox!.width).toBeLessThanOrEqual(viewport.width)
+  expect((await toolbar.boundingBox())!.height).toBe(toolbarBefore!.height)
+
+  await page.getByRole('button', { name: 'How to play' }).click()
+  await page.getByRole('button', { name: 'Controls & Navigation' }).click()
+  const boardHelp = page.getByRole('dialog', { name: 'How to play' })
+  await expect(boardHelp).toContainText('Playing your hand')
+  const stageBox = (await page.getByTestId('game-stage').boundingBox())!
+  for (const callout of await boardHelp.locator('section, aside').all()) {
+    const box = (await callout.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(stageBox.x)
+    expect(box.y).toBeGreaterThanOrEqual(stageBox.y)
+    expect(box.x + box.width).toBeLessThanOrEqual(stageBox.x + stageBox.width)
+    expect(box.y + box.height).toBeLessThanOrEqual(stageBox.y + stageBox.height)
+  }
+  await page.getByRole('button', { name: 'Got it' }).click()
+  await expect(boardHelp).toHaveCount(0)
+
   await page.reload()
   await expect(board).not.toHaveAttribute('data-initial-deal', /.+/)
   await expect(page.locator('[data-wall-layer]')).toHaveCount(remaining)
@@ -34,8 +78,23 @@ test('guest can start Learning Mode, reload and resume the same game', async ({ 
   test.slow()
   await expect(page.getByRole('heading', { name: 'Learn Mahjong by actually playing it' })).toBeVisible()
   await page.getByRole('link', { name: 'Start Playing Free' }).first().click()
-  await expect(page.getByRole('heading', { name: 'How would you like to play?' })).toBeVisible()
-  await page.getByRole('button', { name: 'Start Game' }).click()
+  await expect(page.getByRole('heading', { name: 'How much guidance would you like?' })).toBeVisible()
+  await expect(page.getByText(/both options use the full MCR rules and 8-point minimum/i)).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Guide Me As I Play' })).toBeChecked()
+  await expect(page.getByText('Recommended')).toBeVisible()
+  await page.getByRole('button', { name: 'Start Learning Game' }).click()
+  const learningCards = page.locator('main section')
+  await expect(learningCards).toHaveCount(4)
+  expect(await learningCards.locator('h2').allTextContents()).toEqual([
+    'Learn Mahjong',
+    'Practice Mahjong',
+    'Learn MCR Scoring',
+    'Play MCR',
+  ])
+  for (const action of ['Learn MCR Mahjong', 'Start Practice', 'Learn Scoring', 'Start Learning Game']) {
+    await expect(page.getByRole('button', { name: action })).toBeEnabled()
+  }
+  await page.getByRole('button', { name: 'Start Learning Game' }).click()
   await expect(page.getByTestId('game-stage')).toBeVisible()
   await expect(page.getByTestId('game-board')).not.toHaveAttribute('aria-busy', 'true', { timeout: 60_000 })
 
@@ -83,16 +142,175 @@ test('guest can start Learning Mode, reload and resume the same game', async ({ 
   await expect(page.getByRole('list', { name: 'You discards' }).getByRole('listitem')).toHaveCount(1)
 })
 
-test('Play Without Help removes strategic assistance while the game remains playable', async ({ page }) => {
+test('guest can select Practice Mahjong on the existing board', async ({ page }) => {
+  await page.getByRole('link', { name: 'Start Playing Free' }).first().click()
+  await page.getByRole('button', { name: 'Start Learning Game' }).click()
+  await page.getByRole('button', { name: 'Start Practice' }).click()
+  await expect(page.getByTestId('game-stage')).toBeVisible()
+  await expect(page.getByText('Practice · No 8-point minimum')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Sort hand' })).toBeVisible()
+  await expect(page.getByTestId('discard-hint')).toContainText('Double-click a tile, or drag it to the discard area.')
+  await expect(page.getByTestId('discard-hint')).toContainText('Drag tiles left or right within your hand.')
+  await page.getByRole('button', { name: 'How to play' }).click()
+  const practiceHelp = page.getByRole('dialog', { name: 'Help' })
+  await expect(practiceHelp.getByRole('button', { name: 'Controls & Navigation' })).toBeVisible()
+  await expect(practiceHelp.getByRole('button', { name: 'How to Play' })).toBeVisible()
+  await expect(practiceHelp.getByRole('button', { name: 'MCR Scoring Basics' })).toHaveCount(0)
+  await practiceHelp.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Hint' }).click()
+  await expect(page.getByRole('tab', { name: 'Scoring Opportunities' })).toHaveCount(0)
+})
+
+test('Full MCR Help teaches scoring in a compact five-page guide', async ({ page }) => {
   test.slow()
   await page.getByRole('link', { name: 'Start Playing Free' }).first().click()
-  await page.getByRole('radio', { name: 'Play Without Help' }).check()
+  await page.getByRole('button', { name: 'Start Learning Game' }).click()
+  await page.getByRole('button', { name: 'Start Learning Game' }).click()
+  await expect(page.getByTestId('game-stage')).toBeVisible()
+  const wallBefore = await page.getByTestId('wall-count').textContent()
+
+  await page.getByRole('button', { name: 'How to play' }).click()
+  const help = page.getByRole('dialog', { name: 'Help' })
+  await expect(help.getByRole('button', { name: 'MCR Scoring Basics' })).toBeVisible()
+  await help.getByRole('button', { name: 'MCR Scoring Basics' }).click()
+
+  const guide = page.getByRole('dialog', { name: 'MCR Scoring Basics' })
+  const expectedPages = [
+    'Getting to 8 Points',
+    'Patterns That Get You to 8',
+    'Get Close With 6 Points',
+    'Add Smaller Points',
+    'What Should I Aim For?',
+  ]
+  for (let index = 0; index < expectedPages.length; index++) {
+    await expect(guide.getByRole('heading', { name: expectedPages[index] })).toBeVisible()
+    await expect(guide.getByText(`${index + 1} of 5`, { exact: true }).last()).toBeVisible()
+    const box = (await guide.boundingBox())!
+    const viewport = page.viewportSize()!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+    if (index < expectedPages.length - 1) await guide.getByRole('button', { name: 'Next' }).click()
+  }
+  await expect(guide.getByRole('button', { name: 'Show me my Hint' })).toBeVisible()
+  await expect(guide.getByRole('heading', { name: 'Don’t worry about memorising all 81 fans' })).toBeVisible()
+  await guide.getByRole('button', { name: 'View the 81-Fan Cheat Sheet' }).click()
+  const cheatSheet = page.getByRole('dialog', { name: 'MCR 81-Fan Cheat Sheet' })
+  await expect(cheatSheet).toBeVisible()
+  await expect(cheatSheet.getByTestId('cheat-sheet-page')).toHaveCount(2)
+  await expect(cheatSheet.locator('[data-testid="cheat-sheet-page"]:visible')).toHaveCount(1)
+  await expect(cheatSheet.getByRole('tabpanel', { name: 'Page 1' })).toBeVisible()
+  const screenPages = cheatSheet.locator('.cheat-sheet-screen-pages')
+  const longPageOneName = screenPages.getByText('Lesser Honors and Knitted Tiles')
+  await expect(longPageOneName).toBeVisible()
+  expect(await longPageOneName.evaluate((label) => ({
+    fitsHorizontally: label.scrollWidth <= label.clientWidth,
+    fitsVertically: label.scrollHeight <= label.clientHeight,
+    textOverflow: label.ownerDocument.defaultView!.getComputedStyle(label).textOverflow,
+    whiteSpace: label.ownerDocument.defaultView!.getComputedStyle(label).whiteSpace,
+  }))).toEqual({ fitsHorizontally: true, fitsVertically: true, textOverflow: 'clip', whiteSpace: 'normal' })
+  expect(await cheatSheet.getByTestId('cheat-sheet-fan-34').locator('.cheat-sheet-fan-description').evaluate((description) => ({
+    fitsHorizontally: description.scrollWidth <= description.clientWidth,
+    fitsVertically: description.scrollHeight <= description.clientHeight,
+    whiteSpace: description.ownerDocument.defaultView!.getComputedStyle(description).whiteSpace,
+  }))).toEqual({ fitsHorizontally: true, fitsVertically: true, whiteSpace: 'normal' })
+  await cheatSheet.getByRole('tab', { name: 'Page 2' }).click()
+  await expect(cheatSheet.getByRole('tabpanel', { name: 'Page 2' })).toBeVisible()
+  await expect(screenPages.getByText('Pung of Terminals or Honors')).toBeVisible()
+  const cheatSheetBox = (await cheatSheet.boundingBox())!
+  const cheatSheetViewport = page.viewportSize()!
+  expect(cheatSheetBox.x).toBeGreaterThanOrEqual(0)
+  expect(cheatSheetBox.y).toBeGreaterThanOrEqual(0)
+  expect(cheatSheetBox.x + cheatSheetBox.width).toBeLessThanOrEqual(cheatSheetViewport.width)
+  expect(cheatSheetBox.y + cheatSheetBox.height).toBeLessThanOrEqual(cheatSheetViewport.height)
+
+  // Use a width slightly narrower than the 285mm printable A4 area. This is
+  // a conservative wrapping/overflow check before the real PDF render.
+  await page.setViewportSize({ width: 1047, height: 718 })
+  await page.emulateMedia({ media: 'print' })
+  await expect(cheatSheet).toBeHidden()
+  await expect(cheatSheet.getByRole('button', { name: 'Print / Save as PDF' })).toBeHidden()
+  await expect(cheatSheet.getByRole('button', { name: 'Close 81-Fan Cheat Sheet' })).toBeHidden()
+  await expect(cheatSheet.getByRole('tablist', { name: 'Cheat sheet pages' })).toBeHidden()
+  const printPages = page.getByTestId('cheat-sheet-print-page')
+  await expect(printPages).toHaveCount(3)
+  expect(await printPages.evaluateAll((pages) => pages.map((sheetPage) => sheetPage.ownerDocument.defaultView!.getComputedStyle(sheetPage).breakAfter))).toEqual(['page', 'page', 'auto'])
+  expect(await printPages.evaluateAll((pages) => pages.map((sheetPage) => sheetPage.ownerDocument.defaultView!.getComputedStyle(sheetPage).display))).toEqual(['flex', 'flex', 'flex'])
+  expect(await printPages.locator('[data-print-fan-id]').evaluateAll((rows) => new Set(rows.map((row) => row.getAttribute('data-print-fan-id'))).size)).toBe(81)
+  const printStructure = await printPages.evaluateAll((pages) => pages.map((sheetPage) => ({
+    pointGroups: [...sheetPage.querySelectorAll('[data-print-points]')].map((group) => Number(group.getAttribute('data-print-points'))),
+    groupsAreStacked: [...sheetPage.querySelectorAll('[data-print-points]')].every((group, index, groups) => index === 0 || group.getBoundingClientRect().top >= groups[index - 1]!.getBoundingClientRect().bottom - 0.5),
+    groupsAreFullWidth: [...sheetPage.querySelectorAll('[data-print-points]')].every((group) => Math.abs(group.getBoundingClientRect().width - sheetPage.querySelector('.cheat-sheet-print-groups')!.getBoundingClientRect().width) <= 0.5),
+    fanGridsUseRowFlow: [...sheetPage.querySelectorAll('.cheat-sheet-fan-grid')].every((grid) => sheetPage.ownerDocument.defaultView!.getComputedStyle(grid).gridAutoFlow === 'row'),
+    fanIdsAreRowMajor: [...sheetPage.querySelectorAll('.cheat-sheet-fan-grid')].every((grid) => {
+      const cards = [...grid.querySelectorAll('[data-print-fan-id]')]
+      return cards.every((card, index) => {
+        if (index === 0) return true
+        const previous = cards[index - 1]!.getBoundingClientRect()
+        const current = card.getBoundingClientRect()
+        return Math.abs(current.top - previous.top) <= 0.5 ? current.left > previous.left : current.top > previous.top
+      })
+    }),
+  })))
+  expect(printStructure.map(({ pointGroups }) => pointGroups)).toEqual([[88, 64, 48, 32], [24, 16, 12, 8], [6, 4, 2, 1]])
+  expect(printStructure.every(({ groupsAreStacked, groupsAreFullWidth, fanGridsUseRowFlow, fanIdsAreRowMajor }) => groupsAreStacked && groupsAreFullWidth && fanGridsUseRowFlow && fanIdsAreRowMajor)).toBe(true)
+  const printPageDimensions = await printPages.evaluateAll((pages) => pages.map((sheetPage) => ({ clientHeight: sheetPage.clientHeight, clientWidth: sheetPage.clientWidth, scrollHeight: sheetPage.scrollHeight, scrollWidth: sheetPage.scrollWidth })))
+  for (const dimensions of printPageDimensions) {
+    expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.clientHeight)
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
+  }
+  expect(await printPages.evaluateAll((pages) => pages.every((sheetPage) => {
+    const pageRect = sheetPage.getBoundingClientRect()
+    const footerTop = sheetPage.querySelector('footer')!.getBoundingClientRect().top
+    return [...sheetPage.querySelectorAll('.cheat-sheet-print-header, .cheat-sheet-print-intro, .cheat-sheet-point-group, .cheat-sheet-fan-row')].every((element) => {
+      const rect = element.getBoundingClientRect()
+      return rect.left >= pageRect.left - 0.5 && rect.right <= pageRect.right + 0.5 && rect.top >= pageRect.top - 0.5 && rect.bottom <= footerTop + 0.5
+    })
+  }))).toBe(true)
+  const printType = await printPages.first().evaluate((sheetPage) => {
+    const view = sheetPage.ownerDocument.defaultView!
+    return {
+      title: Number.parseFloat(view.getComputedStyle(sheetPage.querySelector('h2')!).fontSize),
+      fanName: Number.parseFloat(view.getComputedStyle(sheetPage.querySelector('.cheat-sheet-fan-name')!).fontSize),
+      description: Number.parseFloat(view.getComputedStyle(sheetPage.querySelector('.cheat-sheet-fan-description')!).fontSize),
+      tileWidth: Number.parseFloat(view.getComputedStyle(sheetPage.querySelector('.cheat-sheet-mini-tile')!).width),
+    }
+  })
+  expect(printType.title).toBeGreaterThanOrEqual(29)
+  expect(printType.fanName).toBeGreaterThanOrEqual(11)
+  expect(printType.description).toBeGreaterThanOrEqual(10)
+  expect(printType.tileWidth).toBeGreaterThanOrEqual(12)
+  await page.emulateMedia({ media: 'screen' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await cheatSheet.getByRole('button', { name: 'Close 81-Fan Cheat Sheet' }).click()
+  await expect(cheatSheet).toHaveCount(0)
+  await expect(guide.getByRole('heading', { name: 'What Should I Aim For?' })).toBeVisible()
+  await guide.getByRole('button', { name: '‹ Back' }).click()
+  await expect(page.getByRole('dialog', { name: 'Help' })).toBeVisible()
+  await page.getByRole('dialog', { name: 'Help' }).getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByTestId('wall-count')).toHaveText(wallBefore!)
+})
+
+test('independent play removes strategic assistance but keeps the scoring reference and game playable', async ({ page }) => {
+  test.slow()
+  await page.getByRole('link', { name: 'Start Playing Free' }).first().click()
+  await page.getByRole('radio', { name: "I'll Play Independently" }).check()
   await page.getByRole('button', { name: 'Start Game' }).click()
   await expect(page.getByTestId('game-stage')).toBeVisible()
   await expect(page.getByTestId('game-board')).not.toHaveAttribute('aria-busy', 'true', { timeout: 60_000 })
   await expect(page.getByRole('button', { name: 'Hint' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Hand info' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Tile counts' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '81-Fan Cheat Sheet' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Fan encyclopedia' }).click()
+  const encyclopedia = page.getByRole('dialog', { name: 'Fan encyclopedia' })
+  await expect(encyclopedia).toBeVisible()
+  await encyclopedia.getByRole('textbox', { name: 'Search fans' }).fill('Dragon Pung')
+  await encyclopedia.getByRole('button', { name: '81-Fan Cheat Sheet' }).click()
+  await page.getByRole('dialog', { name: 'MCR 81-Fan Cheat Sheet' }).getByRole('button', { name: 'Close 81-Fan Cheat Sheet' }).click()
+  await expect(encyclopedia.getByRole('textbox', { name: 'Search fans' })).toHaveValue('Dragon Pung')
+  await encyclopedia.getByRole('button', { name: 'Close' }).click()
 
   await page.getByRole('list', { name: 'Your hand' }).getByRole('listitem').first().dblclick()
   await expect(page.getByRole('list', { name: 'You discards' }).getByRole('listitem')).toHaveCount(1)
@@ -100,6 +318,16 @@ test('Play Without Help removes strategic assistance while the game remains play
 
 test('landing and account forms remain usable at configured iPad viewport', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Start Playing Free' }).first()).toBeVisible()
+  const benefits = page.locator('section[aria-labelledby="benefits-heading"]')
+  await expect(benefits.getByRole('heading', { name: 'Practice without scoring' })).toBeVisible()
+  await expect(benefits.getByRole('heading', { name: 'Play with a strategy coach' })).toBeVisible()
+  const how = page.locator('section[aria-labelledby="how-heading"]')
+  expect(await how.getByRole('listitem').locator('h3').allTextContents()).toEqual([
+    'Learn the basics',
+    'Practice a real hand',
+    'Learn how scoring works',
+    'Play full MCR',
+  ])
   await page.getByRole('link', { name: 'Create Account' }).first().click()
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
   await expect(page.getByLabel('Email')).toBeVisible()

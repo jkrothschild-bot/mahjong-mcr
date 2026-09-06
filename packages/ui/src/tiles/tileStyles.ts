@@ -224,14 +224,14 @@ export function tileFaceCompactClassName(
 // a bare constant.
 // These are NOMINAL (ceiling) sizes, not the literal render size — Phase 7's
 // discard field width is a function of designWidth (getBoardRegions' anchor
-// policy grows/shrinks the center field; only the reference designWidth,
-// 1768, actually achieves this nominal). stageLayout.ts's fitGridTileWidth
-// solves the real per-designWidth size against these as the cap; callers
-// pass its result as an inline style, same pattern HandTiles.tsx already
-// uses for the human hand row's own shrink-to-fit.
+// policy grows/shrinks the center field). Wider boards achieve this nominal
+// cap; narrower and iPad-sized boards continue to be width-fitted by
+// stageLayout.ts's fitGridTileWidth. Callers pass its result as an inline
+// style, the same pattern HandTiles.tsx already uses for the human hand
+// row's own shrink-to-fit.
 export const DISCARD_FIELD_PX: Record<TileScale, { width: number; height: number }> = {
-  normal: { width: 65, height: 75.2 },
-  large: { width: 65, height: 75.2 },
+  normal: { width: 66, height: 76.2 },
+  large: { width: 66, height: 76.2 },
 }
 // Below this, a discard/seat-line tile is no longer worth calling
 // "compact" — a floor of last resort for extreme narrow designWidths, not
@@ -240,8 +240,8 @@ export const DISCARD_FIELD_PX: Record<TileScale, { width: number; height: number
 export const DISCARD_FIELD_WIDTH_FLOOR = 28
 
 const DISCARD_FIELD_SIZE: Record<TileScale, string> = {
-  normal: 'h-[75.2px] w-[65px]',
-  large: 'h-[75.2px] w-[65px]',
+  normal: 'h-[76.2px] w-[66px]',
+  large: 'h-[76.2px] w-[66px]',
 }
 
 export function discardFieldTileClassName(

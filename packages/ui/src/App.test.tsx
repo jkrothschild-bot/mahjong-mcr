@@ -1,10 +1,38 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { typeIdOfInstance } from '@mahjong-mcr/engine'
-import App from './App'
+import { MemoryRouter } from 'react-router-dom'
+import { drawableRemaining, typeIdOfInstance } from '@mahjong-mcr/engine'
+import App, { type AppProps } from './App'
 import { soundEffectsPlayer } from './audio/soundEffects.js'
 import { sortByMode } from './hand/handOrder.js'
 import { initLoopState, type LoopState } from './game/useGameLoop.js'
+import type { AuthService } from './auth/AuthService.js'
+import { AuthProvider } from './auth/AuthContext.js'
+import { CurrentUserRoleProvider } from './auth/CurrentUserRoleContext.js'
+import type { AppRole } from './auth/UserRoleService.js'
+
+const AUTH_USER = { id: 'user-1', email: 'player@example.com', displayName: 'Player Name' }
+
+function authenticatedService(): AuthService {
+  return {
+    configured: true,
+    getCurrentUser: vi.fn(async () => AUTH_USER),
+    signUp: vi.fn(), signIn: vi.fn(), signOut: vi.fn(), resetPassword: vi.fn(),
+    updatePassword: vi.fn(), updateAccount: vi.fn(), subscribe: vi.fn(() => () => {}),
+  }
+}
+
+function renderAppForRole(role: AppRole, props: Partial<AppProps> = {}) {
+  return render(
+    <MemoryRouter>
+      <AuthProvider service={authenticatedService()}>
+        <CurrentUserRoleProvider service={{ getRole: vi.fn(async () => role) }}>
+          <App matchSeed={42} {...props} />
+        </CurrentUserRoleProvider>
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+}
 
 describe('App', () => {
   it('cancels queued speech when gameplay unmounts', () => {
@@ -18,9 +46,12 @@ describe('App', () => {
     cancelSpeech.mockRestore()
   })
 
-  it('temporarily toggles a full-board occupancy preview', () => {
-    render(<App matchSeed={42} />)
-    const preview = screen.getByRole('button', { name: 'Preview full board' })
+  it('lets an administrator temporarily toggle a full-board occupancy preview', async () => {
+    renderAppForRole('admin')
+    const preview = await screen.findByRole('button', { name: 'Preview full board' })
+    fireEvent.focus(preview)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Show the full board, including tiles that are normally hidden.')
+    fireEvent.blur(preview)
     fireEvent.click(preview)
     expect(screen.getByRole('button', { name: 'Exit full board' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByTestId('game-board')).toHaveAttribute('data-shared-layout', 'disabled')
@@ -36,6 +67,45 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Preview full board' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByTestId('game-board')).toHaveAttribute('data-shared-layout', 'enabled')
   })
+
+  it('does not expose full-board preview to an ordinary authenticated user', async () => {
+    renderAppForRole('user')
+    await waitFor(() => expect(screen.getByText('MCR Mahjong Mentor')).toBeInTheDocument())
+    expect(screen.queryByRole('button', { name: /full board/i })).not.toBeInTheDocument()
+  })
+
+  it('does not expose full-board preview to a guest', () => {
+    render(<App matchSeed={42} />)
+    expect(screen.queryByRole('button', { name: /full board/i })).not.toBeInTheDocument()
+  })
+
+  it('clearly identifies Practice and keeps its Hint completion-focused', () => {
+    render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'learning' }} />)
+    expect(screen.getByText('Practice · No 8-point minimum')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Hint' }))
+    expect(screen.queryByRole('tab', { name: 'Scoring Opportunities' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Hand plan' }))
+    expect(screen.getByText(/make four groups and a pair/i)).toBeInTheDocument()
+  })
+
+  it('keeps Sort and the first-discard instructions in Practice without strategic assistance', () => {
+    render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'none' }} />)
+
+    expect(screen.getByRole('button', { name: 'Sort hand' })).toBeInTheDocument()
+    const instructions = screen.getByTestId('discard-hint')
+    expect(instructions).toHaveTextContent(/Double-click a tile, or drag it to the discard area/i)
+    expect(instructions).toHaveTextContent(/Drag tiles left or right within your hand/i)
+    expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
+  })
+
+  it('hides MCR Scoring Basics from Practice Help', () => {
+    render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'learning' }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }))
+    const menu = screen.getByRole('dialog', { name: 'Help' })
+    expect(within(menu).getByRole('button', { name: 'Controls & Navigation' })).toBeInTheDocument()
+    expect(within(menu).getByRole('button', { name: 'How to Play' })).toBeInTheDocument()
+    expect(within(menu).queryByRole('button', { name: 'MCR Scoring Basics' })).not.toBeInTheDocument()
+  })
   it('renders the header and all four seats', () => {
     render(<App matchSeed={42} />)
 
@@ -47,12 +117,154 @@ describe('App', () => {
     }
   })
 
+  it('provides beginner explanations for the top game controls on keyboard focus', () => {
+    render(<App matchSeed={42} />)
+    const cases = [
+      ['Home', 'Return to the home page.'],
+      ['Tile counts', 'See how many of each tile are already visible on the board.'],
+      ['Hint', 'See your recommended next move, how to build towards 8 points, which tiles are safer to discard, and a plan for your hand.'],
+      ['Fan encyclopedia', 'Learn about MCR scoring patterns and how many points each one is worth.'],
+      ['Replay', 'Review the game move by move.'],
+      ['Export', 'Copy the current position for sharing or later review.'],
+      ['Stats', 'View your game results and playing statistics.'],
+      ['Settings', 'Change bot speed and sound settings.'],
+      ['Restart', 'End the current game and start again from the beginning.'],
+    ] as const
+
+    for (const [name, explanation] of cases) {
+      const control = screen.getByRole('button', { name })
+      fireEvent.focus(control)
+      expect(screen.getByRole('tooltip')).toHaveTextContent(explanation)
+      expect(control).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id)
+      fireEvent.blur(control)
+    }
+  })
+
+  it('opens and dismisses contextual board help from the accessible Help control', () => {
+    render(<App matchSeed={42} />)
+    const help = screen.getByRole('button', { name: 'How to play' })
+    expect(help).toHaveTextContent('?')
+
+    fireEvent.focus(help)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('How to play')
+    fireEvent.blur(help)
+    fireEvent.click(help)
+    const menu = screen.getByRole('dialog', { name: 'Help' })
+    expect(within(menu).getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Close',
+      'Controls & Navigation',
+      'How to Play',
+      'MCR Scoring Basics',
+    ])
+    fireEvent.click(within(menu).getByRole('button', { name: 'Controls & Navigation' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'How to play' })
+    expect(dialog).toHaveTextContent('Playing your hand')
+    expect(dialog).toHaveTextContent('Double-click a tile, or drag it to the discard area.')
+    expect(dialog).toHaveTextContent('Drag tiles left or right within your hand.')
+    expect(dialog).toHaveTextContent('You can also drag a tile here to discard it.')
+    expect(dialog).toHaveTextContent('Available claims appear here when another player discards a tile you can use.')
+
+    fireEvent.click(help)
+    expect(screen.queryByRole('dialog', { name: 'How to play' })).not.toBeInTheDocument()
+
+    fireEvent.click(help)
+    fireEvent.click(screen.getByRole('button', { name: 'Controls & Navigation' }))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'How to play' })).not.toBeInTheDocument()
+  })
+
+  it('restores normal hand interaction after board help is dismissed', () => {
+    render(<App matchSeed={42} />)
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Controls & Navigation' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Got it' }))
+
+    const hand = screen.getByRole('list', { name: 'Your hand' })
+    fireEvent.doubleClick(hand.querySelector('[role="listitem"]')!)
+    expect(screen.getByRole('list', { name: 'You discards' }).querySelectorAll('[role="listitem"]')).toHaveLength(1)
+  })
+
+  it('reopens the beginner guide and navigates the MCR scoring guide without changing the game', () => {
+    render(<App matchSeed={42} />)
+    const wallBefore = screen.getByTestId('wall-count').textContent
+    const handBefore = screen.getByRole('list', { name: 'Your hand' }).textContent
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }))
+    fireEvent.click(screen.getByRole('button', { name: 'How to Play' }))
+    expect(screen.getByRole('heading', { name: 'The Goal of Mahjong' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }))
+    fireEvent.click(screen.getByRole('button', { name: 'MCR Scoring Basics' }))
+    const guide = screen.getByRole('dialog', { name: 'MCR Scoring Basics' })
+    expect(within(guide).getByRole('heading', { name: 'Getting to 8 Points' })).toBeInTheDocument()
+    expect(within(guide).getByRole('button', { name: 'Previous' })).toBeDisabled()
+    fireEvent.click(within(guide).getByRole('button', { name: 'Next' }))
+    expect(within(guide).getByRole('heading', { name: 'Patterns That Get You to 8' })).toBeInTheDocument()
+    expect(guide).toHaveTextContent('Mixed Triple Chow')
+    fireEvent.click(within(guide).getByRole('button', { name: 'Previous' }))
+    expect(within(guide).getByRole('heading', { name: 'Getting to 8 Points' })).toBeInTheDocument()
+    fireEvent.click(within(guide).getByRole('button', { name: '‹ Back' }))
+    expect(screen.getByRole('dialog', { name: 'Help' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'MCR Scoring Basics' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog', { name: 'MCR Scoring Basics' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('wall-count')).toHaveTextContent(wallBefore!)
+    expect(screen.getByRole('list', { name: 'Your hand' })).toHaveTextContent(handBefore!)
+  })
+
+  it('opens the existing Hint from the final scoring-guide page', () => {
+    render(<App matchSeed={42} />)
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }))
+    fireEvent.click(screen.getByRole('button', { name: 'MCR Scoring Basics' }))
+    const guide = screen.getByRole('dialog', { name: 'MCR Scoring Basics' })
+    for (let page = 1; page < 5; page++) fireEvent.click(within(guide).getByRole('button', { name: 'Next' }))
+    expect(within(guide).getByRole('heading', { name: 'What Should I Aim For?' })).toBeInTheDocument()
+    fireEvent.click(within(guide).getByRole('button', { name: 'Show me my Hint' }))
+    expect(screen.queryByRole('dialog', { name: 'MCR Scoring Basics' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Hand Coach' })).toBeInTheDocument()
+  })
+
+  it('reports scoring completion only when the final guide page is viewed', () => {
+    const onScoringBasicsComplete = vi.fn()
+    render(<App matchSeed={42} onScoringBasicsComplete={onScoringBasicsComplete} />)
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }))
+    fireEvent.click(screen.getByRole('button', { name: 'MCR Scoring Basics' }))
+    const guide = screen.getByRole('dialog', { name: 'MCR Scoring Basics' })
+    expect(onScoringBasicsComplete).not.toHaveBeenCalled()
+    for (let page = 1; page < 5; page++) fireEvent.click(within(guide).getByRole('button', { name: 'Next' }))
+    expect(onScoringBasicsComplete).toHaveBeenCalledOnce()
+    fireEvent.click(within(guide).getByRole('button', { name: 'Previous' }))
+    fireEvent.click(within(guide).getByRole('button', { name: 'Next' }))
+    expect(onScoringBasicsComplete).toHaveBeenCalledOnce()
+  })
+
+  it('renders a fresh game directly as the authoritative completed post-deal board', () => {
+    render(<App matchSeed={42} />)
+    const reference = initLoopState(42).gameState
+    const board = screen.getByTestId('game-board')
+
+    expect(board).not.toHaveAttribute('data-initial-deal')
+    expect(board).not.toHaveAttribute('aria-busy')
+    expect(screen.getByRole('list', { name: 'Your hand' }).querySelectorAll('[data-testid^="hand-tile-"]')).toHaveLength(14)
+    for (const seat of [1, 2, 3]) {
+      expect(screen.getByTestId(`seat-${seat}`).querySelectorAll(`[data-testid^="seat-${seat}-back-"]`)).toHaveLength(13)
+    }
+    const remaining = drawableRemaining(reference.wall)
+    expect(screen.getByTestId('wall-count')).toHaveTextContent(String(remaining))
+    expect(board.querySelectorAll('[data-wall-layer]')).toHaveLength(remaining)
+    expect(reference.currentSeat).toBe(reference.dealerSeat)
+    expect(reference.phase).toBe('awaitingDiscard')
+  })
+
   it('sends the current match snapshot through the explicit Home control', async () => {
     const onHome = vi.fn(async (_snapshot: LoopState) => {})
     render(<App matchSeed={42} onHome={onHome} />)
 
     const home = screen.getByRole('button', { name: 'Home' })
-    expect(home).toHaveAttribute('title', 'Home')
+    expect(home).toHaveAccessibleName('Home')
+    expect(home).toHaveAttribute('aria-describedby')
     expect(home).not.toHaveTextContent('Home')
     fireEvent.click(home)
     await waitFor(() => expect(onHome).toHaveBeenCalledOnce())
@@ -62,32 +274,26 @@ describe('App', () => {
     })
   })
 
-  it('shows an icon-only Logout control when authenticated navigation is provided', async () => {
+  it('shows the authenticated identity and save-aware sign out in the compact Account control', async () => {
     const onLogout = vi.fn(async (_snapshot: LoopState) => {})
-    render(<App matchSeed={42} onLogout={onLogout} />)
+    renderAppForRole('user', { onLogout })
 
-    const logout = screen.getByRole('button', { name: 'Log out' })
-    expect(logout).toHaveAttribute('title', 'Log out')
-    expect(logout).not.toHaveTextContent('Log out')
-    fireEvent.click(logout)
+    const account = await screen.findByRole('button', { name: 'Account' })
+    fireEvent.click(account)
+    expect(screen.getByRole('menu')).toHaveTextContent('Player Name')
+    expect(screen.getByRole('menu')).toHaveTextContent('player@example.com')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     await waitFor(() => expect(onLogout).toHaveBeenCalledOnce())
     expect(onLogout.mock.calls[0]![0]).toMatchObject({ matchState: { matchSeed: 42, matchHandNumber: 1 } })
   })
 
-  // The fan tracker and waits used to render in flow beneath the board, and
-  // appeared the moment they had something to report — which changed
-  // GameStage's leftover height, changed designWidth, and resized the whole
-  // board mid-hand. They are now behind the "Hand info" button. This asserts
-  // nothing puts them back in flow.
-  it('keeps the fan tracker and waits out of the page flow until Hand info is opened', () => {
+  it('removes Hand info while keeping Hint available and analysis out of the page flow', () => {
     render(<App matchSeed={42} />)
 
-    expect(screen.queryByRole('dialog', { name: 'Hand info' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hand info' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hint' })).toBeInTheDocument()
     expect(screen.queryByText('Locked in')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Ready hand — waits')).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Hand info' }))
-    expect(screen.getByRole('dialog', { name: 'Hand info' })).toBeInTheDocument()
   })
 
   // Found in live play: a player drew the tile completing Four Concealed
@@ -252,22 +458,22 @@ describe('App', () => {
     expect(screen.queryByRole('dialog', { name: 'Tile-count grid' })).not.toBeInTheDocument()
   })
 
-  it('opens and closes the Strategy Coach hint panel, on the Best move tab by default', () => {
+  it('opens and closes the Hand Coach hint panel, on the Hand Coach tab by default', () => {
     render(<App matchSeed={42} />)
 
     expect(screen.queryByTestId('hint-panel')).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: '8-point route' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Scoring Opportunities' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Hint' }))
     expect(screen.getByTestId('hint-panel')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Best move' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tab', { name: '8-point route' })).toHaveAttribute('aria-selected', 'false')
+    expect(screen.getByRole('tab', { name: 'Hand Coach' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Scoring Opportunities' })).toHaveAttribute('aria-selected', 'false')
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByTestId('hint-panel')).not.toBeInTheDocument()
   })
 
-  it('puts Strategy Coach in the foreground during a pending claim and restores the claim when it closes', () => {
+  it('puts Hand Coach in the foreground during a pending claim and restores the claim when it closes', () => {
     const initialSnapshot = initLoopState(42)
     const claimTile = initialSnapshot.gameState.wall.tiles[initialSnapshot.gameState.wall.frontIndex]!
     const pendingClaim = {
@@ -290,20 +496,23 @@ describe('App', () => {
 
     expect(screen.getByRole('dialog', { name: 'Claim this discard' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Hint' }))
-    expect(screen.getByRole('dialog', { name: 'Strategy Coach' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Hand Coach' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Claim this discard' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-    expect(screen.queryByRole('dialog', { name: 'Strategy Coach' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Hand Coach' })).not.toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Claim this discard' })).toBeInTheDocument()
   })
 
-  it('hides strategic assistance in Play Without Help while keeping legal discards playable', () => {
+  it('hides strategic assistance in Play Without Help while keeping the scoring reference and legal discards', () => {
     render(<App matchSeed={42} config={{ variant: 'mcr', mode: 'solo', assistance: 'none' }} />)
     expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Hand info' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tile counts' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Fan encyclopedia' })).not.toBeInTheDocument()
+    const encyclopedia = screen.getByRole('button', { name: 'Fan encyclopedia' })
+    fireEvent.click(encyclopedia)
+    expect(screen.getByRole('dialog', { name: 'Fan encyclopedia' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     const hand = screen.getByRole('list', { name: 'Your hand' })
     fireEvent.doubleClick(hand.querySelector('[role="listitem"]')!)
     expect(screen.getByRole('list', { name: 'You discards' }).querySelectorAll('[role="listitem"]')).toHaveLength(1)

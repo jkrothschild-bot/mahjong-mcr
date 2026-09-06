@@ -23,7 +23,7 @@ describe('FanEncyclopedia', () => {
     expect(screen.getByTestId('encyclopedia-fan-59')).toBeInTheDocument()
   })
 
-  it('stacks above the movable Strategy Coach window', () => {
+  it('stacks above the movable Hand Coach window', () => {
     render(<FanEncyclopedia onClose={() => {}} initialFanId={49} />)
     expect(screen.getByRole('dialog', { name: 'Fan encyclopedia' }).parentElement).toHaveClass('z-[80]')
   })
@@ -33,5 +33,22 @@ describe('FanEncyclopedia', () => {
     render(<FanEncyclopedia onClose={onClose} />)
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('opens the compact cheat sheet without losing encyclopedia selection or state', () => {
+    const onClose = vi.fn()
+    render(<FanEncyclopedia onClose={onClose} initialFanId={59} />)
+    const search = screen.getByRole('textbox', { name: 'Search fans' })
+    expect(search).toHaveValue('Dragon Pung')
+
+    fireEvent.click(screen.getByRole('button', { name: '81-Fan Cheat Sheet' }))
+    expect(screen.getByRole('dialog', { name: 'MCR 81-Fan Cheat Sheet' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close 81-Fan Cheat Sheet' }))
+
+    expect(screen.queryByRole('dialog', { name: 'MCR 81-Fan Cheat Sheet' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Fan encyclopedia' })).toBeInTheDocument()
+    expect(search).toHaveValue('Dragon Pung')
+    expect(screen.getByTestId('encyclopedia-fan-59')).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
   })
 })

@@ -8,8 +8,8 @@
 // resized the entire board mid-hand — smaller tiles, re-laid-out discard
 // field — at exactly the moment a fan locked in or the hand became ready.
 //
-// The panels now live in HandInfoPanel.tsx, opened on demand from App.tsx's
-// "Hand info" button, where they cost no layout at all.
+// The still-useful ready-hand waits now live inside the fixed-position
+// Hand Coach's Hand Plan tab, where they cost no board layout.
 //
 // The general rule this is an instance of: nothing in Board.tsx's flex column
 // may change height at runtime. If you need to surface something new, put it

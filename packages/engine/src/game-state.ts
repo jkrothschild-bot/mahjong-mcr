@@ -40,7 +40,12 @@ export interface HandResult {
   loserSeat?: Seat
 }
 
+export type GameRulesMode = 'mcr' | 'practice'
+
 export interface GameState {
+  // Optional only for backward compatibility with legacy replays/snapshots;
+  // every newly-created game records its rules mode explicitly.
+  rulesMode?: GameRulesMode
   seed: number
   handNumber: number
   prevailingWind: Wind
@@ -67,6 +72,7 @@ export function seatWindFor(seat: Seat, dealerSeat: Seat): Wind {
 }
 
 export interface StartHandParams {
+  rulesMode?: GameRulesMode
   seed: number
   handNumber: number
   prevailingWind: Wind
@@ -168,7 +174,7 @@ export function performInitialDeal(initialWall: Wall, dealerSeat: Seat): Initial
 // just used by startHand below) so scenario.ts's practice-mode hand builder
 // can deal from a purpose-built wall without duplicating this operation.
 export function dealHandFromWall(wall: Wall, params: StartHandParams): GameState {
-  const { seed, handNumber, prevailingWind, dealerSeat } = params
+  const { seed, handNumber, prevailingWind, dealerSeat, rulesMode } = params
   const dealt = performInitialDeal(wall, dealerSeat)
   wall = dealt.wall
   const { hands, dealtHandsForLog } = dealt
@@ -186,6 +192,7 @@ export function dealHandFromWall(wall: Wall, params: StartHandParams): GameState
   const dealAction: Action = { seq: 0, seat: dealerSeat, type: 'deal', hands: dealtHandsForLog }
 
   return {
+    ...(rulesMode ? { rulesMode } : {}),
     seed,
     handNumber,
     prevailingWind,

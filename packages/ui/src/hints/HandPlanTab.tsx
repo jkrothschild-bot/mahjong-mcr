@@ -1,9 +1,11 @@
 import { computeHandPlan, FAN_REGISTRY, type Hand, type Wind } from '@mahjong-mcr/engine'
+import { WaitsPanel } from '../hand/WaitsPanel.js'
 
 export interface HandPlanTabProps {
   hand: Hand
   prevailingWind: Wind
   seatWind: Wind
+  rulesMode?: 'mcr' | 'practice'
 }
 
 const SHAPE_LABEL: Record<'standard' | 'sevenPairs' | 'thirteenOrphans', string> = {
@@ -35,7 +37,7 @@ function outsWord(n: number): string {
 // 5-shanten by Standard is a 1-shanten gap, still within
 // VIABLE_ROUTE_SHANTEN_MARGIN, so BOTH stay listed and no route is named
 // primary (plan.primaryRoute is null in that case; see hints.ts).
-export function HandPlanTab({ hand, prevailingWind, seatWind }: HandPlanTabProps) {
+export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' }: HandPlanTabProps) {
   const plan = computeHandPlan(hand, { prevailingWind, seatWind })
 
   return (
@@ -44,10 +46,10 @@ export function HandPlanTab({ hand, prevailingWind, seatWind }: HandPlanTabProps
         <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Current shape</span>
         <p className="text-sm text-neutral-100">
           {shantenLabel(plan.shanten.shanten)}
-          {plan.primaryRoute && ` — primary route: ${SHAPE_LABEL[plan.primaryRoute]}`}
+          {rulesMode === 'practice' ? ' — make four groups and a pair' : plan.primaryRoute && ` — primary route: ${SHAPE_LABEL[plan.primaryRoute]}`}
         </p>
         <ul role="list" aria-label="Route table" className="flex flex-col gap-0.5 text-sm">
-          {plan.routes.map((route) => (
+          {plan.routes.filter((route) => rulesMode === 'mcr' || route.shape === 'standard').map((route) => (
             <li
               key={route.shape}
               role="listitem"
@@ -66,7 +68,7 @@ export function HandPlanTab({ hand, prevailingWind, seatWind }: HandPlanTabProps
         </ul>
       </div>
 
-      {plan.lockedInFans.length > 0 && (
+      {rulesMode === 'mcr' && plan.lockedInFans.length > 0 && (
         <div>
           <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Locked in</span>
           <ul role="list" aria-label="Locked-in fans" className="flex flex-col gap-0.5 text-sm">
@@ -85,6 +87,8 @@ export function HandPlanTab({ hand, prevailingWind, seatWind }: HandPlanTabProps
           </ul>
         </div>
       )}
+
+      <WaitsPanel hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} />
     </div>
   )
 }

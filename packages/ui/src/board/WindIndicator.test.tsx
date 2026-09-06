@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { startMatch } from '@mahjong-mcr/engine'
 import { WindIndicator } from './WindIndicator.js'
@@ -10,5 +10,7 @@ describe('WindIndicator', () => {
     expect(screen.getByTestId('wind-indicator')).toHaveTextContent('Prevalent Wind: East')
     expect(screen.getByTestId('wind-indicator')).toHaveTextContent('Round Hand 2/4')
     expect(screen.getByTestId('wind-indicator')).toHaveTextContent('Match 2/16')
+    fireEvent.focus(screen.getByTestId('wind-indicator'))
+    expect(screen.getByRole('tooltip')).toHaveTextContent('The wind for the current round. It can affect how some hands are scored.')
   })
 })

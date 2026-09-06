@@ -191,6 +191,7 @@ describe('Seat', () => {
       const hint = screen.getByTestId('discard-hint')
       expect(hint).toBeInTheDocument()
       expect(hint.closest('.absolute')).toHaveClass('z-30', 'pointer-events-none')
+      expect(screen.getByRole('button', { name: 'Sort hand' }).closest('.absolute')).toHaveClass('z-30')
     })
 
     it('is gone once the player has discarded', () => {

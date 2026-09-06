@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyMove, legalMoves } from './moves.js'
-import { seatWindFor, type GamePhase, type GameState, type PlayerState } from './game-state.js'
+import { seatWindFor, type GamePhase, type GameRulesMode, type GameState, type PlayerState } from './game-state.js'
 import { emptyHand, type Hand } from './hand.js'
 import type { Meld, Seat } from './meld.js'
 import { buildWall } from './wall.js'
@@ -19,7 +19,7 @@ function handWith(concealedTiles: number[], melds: Meld[] = []): Hand {
   return { ...emptyHand(), concealedTiles, melds }
 }
 
-function baseState(hands: [Hand, Hand, Hand, Hand], opts: { currentSeat?: Seat; phase?: GamePhase } = {}): GameState {
+function baseState(hands: [Hand, Hand, Hand, Hand], opts: { currentSeat?: Seat; phase?: GamePhase; rulesMode?: GameRulesMode } = {}): GameState {
   const players = hands.map(
     (hand, seat): PlayerState => ({
       seat: seat as Seat,
@@ -31,6 +31,7 @@ function baseState(hands: [Hand, Hand, Hand, Hand], opts: { currentSeat?: Seat; 
   ) as [PlayerState, PlayerState, PlayerState, PlayerState]
 
   return {
+    ...(opts.rulesMode ? { rulesMode: opts.rulesMode } : {}),
     seed: 1,
     handNumber: 1,
     prevailingWind: 'east',
@@ -250,5 +251,58 @@ describe('8-point win-legality minimum (§3.9.1.1)', () => {
     state = applyMove(state, 2, { kind: 'pung' })
     expect(state.phase).toBe('awaitingDiscard')
     expect(state.currentSeat).toBe(2)
+  })
+})
+
+describe('Practice Mahjong win rules', () => {
+  function underEightStandardHand(): { tiles: number[]; winningTile: number } {
+    const winningTile = idsFor('C5', 1)[0]!
+    return {
+      winningTile,
+      tiles: [
+        ...idsFor('C3', 1), ...idsFor('C4', 1), winningTile,
+        ...idsFor('D4', 1), ...idsFor('D5', 1), ...idsFor('D6', 1),
+        ...idsFor('B7', 1), ...idsFor('B8', 1), ...idsFor('B9', 1),
+        ...idsFor('DW', 3), ...idsFor('C9', 2),
+      ],
+    }
+  }
+
+  it('allows a sub-8 standard hand in Practice but not MCR', () => {
+    const { tiles, winningTile } = underEightStandardHand()
+    const hands: [Hand, Hand, Hand, Hand] = [handWith(tiles), handWith([]), handWith([]), handWith([])]
+    const practice = { ...baseState(hands, { rulesMode: 'practice' }), lastDrawnTile: winningTile }
+    const mcr = { ...baseState(hands, { rulesMode: 'mcr' }), lastDrawnTile: winningTile }
+    expect(legalMoves(practice, 0).some((move) => move.kind === 'selfDrawWin')).toBe(true)
+    expect(legalMoves(mcr, 0).some((move) => move.kind === 'selfDrawWin')).toBe(false)
+    expect(applyMove(practice, 0, { kind: 'selfDrawWin' }).result?.outcome).toBe('win')
+  })
+
+  it('allows an 8+ standard hand in both modes', () => {
+    const winningTile = idsFor('C5', 1)[0]!
+    const hands: [Hand, Hand, Hand, Hand] = [handWith([...tenpaiWaitingOnC5(), winningTile]), handWith([]), handWith([]), handWith([])]
+    for (const rulesMode of ['practice', 'mcr'] as const) {
+      const state = { ...baseState(hands, { rulesMode }), lastDrawnTile: winningTile }
+      expect(legalMoves(state, 0).some((move) => move.kind === 'selfDrawWin')).toBe(true)
+    }
+  })
+
+  it.each([
+    ['Seven Pairs', ['C1', 'C1', 'C2', 'C2', 'D3', 'D3', 'D4', 'D4', 'B5', 'B5', 'B6', 'B6', 'WE', 'WE']],
+    ['Thirteen Orphans', ['C1', 'C9', 'D1', 'D9', 'B1', 'B9', 'WE', 'WS', 'WW', 'WN', 'DR', 'DG', 'DW', 'WE']],
+  ] as const)('does not recognise %s as a Practice win', (_name, types) => {
+    const tiles = types.flatMap((type, index) => idsFor(type, types.slice(0, index).filter((seen) => seen === type).length + 1).slice(-1))
+    const winningTile = tiles[tiles.length - 1]!
+    const hands: [Hand, Hand, Hand, Hand] = [handWith(tiles), handWith([]), handWith([]), handWith([])]
+    const practice = { ...baseState(hands, { rulesMode: 'practice' }), lastDrawnTile: winningTile }
+    const mcr = { ...baseState(hands, { rulesMode: 'mcr' }), lastDrawnTile: winningTile }
+    expect(legalMoves(practice, 0).some((move) => move.kind === 'selfDrawWin')).toBe(false)
+    expect(legalMoves(mcr, 0).some((move) => move.kind === 'selfDrawWin')).toBe(true)
+  })
+
+  it('allows a standard four-pung All Honors hand in Practice', () => {
+    const tiles = [...idsFor('WE', 3), ...idsFor('WS', 3), ...idsFor('DR', 3), ...idsFor('DG', 3), ...idsFor('DW', 2)]
+    const state = { ...baseState([handWith(tiles), handWith([]), handWith([]), handWith([])], { rulesMode: 'practice' }), lastDrawnTile: tiles[tiles.length - 1] }
+    expect(legalMoves(state, 0).some((move) => move.kind === 'selfDrawWin')).toBe(true)
   })
 })

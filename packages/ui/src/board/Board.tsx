@@ -23,7 +23,6 @@ import { SharedLayoutEnabledContext } from '../stage/Positioned.js'
 import type { SeatRole } from '../stage/stageLayout.js'
 import { GameEventAnnouncement } from '../game/GameEventAnnouncement.js'
 import { useGameEventPresentation } from '../game/useGameEventPresentation.js'
-import type { InitialDealFrame } from '../game/initialDealPresentation.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
 import { DiscardField } from './DiscardField.js'
 import { Seat } from './Seat.js'
@@ -33,8 +32,8 @@ import { computeUnseenCounts } from './unseenCounts.js'
 import { WallCounter } from './WallCounter.js'
 import { WallRing } from './WallRing.js'
 import { WindIndicator } from './WindIndicator.js'
-import { InitialDealHands } from './InitialDealHands.js'
 import { WallDrawMotionProvider } from './WallDrawMotion.js'
+import { BoardHelpOverlay } from '../help/BoardHelpOverlay.js'
 
 export interface BoardProps {
   state: GameState
@@ -63,13 +62,17 @@ export interface BoardProps {
   // Optional: ReplayView doesn't carry the latch and shouldn't
   // need to stub it.
   showDiscardHint?: boolean
+  showBoardHelp?: boolean
+  onDismissBoardHelp?: () => void
   // Synthetic occupancy previews reuse tile ids, so their tile positions
   // cannot safely participate in Motion's shared-layout registry.
   enableSharedLayout?: boolean
-  // Present only during a fresh-hand deal. Its wall/hands are deterministic
-  // projections of performInitialDeal; authoritative GameState remains
-  // untouched and resumed games omit this prop entirely.
-  initialDealFrame?: InitialDealFrame
+  // NOTE: there is deliberately no initial-deal presentation prop here. The
+  // engine completes the authoritative deal (dealer order, primary draws,
+  // flowers, replacement draws) before anything renders, and Board renders
+  // that completed state directly — see docs/product-learning-strategy.md §9.
+  // Reintroducing an intermediate deal frame reintroduces the full-wall flash
+  // that App.test.tsx and packages/ui/e2e/product-shell.spec.ts guard against.
 }
 
 // Physical seat position never changes hand-to-hand (unlike wind labels,
@@ -96,8 +99,9 @@ export function Board({
   selectedTypeId,
   onInspectTile,
   showDiscardHint,
+  showBoardHelp = false,
+  onDismissBoardHelp,
   enableSharedLayout = true,
-  initialDealFrame,
 }: BoardProps) {
   const { soundEffects } = useSettingsContext()
   const { announcement, recentMeldId } = useGameEventPresentation(state, soundEffects)
@@ -145,6 +149,13 @@ export function Board({
   // Marked for discard and self-draw wins (both render the tile in the
   // winner's hand); never for robKong (its tile isn't rendered there).
   const markedWinningTile = winInfo && winInfo.winMethod !== 'robKong' ? winInfo.winningTile : null
+  // Coordinate the side holders against the larger flower demand. Each
+  // SeatLine still renders its own real flowers; this shared demand only
+  // keeps the whole-holder fallback vertically symmetric.
+  const sideHolderFlowerDemand = Math.max(
+    state.players[((HUMAN_SEAT + 1) % 4) as SeatId].hand.flowers.length,
+    state.players[((HUMAN_SEAT + 3) % 4) as SeatId].hand.flowers.length,
+  )
 
   // Reveal-time display order per seat (revealOrder.ts): the winner's hand in
   // the groups it was actually won with, everyone else suit-sorted so 13
@@ -253,13 +264,11 @@ export function Board({
     <div
       data-testid="game-board"
       data-shared-layout={enableSharedLayout ? 'enabled' : 'disabled'}
-      data-initial-deal={initialDealFrame ? initialDealFrame.phase : undefined}
-      aria-busy={initialDealFrame ? 'true' : undefined}
       className="flex w-full min-h-0 flex-1 flex-col items-center gap-1"
     >
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <WindIndicator matchState={matchState} />
-        <WallCounter wall={initialDealFrame?.wall ?? state.wall} />
+        <WallCounter wall={state.wall} />
         <TileInspector selectedTypeId={selectedTypeId} unseenCounts={unseenCounts} />
         {/* Moved down here (was its own full-width row above <main> in
             App.tsx) to reclaim a whole row of page height for GameStage's
@@ -287,11 +296,10 @@ export function Board({
             wall={state.wall}
             dealerSeat={state.dealerSeat}
             handKey={`${state.seed}:${state.handNumber}`}
-            enabled={enableSharedLayout && !initialDealFrame}
+            enabled={enableSharedLayout}
           >
             <TableSurface />
-            <WallRing wall={initialDealFrame?.wall ?? state.wall} dealerSeat={state.dealerSeat} />
-            {initialDealFrame ? <InitialDealHands frame={initialDealFrame} /> : <>
+            <WallRing wall={state.wall} dealerSeat={state.dealerSeat} />
             <DiscardField
               state={state}
               selectedTypeId={selectedTypeId ?? undefined}
@@ -333,22 +341,23 @@ export function Board({
                   }
                   revealWinningTileId={winInfo && player.seat === winInfo.winnerSeat ? markedWinningTile : undefined}
                   recentMeldId={recentMeldId ?? undefined}
+                  sideHolderFlowerDemand={role === 'west' || role === 'east' ? sideHolderFlowerDemand : undefined}
                 />
               )
             })}
-            </>}
+            {showBoardHelp && onDismissBoardHelp && <BoardHelpOverlay onDismiss={onDismissBoardHelp} />}
           </WallDrawMotionProvider>
         </GameStage>
       </DndContext>
 
-      {/* Nothing else goes in this flex column. HudBar (the fan tracker +
-          waits panels) used to live here and was removed deliberately: both
+      {/* Nothing else goes in this flex column. HudBar used to render analysis
+          panels here and was removed deliberately: those panels
           panels render nothing until they have something to report and then
           appear at ~150px, which changed GameStage's own leftover height,
           which changed designWidth, which resized the whole board mid-hand.
-          They're now on demand in HandInfoPanel (App.tsx's "Hand info"
-          button). Anything added below the stage reintroduces that bug —
-          put it in a modal instead. */}
+          Analysis is now on demand in the fixed-position Hand Coach.
+          Anything added below the stage reintroduces that bug — put it in
+          an overlay instead. */}
     </div>
     </SharedLayoutEnabledContext.Provider>
   )

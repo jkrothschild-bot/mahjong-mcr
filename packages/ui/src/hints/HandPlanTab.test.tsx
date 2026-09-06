@@ -60,6 +60,22 @@ describe('HandPlanTab', () => {
     expect(screen.queryByText(/8-point minimum/)).not.toBeInTheDocument()
   })
 
+  it('preserves exact ready-hand waits and their scores inside Hint', () => {
+    const hand = handWith([
+      ...idsFor('C3', 1), ...idsFor('C4', 1),
+      ...idsFor('D4', 1), ...idsFor('D5', 1), ...idsFor('D6', 1),
+      ...idsFor('B7', 1), ...idsFor('B8', 1), ...idsFor('B9', 1),
+      ...idsFor('DW', 3), ...idsFor('C9', 2),
+    ])
+    render(<HandPlanTab hand={hand} prevailingWind="east" seatWind="east" />)
+
+    const waits = screen.getByRole('region', { name: 'Ready hand — waits' })
+    expect(waits).toHaveTextContent('2 Characters')
+    expect(waits).toHaveTextContent('5 Characters')
+    expect(waits).toHaveTextContent(/pts if claimed/)
+    expect(waits).toHaveTextContent(/pts if self-drawn/)
+  })
+
   // KICKOFF-phase10 gap fix, verbatim example from the task: a hand
   // 4-shanten by Seven Pairs and 5-shanten by Standard (the same live hand
   // hints.test.ts's kickoffLiveHand fixture uses) has only a 1-shanten gap

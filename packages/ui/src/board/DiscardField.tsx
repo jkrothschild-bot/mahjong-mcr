@@ -10,12 +10,14 @@ import { discardFieldTileClassName, DISCARD_FIELD_PX, DISCARD_FIELD_WIDTH_FLOOR 
 import { TileFaceContent } from '../tiles/TileFaceContent.js'
 
 const TILE_GAP = 4
+const DISCARD_INWARD_OFFSET = 12
+const DISCARD_ZONE_SOFT_CAPACITY = 25
 
 // A zone is sized for its 5x5 (25-tile) worst case, not the rare skewed
 // pile past that (table capacity 4x25=100 comfortably covers the 83-tile
 // rulebook ceiling; only a single very skewed seat can exceed 25 — KICKOFF-
 // phase7-board-rebuild.md's own "open point," resolved in favor of keeping
-// 67px over dropping to 61px for a no-overflow 30 capacity). Passing an
+// 66px over dropping to 61px for a no-overflow 30 capacity). Passing an
 // effectively unbounded height means
 // that rare 26th+ tile grows the block downward past its nominal 478px grid
 // height instead of uniformly shrinking every tile in the zone —
@@ -85,6 +87,45 @@ export function DiscardField({ state, selectedTypeId, onTileClick, omitTileId, l
   const { designWidth } = useStageMetrics()
   const regions = getBoardRegions(designWidth).discards
   const nominal = DISCARD_FIELD_PX[tileScale]
+  // Every river must use one physical tile size. Solving each zone
+  // independently made the broad north/human zones render larger tiles
+  // than the narrower west/east zones at common desktop widths. Besides
+  // looking like a different tile set, north's larger footprint made any
+  // emphasis read as though it intruded into the wall above it. Use the
+  // tightest zone's fit for all four seats; overflow remains additive
+  // because only width participates in this solve.
+  const sharedTileSize = ZONE_ORDER.reduce<{ width: number; height: number } | null>((smallest, zoneKey) => {
+    const { grid } = splitDiscardZone(regions[zoneKey])
+    const columns = zoneKey === 'you' || zoneKey === 'north' ? DISCARD_CENTER_GRID_COLUMNS : DISCARD_ZONE_GRID_COLUMNS
+    const candidate = fitGridTileWidth(
+      columns,
+      grid.width,
+      nominal.width,
+      nominal.height,
+      TILE_GAP,
+      DISCARD_FIELD_WIDTH_FLOOR,
+    )
+    return smallest == null || candidate.width < smallest.width ? candidate : smallest
+  }, null)!
+  // Shift only the three bot discard rivers toward the table centre. The
+  // horizontal offset is capped by the north/human grid's permanent side
+  // gutters at the full nine-column width, so even two completely full
+  // neighbouring rivers cannot overlap. This depends only on board width,
+  // never current discard count, and therefore cannot make existing tiles
+  // reflow as a river grows.
+  const centerGrid = splitDiscardZone(regions.north).grid
+  const fullCenterGridWidth = DISCARD_CENTER_GRID_COLUMNS * sharedTileSize.width
+    + (DISCARD_CENTER_GRID_COLUMNS - 1) * TILE_GAP
+  const sideInwardOffset = Math.min(
+    DISCARD_INWARD_OFFSET,
+    Math.max(0, (centerGrid.width - fullCenterGridWidth) / 2),
+  )
+  const fullNorthRows = Math.ceil(DISCARD_ZONE_SOFT_CAPACITY / DISCARD_CENTER_GRID_COLUMNS)
+  const fullNorthGridHeight = fullNorthRows * sharedTileSize.height + (fullNorthRows - 1) * TILE_GAP
+  const northDownOffset = Math.min(
+    DISCARD_INWARD_OFFSET,
+    Math.max(0, centerGrid.height - fullNorthGridHeight),
+  )
   // The discard drag target is the WHOLE shared field (all four zones —
   // west/you/north/east tile it completely, left to right, per
   // getBoardRegions), not just the "you" sub-zone: a hand tile dropped
@@ -129,14 +170,7 @@ export function DiscardField({ state, selectedTypeId, onTileClick, omitTileId, l
         const discards = omitTileId != null ? player.discards.filter((id) => id !== omitTileId) : player.discards
         const { grid } = splitDiscardZone(regions[zoneKey])
         const columns = zoneKey === 'you' || zoneKey === 'north' ? DISCARD_CENTER_GRID_COLUMNS : DISCARD_ZONE_GRID_COLUMNS
-        const { width: tileWidth, height: tileHeight } = fitGridTileWidth(
-          columns,
-          grid.width,
-          nominal.width,
-          nominal.height,
-          TILE_GAP,
-          DISCARD_FIELD_WIDTH_FLOOR,
-        )
+        const { width: tileWidth, height: tileHeight } = sharedTileSize
         const layout = computeGridPositions(
           discards.length,
           columns,
@@ -156,6 +190,13 @@ export function DiscardField({ state, selectedTypeId, onTileClick, omitTileId, l
             ? { ...grid, y: grid.y + grid.height - occupiedHeight, height: occupiedHeight }
             : grid
         const placed = placeGroup(layout, placementGrid, tileWidth, tileHeight)
+        const positionOffset = zoneKey === 'west'
+          ? { x: sideInwardOffset, y: 0 }
+          : zoneKey === 'east'
+            ? { x: -sideInwardOffset, y: 0 }
+            : zoneKey === 'north'
+              ? { x: 0, y: northDownOffset }
+              : { x: 0, y: 0 }
 
         return (
           <div key={zoneKey} data-testid={`discard-zone-${zoneKey}`}>
@@ -167,8 +208,8 @@ export function DiscardField({ state, selectedTypeId, onTileClick, omitTileId, l
                   <Positioned
                     key={id}
                     layoutId={String(id)}
-                    x={p.x}
-                    y={p.y}
+                    x={p.x + positionOffset.x}
+                    y={p.y + positionOffset.y}
                     naturalWidth={tileWidth}
                     naturalHeight={tileHeight}
                     scale={layout.scale}

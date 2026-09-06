@@ -86,6 +86,20 @@ describe('LandingPage state-aware actions', () => {
     expect(persistenceMocks.factory).toHaveBeenCalledWith(null)
   })
 
+  it('presents the four-stage beginner journey on the homepage', async () => {
+    renderHome(null)
+    await screen.findAllByRole('link', { name: 'Start Playing Free' })
+    expect(screen.getByText(/Learn the basics, practise real hands/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Practice without scoring' })).toBeInTheDocument()
+    const how = screen.getByRole('heading', { name: 'How it works' }).parentElement!
+    expect(within(how).getAllByRole('listitem').map((item) => within(item).getByRole('heading').textContent)).toEqual([
+      'Learn the basics',
+      'Practice a real hand',
+      'Learn how scoring works',
+      'Play full MCR',
+    ])
+  })
+
   it('shows Resume, Start New and the account prompt for a returning guest', async () => {
     persistenceMocks.guestLoad.mockResolvedValue(ACTIVE_GAME)
     renderHome(null)
@@ -100,7 +114,7 @@ describe('LandingPage state-aware actions', () => {
     expect((await screen.findAllByRole('link', { name: 'Start New Game' })).length).toBeGreaterThan(0)
     expect(screen.queryByRole('link', { name: 'Create Account' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Start Playing Free' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument()
     expect(persistenceMocks.factory).toHaveBeenCalledWith(USER.id)
   })
 
@@ -133,9 +147,10 @@ describe('LandingPage state-aware actions', () => {
     persistenceMocks.guestLoad.mockResolvedValue(ACTIVE_GAME)
     const authService = renderHome(USER)
     await screen.findAllByRole('link', { name: 'Start New Game' })
-    fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     await waitFor(() => expect(authService.signOut).toHaveBeenCalledOnce())
     expect((await screen.findAllByRole('link', { name: 'Resume Game' })).length).toBeGreaterThan(0)
-    expect(screen.queryByRole('link', { name: 'Account' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Account' })).not.toBeInTheDocument()
   })
 })

@@ -112,6 +112,12 @@ export interface SeatLineProps {
   region: Rect
   flowerRegion?: Rect
   flowerAxis?: 'horizontal' | 'vertical'
+  // Bottom edge the complete side holder must stay above when its flower
+  // tray wraps. Omitted for north and standalone uses.
+  flowerOverflowMaximumBottom?: number
+  // Shared west/east flower demand. This coordinates whole-holder movement
+  // without changing which flower tiles this seat actually renders.
+  synchronizedFlowerDemand?: number
   // 2 columns x 9 rows for west/east; one 18-tile row for north. Flowers
   // have their own compact region and do not participate in this solve.
   grid: { columns: number; rows: number; axis?: 'horizontal' | 'vertical'; rotation?: 90 | -90 }
@@ -201,6 +207,8 @@ export function SeatLine({
   region,
   flowerRegion = region,
   flowerAxis = 'horizontal',
+  flowerOverflowMaximumBottom,
+  synchronizedFlowerDemand,
   grid,
   revealConcealed,
   concealedOrder,
@@ -356,7 +364,86 @@ export function SeatLine({
         TILE_GAP,
         TILE_GAP,
       )
-  const flowerPlaced = placeGroup(flowerLayout, effectiveFlowerRegion, flowerSize.width, flowerSize.height)
+  let flowerPlaced = placeGroup(flowerLayout, effectiveFlowerRegion, flowerSize.width, flowerSize.height)
+
+  // A quarter-turned side flower's physical vertical footprint is its
+  // unrotated width. Re-space wrapped rows by that rendered footprint;
+  // retaining the portrait height as the row step left 11px of invisible
+  // air per row and needlessly pushed the eight-flower edge case downward.
+  // One-row layouts are unchanged. This helper is also used for the peer's
+  // shared flower demand below, without rendering any synthetic tiles.
+  const compactSideFlowerRows = (positions: typeof flowerPlaced, scale: number) => {
+    if (!rotated || northInlineFlowers || positions.length === 0) return positions
+    const rowYs = [...new Set(positions.map((p) => p.y))].sort((a, b) => a - b)
+    const firstRowY = rowYs[0]!
+    const renderedRowStep = flowerSize.width * scale + TILE_GAP
+    const rowIndex = new Map(rowYs.map((y, index) => [y, index]))
+    return positions.map((p) => ({ ...p, y: firstRowY + rowIndex.get(p.y)! * renderedRowStep }))
+  }
+  flowerPlaced = compactSideFlowerRows(flowerPlaced, flowerLayout.scale)
+
+  // One flower row (up to three in the current side tray) keeps its existing
+  // position. Once the solved layout wraps, first consume the empty gap
+  // above it by placing the flower block directly beneath the playing
+  // tiles. Only if the resulting complete holder would still cross the
+  // human holder's safe boundary do we move the COMPLETE side rack upward:
+  // playing tiles, melds, flowers, shelves and wood keep their sizes and
+  // ordering. Both decisions come from solved bounds, not a flower count.
+  const playingBottom = placed.length > 0
+    ? Math.max(...placed.map((p) => p.y + tileVisualHeight / 2))
+    : region.y
+  const closeFlowersToPlayingTiles = (positions: typeof flowerPlaced, holderHeight: number) => {
+    if (positions.length === 0) return positions
+    const currentFlowerTop = Math.min(...positions.map((p) => p.y - holderHeight / 2))
+    const gapClosingShift = Math.max(0, currentFlowerTop - (playingBottom + 1))
+    return positions.map((p) => ({ ...p, y: p.y - gapClosingShift }))
+  }
+
+  const actualFlowerHolderHeight = flowerSize.height * flowerLayout.scale
+  // Content-relative for every non-empty side tray, including the common
+  // one-row 1–3-flower state. Whole-holder movement below still requires a
+  // wrapped shared demand; closing the internal gap alone is enough here.
+  if (rotated && !northInlineFlowers && flowerPlaced.length > 0) {
+    flowerPlaced = closeFlowersToPlayingTiles(flowerPlaced, actualFlowerHolderHeight)
+  }
+
+  const sideRackUpShift = (() => {
+    if (!rotated || northInlineFlowers || flowerOverflowMaximumBottom === undefined) return 0
+    const alignmentDemand = Math.max(hand.flowers.length, synchronizedFlowerDemand ?? 0)
+    if (alignmentDemand === 0) return 0
+    const alignmentLayout = packGroupsMajor(
+      Array.from({ length: alignmentDemand }, () => 1),
+      flowerAxis,
+      effectiveFlowerRegion,
+      flowerSize.width,
+      flowerSize.height,
+      TILE_GAP,
+      TILE_GAP,
+      TILE_GAP,
+    )
+    if (alignmentLayout.naturalHeight <= flowerSize.height + 0.01) return 0
+    const alignmentHolderHeight = flowerSize.height * alignmentLayout.scale
+    let alignmentPlaced = placeGroup(alignmentLayout, effectiveFlowerRegion, flowerSize.width, flowerSize.height)
+    alignmentPlaced = compactSideFlowerRows(alignmentPlaced, alignmentLayout.scale)
+    alignmentPlaced = closeFlowersToPlayingTiles(alignmentPlaced, alignmentHolderHeight)
+
+    const flowerBottom = Math.max(...alignmentPlaced.map((p) => p.y + alignmentHolderHeight / 2))
+    const requiredShift = Math.max(0, Math.max(playingBottom, flowerBottom) + RACK_PAD - flowerOverflowMaximumBottom)
+    if (requiredShift === 0) return 0
+
+    const playingTop = placed.length > 0
+      ? Math.min(...placed.map((p) => p.y - tileVisualHeight / 2))
+      : Number.POSITIVE_INFINITY
+    const flowerTop = Math.min(...alignmentPlaced.map((p) => p.y - alignmentHolderHeight / 2))
+    const occupiedTop = Math.min(playingTop, flowerTop)
+    // Include the wooden padding in the canvas clamp: neither holder nor
+    // tile content may be traded for clipping at the top edge.
+    return Math.min(requiredShift, Math.max(0, occupiedTop - RACK_PAD))
+  })()
+  if (sideRackUpShift > 0) {
+    placed = placed.map((p) => ({ ...p, y: p.y - sideRackUpShift }))
+    flowerPlaced = flowerPlaced.map((p) => ({ ...p, y: p.y - sideRackUpShift }))
+  }
 
   const occupied = [
     ...placed.map((p) => ({

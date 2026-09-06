@@ -19,10 +19,10 @@ function handWith(concealedTiles: TileInstanceId[]): Hand {
 const state = startHand({ seed: 1, handNumber: 1, prevailingWind: 'east', dealerSeat: 0 })
 
 describe('HintPanel', () => {
-  it('opens on the Best move tab by default, with real content', () => {
+  it('opens on the Hand Coach tab by default, with real content', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
     render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
-    expect(screen.getByRole('tab', { name: 'Best move' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Hand Coach' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('switches among all four tabs with correct selection state', () => {
@@ -31,28 +31,38 @@ describe('HintPanel', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Hand plan' }))
     expect(screen.getByRole('tab', { name: 'Hand plan' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tab', { name: 'Best move' })).toHaveAttribute('aria-selected', 'false')
+    expect(screen.getByRole('tab', { name: 'Hand Coach' })).toHaveAttribute('aria-selected', 'false')
     // The route table now repeats shanten numbers per-shape, so a bare
     // /shanten/ text query is ambiguous — just assert the Hand plan tab's
     // own content rendered.
     expect(screen.getByRole('list', { name: 'Route table' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('tab', { name: '8-point route' }))
-    expect(screen.getByRole('tab', { name: '8-point route' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(screen.getByRole('tab', { name: 'Scoring Opportunities' }))
+    expect(screen.getByRole('tab', { name: 'Scoring Opportunities' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Hand plan' })).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByTestId('route-to-points-panel')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Tile safety' }))
-    expect(screen.getByRole('tab', { name: 'Tile safety' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(screen.getByRole('tab', { name: 'Tile Discard Safety' }))
+    expect(screen.getByRole('tab', { name: 'Tile Discard Safety' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText(/Tap any tile/)).toBeInTheDocument()
   })
 
-  it('shows a safety rating on the Tile safety tab once a tile is selected', () => {
+  it('keeps Practice guidance completion-focused and removes Scoring Opportunities', () => {
+    const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
+    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} rulesMode="practice" />)
+    expect(screen.queryByRole('tab', { name: 'Scoring Opportunities' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Hand plan' }))
+    expect(screen.getByText(/make four groups and a pair/i)).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Route table' }).querySelectorAll('[role="listitem"]')).toHaveLength(1)
+    expect(screen.getByRole('list', { name: 'Route table' })).toHaveTextContent('Standard')
+  })
+
+  it('shows a safety rating on the Tile Discard Safety tab once a tile is selected', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
     render(
       <HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId="C5" onClose={() => {}} onOpenEncyclopedia={() => {}} />,
     )
-    fireEvent.click(screen.getByRole('tab', { name: 'Tile safety' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Tile Discard Safety' }))
     expect(screen.getByTestId('tile-safety-rating')).toBeInTheDocument()
   })
 
@@ -89,7 +99,7 @@ describe('HintPanel', () => {
 
     const layer = screen.getByTestId('hint-window-layer')
     const panel = screen.getByTestId('hint-panel')
-    const move = screen.getByRole('button', { name: 'Move Strategy Coach window' })
+    const move = screen.getByRole('button', { name: 'Move Hand Coach window' })
     expect(layer).toHaveClass('pointer-events-none')
     expect(panel).toHaveClass('pointer-events-auto')
     expect(layer).not.toHaveClass('bg-black/50')
@@ -105,7 +115,7 @@ describe('HintPanel', () => {
     render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
 
     const panel = screen.getByTestId('hint-panel')
-    const move = screen.getByRole('button', { name: 'Move Strategy Coach window' })
+    const move = screen.getByRole('button', { name: 'Move Hand Coach window' })
     fireEvent.keyDown(move, { key: 'ArrowRight' })
     fireEvent.keyDown(move, { key: 'ArrowDown', shiftKey: true })
     expect(panel).toHaveStyle({ transform: 'translate3d(24px, 48px, 0)' })
@@ -114,10 +124,10 @@ describe('HintPanel', () => {
     expect(panel).toHaveStyle({ transform: 'translate3d(0px, 0px, 0)' })
   })
 
-  it('does not render the Strategy Coach for a bot seat', () => {
+  it('does not render the Hand Coach for a bot seat', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
     render(<HintPanel hand={hand} prevailingWind="east" seatWind="south" state={state} forSeat={1} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
     expect(screen.queryByTestId('hint-panel')).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: '8-point route' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Scoring Opportunities' })).not.toBeInTheDocument()
   })
 })

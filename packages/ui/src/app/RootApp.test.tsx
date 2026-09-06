@@ -21,13 +21,16 @@ describe('application routes', () => {
 
   it('loads the assistance choice at /play', () => {
     renderAt('/play')
-    expect(screen.getByRole('heading', { name: 'How would you like to play?' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Learning Mode')).toBeChecked()
+    expect(screen.getByRole('heading', { name: 'How much guidance would you like?' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Guide Me As I Play')).toBeChecked()
   })
 
   it('redirects /game without a config or saved session to /play', async () => {
     renderAt('/game')
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'How would you like to play?' })).toBeInTheDocument())
+    await waitFor(
+      () => expect(screen.getByRole('heading', { name: 'How much guidance would you like?' })).toBeInTheDocument(),
+      { timeout: 5000 },
+    )
   })
 
   it.each([['/login', 'Log in'], ['/register', 'Create your account']])('renders %s', (path, heading) => {

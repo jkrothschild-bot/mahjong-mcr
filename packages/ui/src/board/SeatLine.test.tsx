@@ -415,3 +415,98 @@ describe('north flower placement', () => {
     expect(rackCenter).toBeCloseTo(region.x + region.width / 2)
   })
 })
+
+describe('side flower overflow positioning', () => {
+  function sideHand(flowerCount: number) {
+    return {
+      ...emptyHand(),
+      concealedTiles: [...idsFor('C1', 4), ...idsFor('C2', 4), ...idsFor('C3', 4), ...idsFor('C4', 1)],
+      flowers: Array.from({ length: flowerCount }, (_, index) => 136 + index),
+    }
+  }
+
+  function sideLine(hand: ReturnType<typeof sideHand>, rotation: 90 | -90 = 90, synchronizedFlowerDemand?: number) {
+    return <SeatLine seat={1} hand={hand} region={SIDE_REGION} flowerRegion={SIDE_FLOWER_REGION} flowerAxis="horizontal" flowerOverflowMaximumBottom={644} synchronizedFlowerDemand={synchronizedFlowerDemand} grid={{ columns: 2, rows: 9, axis: 'vertical', rotation }} />
+  }
+
+  function positionedTop(testId: string): number {
+    const box = screen.getByTestId(testId).closest<HTMLElement>('.absolute')!
+    return Number.parseFloat(box.style.top) + Number.parseFloat(box.style.marginTop)
+  }
+
+  function positionedBottom(testId: string): number {
+    const box = screen.getByTestId(testId).closest<HTMLElement>('.absolute')!
+    return Number.parseFloat(box.style.top) - Number.parseFloat(box.style.marginTop)
+  }
+
+  it.each([90, -90] as const)('keeps the complete %i-degree holder at its preferred position for zero or three flowers', (rotation) => {
+    const { rerender } = render(sideLine(sideHand(0), rotation))
+    const tileId = sideHand(0).concealedTiles[0]!
+    const noFlowerTileTop = Number.parseFloat(screen.getByTestId(`seat-1-back-${tileId}`).closest<HTMLElement>('.absolute')!.style.top)
+    const noFlowerRackTop = positionedTop('seat-1-wooden-rack')
+
+    rerender(sideLine(sideHand(3), rotation))
+    const threeFlowerTileTop = Number.parseFloat(screen.getByTestId(`seat-1-back-${tileId}`).closest<HTMLElement>('.absolute')!.style.top)
+    const threeFlowerRackTop = positionedTop('seat-1-wooden-rack')
+
+    expect(threeFlowerTileTop).toBe(noFlowerTileTop)
+    expect(threeFlowerRackTop).toBe(noFlowerRackTop)
+
+    const playingBottom = Math.max(...screen.getAllByTestId(/^seat-1-back-/).map((tile) => {
+      const box = tile.closest<HTMLElement>('.absolute')!
+      return Number.parseFloat(box.style.top) - Number.parseFloat(box.style.marginTop)
+    }))
+    const flowerTop = Math.min(...screen.getAllByTestId(/^flower-tile-/).map((tile) => {
+      const box = tile.closest<HTMLElement>('.absolute')!
+      return Number.parseFloat(box.style.top) + Number.parseFloat(box.style.marginTop)
+    }))
+    expect(flowerTop - playingBottom).toBeGreaterThanOrEqual(0)
+    expect(flowerTop - playingBottom).toBeLessThanOrEqual(8)
+    expect(positionedBottom('seat-1-wooden-rack')).toBeLessThanOrEqual(644.01)
+  })
+
+  it.each([90, -90] as const)('places flowers after the actual occupied %i-degree side content', (rotation) => {
+    const full = sideHand(3)
+    const sparse = { ...full, concealedTiles: full.concealedTiles.slice(0, 2) }
+    const { rerender } = render(sideLine(sparse, rotation))
+    const sparseFlowerTop = Math.min(...screen.getAllByTestId(/^flower-tile-/).map((tile) => positionedTop(tile.getAttribute('data-testid')!)))
+
+    rerender(sideLine(full, rotation))
+    const fullFlowerTop = Math.min(...screen.getAllByTestId(/^flower-tile-/).map((tile) => positionedTop(tile.getAttribute('data-testid')!)))
+
+    expect(fullFlowerTop).toBeGreaterThan(sparseFlowerTop)
+  })
+
+  it.each([
+    [90, 6], [90, 8], [-90, 6], [-90, 8],
+  ] as const)('moves the complete %i-degree side holder for %i flowers and keeps it above the human rack', (rotation, flowerCount) => {
+    const { rerender } = render(sideLine(sideHand(3), rotation))
+    const tileId = sideHand(3).concealedTiles[0]!
+    const preferredTileTop = Number.parseFloat(screen.getByTestId(`seat-1-back-${tileId}`).closest<HTMLElement>('.absolute')!.style.top)
+    const preferredRackTop = positionedTop('seat-1-wooden-rack')
+    const preferredTileSize = boxOf(document.body, `seat-1-back-${tileId}`)
+
+    rerender(sideLine(sideHand(flowerCount), rotation))
+    const movedTileTop = Number.parseFloat(screen.getByTestId(`seat-1-back-${tileId}`).closest<HTMLElement>('.absolute')!.style.top)
+    const movedRackTop = positionedTop('seat-1-wooden-rack')
+    const movedRack = screen.getByTestId('seat-1-wooden-rack').closest<HTMLElement>('.absolute')!
+    const movedRackBottom = Number.parseFloat(movedRack.style.top) - Number.parseFloat(movedRack.style.marginTop)
+    const movedTileSize = boxOf(document.body, `seat-1-back-${tileId}`)
+
+    expect(movedTileTop).toBeLessThan(preferredTileTop)
+    expect(movedRackTop).toBeLessThan(preferredRackTop)
+    expect(movedRackBottom).toBeLessThanOrEqual(644.01)
+    expect(movedTileSize.width).toBe(preferredTileSize.width)
+    expect(movedTileSize.height).toBe(preferredTileSize.height)
+  })
+
+  it.each([90, -90] as const)('uses the shared flower demand to align a light %i-degree holder with its heavy peer', (rotation) => {
+    const { rerender } = render(sideLine(sideHand(3), rotation, 8))
+    const lightTop = positionedTop('seat-1-wooden-rack')
+
+    rerender(sideLine(sideHand(8), rotation, 8))
+    const heavyTop = positionedTop('seat-1-wooden-rack')
+
+    expect(lightTop).toBeCloseTo(heavyTop)
+  })
+})

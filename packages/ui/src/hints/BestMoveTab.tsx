@@ -8,6 +8,7 @@ export interface BestMoveTabProps {
   hand: Hand
   prevailingWind: Wind
   seatWind: Wind
+  rulesMode?: 'mcr' | 'practice'
 }
 
 const SHAPE_LABEL: Record<'standard' | 'sevenPairs' | 'thirteenOrphans', string> = {
@@ -98,9 +99,9 @@ const MAX_ALTERNATIVES_SHOWN = 6
 // them as the hand's current route. Grounding Best Move's route-lean bullet
 // in `computeRouteToPoints` (routeLeanFeature, hints.ts) is worthless if the
 // two tabs don't call it with the same arguments.
-export function BestMoveTab({ hand, prevailingWind, seatWind }: BestMoveTabProps) {
+export function BestMoveTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' }: BestMoveTabProps) {
   const { tileScale } = useSettingsContext()
-  const hint = computeBestMoveHint(hand, { prevailingWind, seatWind })
+  const hint = computeBestMoveHint(hand, { prevailingWind, seatWind }, rulesMode)
   if (!hint) return <p className="text-sm text-neutral-400">No discard decision to make right now.</p>
 
   const recommendedType = typeIdOfInstance(hint.recommendedDiscard)

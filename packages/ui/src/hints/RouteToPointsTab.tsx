@@ -185,6 +185,11 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
 
   return (
     <div className="flex flex-col gap-4" data-testid="route-to-points-panel">
+      <div>
+        <h3 className="font-semibold text-neutral-100">Scoring Opportunities</h3>
+        <p className="text-xs text-neutral-400">Scoring opportunities towards 8 points</p>
+      </div>
+
       <section
         role="status"
         data-testid={`minimum-status-${result.minimumPointsStatus}`}

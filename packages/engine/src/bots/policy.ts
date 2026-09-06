@@ -1,4 +1,4 @@
-import type { GameState } from '../game-state.js'
+import type { GameRulesMode, GameState } from '../game-state.js'
 import type { Hand } from '../hand.js'
 import { routeAwareTieBreakValues } from '../hints.js'
 import type { Seat } from '../meld.js'
@@ -75,7 +75,14 @@ function legacyDiscardCompare(a: DiscardEvaluation, b: DiscardEvaluation): numbe
 // efficiency filter/sort above them still runs on `evaluations` alone,
 // unchanged from before this pass. Efficiency decides which discards are IN
 // the tied group; route-awareness only orders WITHIN it.
-export function rankDiscards(evaluations: DiscardEvaluation[], hand: Hand, context: WinCircumstanceContext = {}): DiscardEvaluation[] {
+export function rankDiscards(evaluations: DiscardEvaluation[], hand: Hand, context: WinCircumstanceContext = {}, rulesMode: GameRulesMode = 'mcr'): DiscardEvaluation[] {
+  if (rulesMode === 'practice') {
+    const standardRoute = (evaluation: DiscardEvaluation) => evaluation.routes.find((route) => route.shape === 'standard')!
+    const minStandardShanten = Math.min(...evaluations.map((evaluation) => standardRoute(evaluation).shanten))
+    return evaluations
+      .filter((evaluation) => standardRoute(evaluation).shanten === minStandardShanten)
+      .sort((a, b) => standardRoute(b).ukeireCount - standardRoute(a).ukeireCount || legacyDiscardCompare(a, b))
+  }
   const minShanten = Math.min(...evaluations.map((e) => e.resultingShanten))
   const atMin = evaluations.filter((e) => e.resultingShanten === minShanten)
   atMin.sort(legacyDiscardCompare) // baseline order — routeAwareTieBreakValues' 'unknown' guard reads candidates[0] from THIS order
@@ -91,8 +98,8 @@ export function rankDiscards(evaluations: DiscardEvaluation[], hand: Hand, conte
   return atMin
 }
 
-export function chooseDiscard(hand: Hand, context: WinCircumstanceContext = {}): TileInstanceId {
-  return rankDiscards(evaluateDiscards(hand), hand, context)[0]!.tile
+export function chooseDiscard(hand: Hand, context: WinCircumstanceContext = {}, rulesMode: GameRulesMode = 'mcr'): TileInstanceId {
+  return rankDiscards(evaluateDiscards(hand), hand, context, rulesMode)[0]!.tile
 }
 
 // Evaluates every non-pass claim option (never a kong — see below) by
@@ -152,7 +159,7 @@ export function chooseMove(state: GameState, seat: Seat, config: BotPolicyConfig
     case 'awaitingDiscard':
       return {
         kind: 'discard',
-        tile: chooseDiscard(state.players[seat].hand, { prevailingWind: state.prevailingWind, seatWind: state.players[seat].seatWind }),
+        tile: chooseDiscard(state.players[seat].hand, { prevailingWind: state.prevailingWind, seatWind: state.players[seat].seatWind }, state.rulesMode ?? 'mcr'),
       }
     case 'awaitingClaims':
     case 'awaitingRobKongClaims':

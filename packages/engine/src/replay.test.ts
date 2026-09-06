@@ -7,6 +7,10 @@ import { playRandomHand } from './testing/random-agent.js'
 const SEED_COUNT = 20
 
 describe('replayToIndex', () => {
+  it('preserves an explicit Practice rules mode', () => {
+    const startParams: StartHandParams = { seed: 42, handNumber: 1, prevailingWind: 'east', dealerSeat: 0, rulesMode: 'practice' }
+    expect(replayToIndex(startParams, [], 0).rulesMode).toBe('practice')
+  })
   it('uptoIndex 0 reproduces the freshly-dealt state, for many seeded hands', () => {
     for (let seed = 0; seed < SEED_COUNT; seed++) {
       const startParams: StartHandParams = { seed, handNumber: 1, prevailingWind: 'east', dealerSeat: 0 }

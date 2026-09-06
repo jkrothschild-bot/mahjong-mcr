@@ -4,7 +4,6 @@ import { startHand, startMatch, typeIdOfInstance, type GameState } from '@mahjon
 import { sortByMode } from '../hand/handOrder.js'
 import { HUMAN_SEAT } from '../game/humanSeat.js'
 import { Board } from './Board.js'
-import { buildInitialDealFrames } from '../game/initialDealPresentation.js'
 
 const ZERO_SCORES = { 0: 0, 1: 0, 2: 0, 3: 0 } as const
 
@@ -15,13 +14,50 @@ function stateWithLastDrawnTile(): { state: GameState; drawnTile: number } {
 }
 
 describe('Board', () => {
-  it('shows the complete wall and empty hands in the first fresh-deal frame', () => {
+  it.each([
+    [1, 3],
+    [3, 1],
+  ] as const)('keeps side holder tops aligned when seat %i has eight flowers and seat %i has none', (heavySeat, lightSeat) => {
     const state = startHand({ seed: 42, handNumber: 1, prevailingWind: 'east', dealerSeat: 0 })
-    const firstFrame = buildInitialDealFrames(state.seed, state.dealerSeat)[0]!
+    const players = state.players.map((player) => ({
+      ...player,
+      hand: {
+        ...player.hand,
+        flowers: player.seat === heavySeat ? Array.from({ length: 8 }, (_, index) => 136 + index) : [],
+      },
+    })) as GameState['players']
+    render(
+      <Board
+        state={{ ...state, players }}
+        matchState={startMatch(1)}
+        matchScores={ZERO_SCORES}
+        isHumanTurn={false}
+        selectedTileId={null}
+        onTileClick={() => {}}
+        selectedTypeId={null}
+        onInspectTile={() => {}}
+        enableSharedLayout={false}
+      />,
+    )
+
+    const topOf = (seat: number) => {
+      const holder = screen.getByTestId(`seat-${seat}-wooden-rack`).closest<HTMLElement>('.absolute')!
+      return Number.parseFloat(holder.style.top) + Number.parseFloat(holder.style.marginTop)
+    }
+    expect(topOf(heavySeat)).toBeCloseTo(topOf(lightSeat))
+  })
+
+  // The former 'first fresh-deal frame' test was removed with the initial-deal
+  // presentation layer itself: Board no longer accepts an intermediate deal
+  // frame, so there is no pre-deal wall/empty-hand state left to assert. The
+  // replacement guarantee is the opposite assertion — App.test.tsx's "renders a
+  // fresh game directly as the authoritative completed post-deal board".
+  // See docs/product-learning-strategy.md §9.
+  it('renders the authoritative dealt hand, never a full 144-tile pre-deal wall', () => {
+    const state = startHand({ seed: 42, handNumber: 1, prevailingWind: 'east', dealerSeat: 0 })
     const { container } = render(
       <Board
         state={state}
-        initialDealFrame={firstFrame}
         matchState={startMatch(1)}
         matchScores={ZERO_SCORES}
         isHumanTurn={false}
@@ -32,11 +68,9 @@ describe('Board', () => {
       />,
     )
 
-    expect(screen.getByTestId('game-board')).toHaveAttribute('data-initial-deal', 'wall-built')
-    expect(screen.getByText('144')).toBeInTheDocument()
-    expect(container.querySelectorAll('[data-wall-layer]')).toHaveLength(144)
-    expect(screen.queryAllByTestId(/^hand-tile-/)).toHaveLength(0)
-    for (const seat of [1, 2, 3]) expect(screen.queryAllByTestId(new RegExp(`^seat-${seat}-back-`))).toHaveLength(0)
+    expect(screen.getByTestId('game-board')).not.toHaveAttribute('data-initial-deal')
+    expect(container.querySelectorAll('[data-wall-layer]').length).toBeLessThan(144)
+    expect(screen.queryAllByTestId(/^hand-tile-/).length).toBeGreaterThan(0)
   })
 
   it('marks the active seat with a non-colour border state and a visible turn label', () => {

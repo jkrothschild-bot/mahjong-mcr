@@ -52,8 +52,7 @@ describe('AccountPage navigation', () => {
     expect(screen.getByLabelText('Display name')).toHaveValue('Player')
     expect(screen.getByLabelText('Preferred play')).toHaveValue('learning')
     expect(screen.queryByRole('link', { name: /start|resume|continue/i })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Account' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Log out' })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('link', { name: 'Home' }))
     expect(screen.getByRole('heading', { name: 'Landing destination' })).toBeInTheDocument()
@@ -81,7 +80,8 @@ describe('AccountPage navigation', () => {
   it('logs out through the header and returns Home', async () => {
     const authService = renderAccount()
     await screen.findByLabelText('Email')
-    fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     await waitFor(() => expect(authService.signOut).toHaveBeenCalledOnce())
     expect(await screen.findByRole('heading', { name: 'Landing destination' })).toBeInTheDocument()
   })

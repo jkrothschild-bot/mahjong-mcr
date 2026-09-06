@@ -135,6 +135,15 @@ describe('computeBestMoveHint', () => {
     expect(hint.features.some((f) => f.title.includes('current route'))).toBe(false)
   })
 
+  it('uses only standard-hand completion when producing a Practice hint', () => {
+    const hand = handWith(kickoffLiveHand())
+    const hint = computeBestMoveHint(hand, {}, 'practice')!
+    expect(hint.routeTable.map((route) => route.shape)).toEqual(['standard'])
+    expect(hint.headline).toMatch(/four groups and a pair/i)
+    expect(hint.features.map((feature) => `${feature.title} ${feature.detail}`).join(' ')).not.toMatch(/8 points|fan|Seven Pairs|Thirteen Orphans/i)
+    expect(hint.recommendedDiscard).toBe(chooseDiscard(hand, {}, 'practice'))
+  })
+
   // CORRECTED, decisions.md #44: this test originally asserted flexibilityFeature
   // still claimed "Keeps Seven Pairs alive" here (the old shapeNote's
   // job) — but Seven Pairs sits at shanten 4 on this hand, nowhere near
