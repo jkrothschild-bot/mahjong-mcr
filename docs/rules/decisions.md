@@ -3200,29 +3200,170 @@ corrected to match. See each item's status.
     **Validation:** full engine suite — see the sweep/harness entries once run for final
     numbers; typecheck clean across the engine workspace as of this entry.
 
+58. **Hand Coach v1: remove predictive ranking, add full-context tenpai scoring
+    (2026-09-06).**
+
+    Supersedes Pass E (item #57) and everything upstream of it in this subsystem's history
+    (items #18, #37, #39, #41-#46, #48, #51, #53-#54, #56-#57) with a different governing
+    rule, decided outside this session and handed in as a single instruction: **for the
+    trial, the coach may state verifiable facts and explicitly conditional scoring results.
+    It must not present predictions or claims of strategic optimality.** The `DECAY_BASE`
+    sweep and the two fixtures item #57 held open pending it (`crediblePointsTotal gates the
+    three worst-offending families...`, `excludes a credible candidate that is several steps
+    further out...`) are moot, not resolved — the ranking apparatus they were about to tune
+    or explain is deleted, not calibrated.
+
+    **Removed entirely** (not renamed, not disabled behind a flag): `routeLeanFeature` (the
+    "your hand already leans toward X, your current route" headline/bullet) and its
+    `isCurrentRouteCandidate` predicate; `passesCredibilityGate` and its three per-family
+    distance constants; `selectCompatibleRoute` and everything it fed — `selected`/
+    `bestCaseTotal` (the ungated ceiling) and `credibleSelected`/`crediblePointsTotal` (the
+    gated "credible" total); item E2's `ABSOLUTE_LEDE_DISTANCE_MAX`/`narrationEligible`;
+    `MinimumPointsStatus`/`MINIMUM_POINTS_STATUS_COPY` and `computeHandPlan`'s
+    `bestCaseReachesMinimum`/`worstCaseReachesMinimum`; `fan-targets.ts`'s decayed `value`
+    field and `DECAY_BASE` constant. `RouteToPointsResult` is now just `candidates`
+    (fan-targets.ts's own neutral fan-name order) and `lockedInPoints` — every candidate is
+    an unranked, independent structural opportunity row; there is no combined total, ceiling,
+    or status left to compute.
+
+    **The B7 headline caveat (item #55) is gone with the apparatus it was built on, and on
+    reflection it was itself a hard-rule violation, not merely superseded machinery:**
+    "Completes your wait — your current waits fall short" is a negative eligibility claim
+    stated before an actual win, computed from `computeWaits`' own PARTIAL context
+    (seat/prevalent wind only — no self-draw, last-tile, replacement-tile, or
+    robbing-a-kong bonuses). A fan the omitted context would have added (Last Tile Draw
+    alone is 8 points) could make "won't reach 8" flatly wrong. Same reasoning removed
+    `ScoreScreen.tsx`'s end-of-hand "Route-to-8 snapshot" line for the human's own unfinished
+    Practice hand — a retrospective claim built on the same partial-context machinery is not
+    made sound merely by being asked after the hand ended.
+
+    `routeAwareTieBreakValues` (shared by `bots/policy.ts`'s `chooseDiscard` and Hand Coach)
+    keeps its TENPAI branch — real `computeWaits`/`scoreHand` output, an internal ordering
+    key never surfaced as a claim to a player — but its pre-tenpai branch (built on
+    `credibleValueTotal`/`isCurrentRouteCandidate`) now always returns `null`, falling back
+    to the plain efficiency tie-break that existed before item #39 added route-awareness at
+    all. Preserves bot/game behaviour without expanding this into a bot rewrite, per
+    instruction. `flexibilityFeature` ("Keeps Seven Pairs alive") is reworked, not deleted:
+    its item #44 fan-pricing gate is gone (the apparatus it checked no longer exists), so it
+    fires on shanten-margin alone with an explicit "structural progress, not yet a scored
+    route" caveat in its own detail text — a factual claim Section 3 of the instruction keeps,
+    correctly caveated instead of suppressed. This is a deliberate REVERSAL of item #44's own
+    ruling for this one bullet, recorded so it isn't mistaken for a regression: #44 required
+    suppression because the ungrounded claim it fixed had no caveat available at the time;
+    Hand Coach v1's governing rule makes "state the caveat" the preferred fix over
+    suppression wherever the underlying fact is real.
+
+    **Added: full-context tenpai completion scoring**
+    (`packages/engine/src/tenpai-completions.ts`, `computeTenpaiCompletions`). At tenpai,
+    every structurally completing tile gets two scenarios grounded in the REAL current table
+    state — wall emptiness, action log, visible discards/melds — via
+    `scoring/derive-context.ts`'s `deriveWinLegalityContext`, the same function `moves.ts`'s
+    own win-legality gate uses to judge an actual win, plus two explicitly-labelled
+    hypotheticals (robbing a kong; a self-draw that turns out to be a kong's replacement) for
+    branches no current fact settles. This is a genuine correctness upgrade over the
+    replaced `computeWaits`-based `WaitsPanel`, which only ever passed seat/prevailing wind:
+    Last Tile Draw, Last Tile Claim, and Last Tile (fans 44/45/58) now appear automatically
+    when the real board supports them, instead of being silently omitted from a number
+    presented as a normal case. `meetsMinimum` is checked per scenario, never aggregated —
+    the same "never claim impossibility from partial coverage" discipline #37/#41 already
+    established for the (now-removed) family-estimate side, applied here to the tenpai side
+    instead of exempting it.
+
+    **Standing lesson (already recorded at the top of this file, confirmed again here):**
+    the dual-purpose-predicate pattern this subsystem kept producing is exactly what made
+    Pass E (#57) and everything before it hard to remove cleanly — `isCurrentRouteCandidate`
+    alone had three narration consumers plus one protection consumer, discovered only by
+    auditing every call site rather than assuming. No new instance found this pass; this
+    entry is here to confirm the rule held up under a full removal, not just an addition.
+
+    **Tests:** `hints.test.ts` — of the 34 fixtures the removed apparatus touched, 2 were the
+    original Pass C/E regressions (`crediblePointsTotal gates the three worst-offending
+    families...`, `excludes a credible candidate that is several steps further out...`, both
+    testing fields that no longer exist); the other 32 either tested `routeLeanFeature`/
+    `isCurrentRouteCandidate`/`credibleSelected`/`minimumPointsStatus`/`bestCaseReachesMinimum`
+    /`worstCaseReachesMinimum` directly (deleted, no retarget possible — the behaviour is
+    gone) or were mechanical `.value` assertions in `fan-targets.test.ts` (redundant with
+    their own `.distance` checks, dropped). The Pass C Pure Straight structural fixture
+    (concealed, no melds, 1m2m3m4m5m6m 6p7p 1s7s8s South West RedDragon) is retargeted, not
+    deleted, per explicit instruction: asserts candidate membership, points, `tilesNeeded`,
+    and `completionProbability` — never a route recommendation or reachability claim.
+    `fan-targets.test.ts`'s acquire-list monotonicity property test is retargeted from
+    `.value` to `.distance` (the surviving field, same property). New coverage:
+    `tenpai-completions.test.ts` (13 tests: structural-completion/score/eligibility
+    separation, real wall/visible-copy grounding, fan exclusions, wind fans, a real
+    below-minimum completion, a real eligibility flip via a genuine bonus, and a check that
+    no scenario ever claims to be "exact") and `packages/ui/src/hints/preWinClaims.test.tsx`
+    (a property test sweeping every Hand Coach tab across four representative hands,
+    asserting no rendered string matches a blanket negative-eligibility pattern, while
+    confirming the real scenario-scoped "(below the 8-point minimum)" caveat DOES render
+    where it should).
+
+    **Tier 4 (optimal-route ranking, fan-completion probabilities, probability-to-8,
+    AI-optimal-discard claims) is explicitly not part of the trial or the current roadmap.**
+    Reviving any of it needs a fresh, evidence-led decision, not a revert of this entry — see
+    `KICKOFF-phase10-strategy-coach.md`'s own superseded-notice, added alongside this entry.
+
+    **Validation:** full engine suite, 609 passed / 1 skipped / 0 failed; full UI suite,
+    589/589 passed; both typecheck clean. No PyMahjongGB cross-check needed — no fan
+    detector, exclusion rule, or scoring formula changed in this pass, only what gets
+    computed from already-trusted `scoreHand` output and what gets displayed.
+
 ## Open follow-up work
 
-- **Dragon Pung (59) and Prevalent/Seat Wind (60/61) have no credibility gate and are NOT
-  structurally self-limiting** (found during item #54's audit, 2026-09-05 — Big Three Dragons,
-  the fourth `default: true` family, IS self-limiting: `estimateDragonTargets` never proposes it
-  before 2 of 3 dragon pungs are already complete, so it needs no separate check). All three of
-  59/60/61 can fire on just 1 of 3 copies held, the same shape as All Pungs' (fan 49) rejected
-  gate candidate — but their point values are small (2pts each), so item #54's own measurement
-  found All Pungs alone accounted for 100% of the real self-play sample's narration changes; 59/
-  60/61's contribution is real but small enough that item B4''s general relative-narration rule
-  (not family-specific) already covers them without a dedicated gate. Not blocking Pass C or
-  anything else — logged so a future session doesn't need to rediscover this from scratch if it
-  ever needs to reason about why only fan 49 got singled out.
+- **Hand Coach v1's own trial-scoped remaining work (item #58, 2026-09-06):**
+  - *Deferred, per explicit instruction, not forgotten:* broad scorer fuzzing beyond
+    `tenpai-completions.test.ts`'s targeted fixtures, and extending full-context completion
+    scoring to 1-shanten. An uncommitted `packages/engine/src/property-play.test.ts` already
+    exists in the working tree (whole-game invariants including "MCR wins always clear 8
+    points" and "the win-legality gate and score screen agree") — predates this pass, not
+    authored for it, but is exactly the broad-fuzzing direction the deferral points at; a
+    future session should find and extend it rather than starting over.
+  - *A narrow, low-priority gap noted but not fixed:* `RouteToPointsTab`'s opportunity rows
+    filter out a candidate whose fanId is already locked in, but not a candidate that is
+    STRUCTURALLY EXCLUSIVE with an already-locked-in fan from outside the melds `fan-targets.ts`
+    itself reads (e.g. a fan locked in only via `computeHandPlan`'s tenpai-exact waits
+    intersection, not from a declared meld). `fan-targets.ts`'s own estimators already refuse a
+    candidate the MELDS structurally rule out; this is the narrower waits-only case, only
+    reachable at tenpai, where the opportunity-row framing matters least (Section 4's tenpai
+    completion scoring is the relevant surface there instead). Not fixed because no live case
+    was found demonstrating it matters, not because it's believed impossible.
+  - *Two now-superseded analysis scripts sit uncommitted in `validation/src/selfplay/`*
+    (`decay-base-sweep.ts`, `pure-straight-gate-sweep.ts`) plus `validation/package.json`'s
+    two script entries for them — they swept constants for the decay-ranking/credibility-gate
+    apparatus this entry deletes. Left uncommitted deliberately (not this session's call to
+    discard someone else's working-tree state); harmless to delete whenever their historical
+    value (documented in items #56/#57 and this entry) is no longer needed.
+  - *Tier 4 (optimal-route ranking, fan-completion probabilities, probability-to-8,
+    AI-optimal-discard claims) is explicitly out of scope for the trial and the current
+    roadmap* — see item #58's own note. Not "open work" to pick back up by default; reviving
+    any of it needs a fresh, evidence-led decision.
+- ~~**Dragon Pung (59) and Prevalent/Seat Wind (60/61) have no credibility gate and are NOT
+  structurally self-limiting**~~ — **moot, item #58 (2026-09-06):** credibility gates
+  (`passesCredibilityGate` and everything it fed) are deleted entirely, not tuned; there is no
+  gate left for any family to be missing. (found during item #54's audit, 2026-09-05 — Big
+  Three Dragons, the fourth `default: true` family, IS self-limiting: `estimateDragonTargets`
+  never proposes it before 2 of 3 dragon pungs are already complete, so it needs no separate
+  check). All three of 59/60/61 can fire on just 1 of 3 copies held, the same shape as All
+  Pungs' (fan 49) rejected gate candidate — but their point values are small (2pts each), so
+  item #54's own measurement found All Pungs alone accounted for 100% of the real self-play
+  sample's narration changes; 59/60/61's contribution is real but small enough that item B4''s
+  general relative-narration rule (not family-specific) already covers them without a dedicated
+  gate. Not blocking Pass C or anything else — logged so a future session doesn't need to
+  rediscover this from scratch if it ever needs to reason about why only fan 49 got singled out.
 - **No Stage 3 (`fan-targets.ts`) estimator exists for any CHOW-based fan that can actually
   clear the 8-point minimum on its own** (item #42, 2026-08-23). Named explicitly, and
   explicitly NOT `estimateAllChows` (fan 63, only 2 points — see item #42's own correction for
-  why that would be signal-free work): **Pure Straight (28, 16pts), Three-Suited Terminal Chows
-  (29, 16pts), Pure Shifted Chows (30, 16pts), Mixed Straight (39, 8pts), Mixed Triple Chow (41,
-  8pts).** A chow-shaped hand currently has no Stage 3 family to surface as a Best Move
-  route-lean bullet or an 8-point-tab candidate at all. **Item #43 measured the tenpai
-  fire-rate drop directly and found `lockedInFans` absorption — not this gap — is the dominant
-  cause (57.4% of tenpai silence); this gap may still contribute diffusely (a residual "no
-  viable candidate at all" bucket, 11.1% of tenpai silence) but is not the headline explanation.**
+  why that would be signal-free work): ~~Pure Straight (28, 16pts)~~ **shipped, item #56
+  (2026-09-06, "Pass C").** Still missing: **Three-Suited Terminal Chows (29, 16pts), Pure
+  Shifted Chows (30, 16pts), Mixed Straight (39, 8pts), Mixed Triple Chow (41, 8pts).** A
+  chow-shaped hand outside Pure Straight's own shape still has no Stage 3 family to surface as
+  a Scoring Opportunities candidate. **Item #43 measured the tenpai fire-rate drop directly and
+  found `lockedInFans` absorption — not this gap — is the dominant cause (57.4% of tenpai
+  silence); this gap may still contribute diffusely (a residual "no viable candidate at all"
+  bucket, 11.1% of tenpai silence) but is not the headline explanation.** Note (item #58,
+  2026-09-06): "Best Move route-lean bullet" is no longer a thing to surface toward — Hand
+  Coach v1 removed cross-family route-lean narration entirely; any of these fans, once
+  estimated, would only ever appear as an unranked Scoring Opportunities row.
   Still worth closing on its own merits — a chow-shaped hand simply has nothing to show, ever,
   regardless of lockedInFans. Also tracked in `OPEN-WORK.md §B` for cross-area visibility.
 - **No Stage 3 estimator exists for Thirteen Orphans either** (fan 7, 88pts — found during item

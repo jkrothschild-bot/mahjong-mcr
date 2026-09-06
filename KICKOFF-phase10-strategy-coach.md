@@ -1,5 +1,19 @@
 # Phase 10 — route-aware Strategy Coach (stop committing early, explain why)
 
+**SUPERSEDED, 2026-09-06 (docs/rules/decisions.md #58, "Hand Coach v1"):**
+Stage 3's own ranking apparatus this file specifies and tracks below — the
+cross-family `value`/decay ranking, credibility gates,
+`credibleSelected`/`crediblePointsTotal`, the "current route" headline/
+route-lean bullet, `bestCaseReachesMinimum`/`worstCaseReachesMinimum` and
+`MinimumPointsStatus` — was REMOVED, not merely paused, for the trial:
+predicted/ranked routes and pre-win reachability claims are out of scope
+for Hand Coach v1 (Tier 4, decisions.md #58), not a resumption point. The
+factual pieces this doc also built (shanten/ukeire/`computeHandPlan`'s
+routes, locked-in fan evidence, the unranked Stage 3 candidate list itself)
+survive under Hand Coach v1's "Scoring Opportunities" framing. Read
+decisions.md #58 before treating anything below as current direction, and
+before reviving any of the removed ranking/credibility work.
+
 Read `CLAUDE.md`, `SPEC.md` §6, and `PLAN.md` before starting. This phase
 upgrades the shared hint/bot evaluation core in `packages/engine` and the
 coach UI that renders it. It is deliberately staged. **Stage 1 is complete,
