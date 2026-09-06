@@ -1,6 +1,6 @@
 import { rankDiscards } from './bots/policy.js'
 import { isRouteCompatible, STAGE3_FAN_IDS } from './fan-target-compatibility.js'
-import { allPungsShantenFromCounts, estimateFanTargets, type FanTargetEstimate } from './fan-targets.js'
+import { estimateFanTargets, type FanTargetEstimate } from './fan-targets.js'
 import { groupConcealedByType } from './win-detection.js'
 import type { Hand } from './hand.js'
 import type { Meld } from './meld.js'
@@ -269,42 +269,32 @@ export function isCurrentRouteCandidate(candidate: FanTargetEstimate, result: Ro
 //      broken grammar regardless. `nearness` is now IDENTICAL in both
 //      branches — the only thing that varies is whether the total clears
 //      the minimum, not how the fan's own distance gets described.
-// Exact "how many more useful draws" a candidate needs to complete —
-// deliberately NOT `tilesNeeded.tiles.length` (decisions.md #52, item B5):
-// that count answers "how many distinct tile TYPES did the estimator name,"
-// which only equals distance-to-completion by coincidence, and is actively
-// wrong for two families in opposite ways:
-//   - Seven Pairs (19) / All Pungs (49): tilesNeeded names tiles the player
-//     ALREADY HOLDS (a single awaiting its pair; a pair awaiting its third
-//     copy) — a hand with several such groups reports a LARGER tilesLeft
-//     the MORE progress it's made, not less. Fixed by calling the exact
-//     same shanten functions passesCredibilityGate already calls for these
-//     two families, converting shanten (steps to TENPAI) into steps to WIN
-//     via `+ 1`.
-//   - Dragon Pung/Big Three Dragons/Prevalent/Seat Wind (59/2/60/61):
-//     tilesNeeded always names exactly ONE type regardless of how many MORE
-//     copies of it are needed (1 vs 2) — a constant, not a distance. Fixed
-//     via `unitProgress` (decisions.md #50), which already carries the
-//     real held/of-3 count this family needs.
-// Half/Full Flush and All Simples/No Honors (22/50/68/76) are NOT included
-// here — their tilesNeeded genuinely IS a "must go" obstacle list (shed-kind,
-// decisions.md #47), so `tilesNeeded.tiles.length` remains a legitimate
-// distance proxy for them and is left as `routeLeanFeature`'s own fallback.
-function stepsRemaining(candidate: FanTargetEstimate, concealedCounts: Readonly<Record<TileTypeId, number>>, meldCount: number): number | null {
+// Exact "how many more useful draws" a candidate needs to complete, for the
+// acquire-kind families' PROSE display only ("N tiles away") — shed-kind
+// families (22/50/68/76) still return null here so routeLeanFeature falls
+// back to its own deduped tilesNeeded.tiles.length wording ("N tile TYPES
+// still stand in the way"), a DIFFERENT, more human-readable count than the
+// raw physical count `candidate.distance` now uses for ranking (decisions.md
+// #57) — a concealed pung of one offending honor is genuinely "1 tile type"
+// to a player deciding what to discard, even though it's "3 tiles" for
+// ranking purposes. Both readings are legitimate for what THEY are for; this
+// function is deliberately the display one, not the ranking one.
+//
+// Pass E (decisions.md #57): now a thin passthrough to `candidate.distance`
+// for the acquire-kind cases — each estimator computes its OWN distance
+// directly (shanten+1, or unitProgress.of-held) as a first-class field, so
+// this no longer re-derives it via a second call into shanten.ts/fan-targets.ts.
+// One source of truth, not two computations that happened to agree.
+function stepsRemaining(candidate: FanTargetEstimate): number | null {
   switch (candidate.fanId) {
-    case 19: {
-      const shanten = sevenPairsShantenFromCounts(concealedCounts, meldCount)
-      return shanten === Infinity ? null : shanten + 1
-    }
-    case 49: {
-      const shanten = allPungsShantenFromCounts(concealedCounts, meldCount)
-      return shanten === Infinity ? null : shanten + 1
-    }
+    case 19:
+    case 49:
+    case 28:
     case 59:
     case 2:
     case 60:
     case 61:
-      return candidate.unitProgress ? candidate.unitProgress.of - candidate.unitProgress.held : null
+      return candidate.distance
     default:
       return null
   }
@@ -315,12 +305,7 @@ function stepsRemaining(candidate: FanTargetEstimate, concealedCounts: Readonly<
 // function's prose — first needed for item B4' (decisions.md #54)'s
 // before/after narration sample (the follow-up appended to that same entry).
 // Pure function, no behavior change from exporting it.
-export function routeLeanFeature(
-  candidate: FanTargetEstimate | undefined,
-  rtp: RouteToPointsResult,
-  concealedCounts: Readonly<Record<TileTypeId, number>>,
-  meldCount: number,
-): HintFeature | null {
+export function routeLeanFeature(candidate: FanTargetEstimate | undefined, rtp: RouteToPointsResult): HintFeature | null {
   // `candidate` is always either undefined or already `isCurrentRouteCandidate`
   // (see computeBestMoveHint's own call below) — never `credibleSelected[0]`
   // raw, and never a locked candidate. A locked family's own guarantee is
@@ -331,7 +316,7 @@ export function routeLeanFeature(
   // surface as "locked in" either, only as a "✓ Locked" development row.
   if (!candidate) return null
   const name = FAN_REGISTRY[candidate.fanId]!.name
-  const steps = stepsRemaining(candidate, concealedCounts, meldCount)
+  const steps = stepsRemaining(candidate)
   const tilesLeft = candidate.tilesNeeded.tiles.length
   // decisions.md #44: an empty tilesNeeded means UNNAMEABLE, not near — the
   // missing-pair fallback (decisions.md #40/#41, estimateAllPungs) only
@@ -524,7 +509,7 @@ export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext 
   const currentRoute = routeToPoints.credibleSelected.find((c) => isCurrentRouteCandidate(c, routeToPoints))
   const features: HintFeature[] = [
     isolationFeature(counts, topTypeId),
-    routeLeanFeature(currentRoute, routeToPoints, counts, hand.melds.length),
+    routeLeanFeature(currentRoute, routeToPoints),
     flexibilityFeature(top, ranked, routeTable, routeToPoints),
   ].filter((f): f is HintFeature => f !== null)
 
@@ -896,25 +881,30 @@ export interface RouteToPointsResult {
   // render this, not merely permitted to. See MinimumPointsStatus's own
   // comment for what grounds each of the three states.
   minimumPointsStatus: MinimumPointsStatus
-  // Item B4' (decisions.md #54): the hand's own standard-shape shanten —
-  // NOT the min-collapsed one on `computeHandPlan.shanten` (that can be won
-  // by Seven Pairs/Thirteen Orphans instead, the wrong reference point for
-  // "how close is the ORDINARY path"). Used ONLY by `isCurrentRouteCandidate`
-  // below to decide whether a Stage 3 fan candidate is close enough to
-  // standard's own progress to be narrated as "current route" — never
-  // consulted by `crediblePointsTotal`/`minimumPointsStatus`/`bestCaseTotal`
-  // above, which keep their existing admission behavior unchanged (recall
-  // is untouched by this field's existence).
+  // The hand's own standard-shape shanten — NOT the min-collapsed one on
+  // `computeHandPlan.shanten` (that can be won by Seven Pairs/Thirteen
+  // Orphans instead, the wrong reference point for "how close is the
+  // ORDINARY path"). Originally consumed by item B4' (decisions.md #54)'s
+  // relative narration margin; that rule was proven redundant and DELETED
+  // by item E2 (decisions.md #58, see `ABSOLUTE_LEDE_DISTANCE_MAX`'s own
+  // comment for the proof) — this field is no longer read by
+  // `narrationEligible` or anything else, kept only as informational
+  // context for a caller (e.g. a UI wanting to show "how close to a normal
+  // hand" alongside the Stage 3 panel). Never consulted by
+  // `crediblePointsTotal`/`minimumPointsStatus`/`bestCaseTotal`, which keep
+  // their existing admission behavior unchanged regardless.
   standardShanten: number
-  // The subset of `credibleSelected` close enough to `standardShanten` (see
-  // `ROUTE_LEAN_RELATIVE_MARGIN`'s own comment) to be named "current route" —
-  // `isCurrentRouteCandidate` checks membership here IN ADDITION TO
-  // `credibleSelected`, never instead of it. A candidate can be a real,
-  // counted, credible route (still in `credibleSelected`, still contributing
-  // to `crediblePointsTotal`) while being EXCLUDED from narration — e.g. a
-  // shanten-5 All Pungs candidate on a hand already tenpai on Standard.
-  // Deliberately a NARRATION-only filter: nothing above this field changes
-  // behavior because of it.
+  // The subset of `credibleSelected` within an absolute distance floor
+  // (`ABSOLUTE_LEDE_DISTANCE_MAX`, item E2, decisions.md #58) to be named
+  // "current route" — `isCurrentRouteCandidate` checks membership here IN
+  // ADDITION TO `credibleSelected`, never instead of it. A candidate can be
+  // a real, counted, credible route (still in `credibleSelected`, still
+  // contributing to `crediblePointsTotal`) while being EXCLUDED from
+  // narration — e.g. the only credible candidate on a hand that is itself
+  // far from everything, standard included (the candidate simply isn't
+  // close enough on its own terms, independent of what else is or isn't
+  // available). Deliberately a NARRATION-only filter: nothing above this
+  // field changes behavior because of it.
   narrationEligible: readonly FanTargetEstimate[]
 }
 
@@ -1081,14 +1071,50 @@ function passesCredibilityGate(candidate: FanTargetEstimate, concealedCounts: Re
 // silently**: the fall-through below would then treat a locked-in
 // out-of-domain fan as compatible with a candidate the melds already ruled
 // out.
+// Pass E, item E1 (decisions.md #58): decayed `value` (points *
+// DECAY_BASE**distance) is the right currency for NARRATION/credible
+// ranking — "which one do we feature" is exactly the question decay
+// answers — but it is the WRONG currency for `bestCaseTotal`, which is
+// documented as "the absolute best this hand could ever show," a statement
+// about POSSIBILITY, not likelihood. Ranking that walk by decayed value
+// made a far, high-point candidate lose to a close, low-point one even for
+// the ceiling number — under-reporting exactly the way the rejected
+// All-Pungs credibility gate under-reported reachable-rate (decisions.md
+// #54), just relocated into `bestCaseTotal` instead of `minimumPointsStatus`.
+// `rankBy` makes the two walks diverge DELIBERATELY, in one shared function,
+// rather than by two callers happening to pass differently-pre-sorted
+// arrays — computeRouteToPoints below passes `c => c.points` for
+// `selected`/bestCaseTotal and `c => c.value` for `credibleSelected`.
+//
+// `completionProbability <= 0` below is the ORIGINAL zero-probability
+// exclusion, kept as-is — it was never actually broken by decayed `value`
+// (item E1 first assumed it had been, tried replacing it with a distance
+// cutoff, and reverted): `completionProbability` is its OWN field,
+// unaffected by `value`'s formula change, still computed per-family exactly
+// as before (e.g. (WORST_SHANTEN - shanten)/(WORST_SHANTEN + 1)), so it
+// still hits exactly 0 at exactly each family's own real worst case — a
+// UNIFORM distance cutoff tried in its place could not reproduce that (All
+// Pungs/Pure Straight top out at shanten 8, Seven Pairs at 6; a threshold
+// generous enough for one wrongly readmitted an already-mathematically-
+// impossible candidate from the other). Moving the exclusion into each
+// estimator (`return null`/skip-push at exactly zero) was ALSO tried and
+// reverted — decisions.md #40 deliberately requires reporting a candidate
+// honestly at completionProbability 0 rather than withholding it, precisely
+// so a UI can show "0% right now" instead of silence; withholding it from
+// `estimateFanTargets`'s own candidates array broke that. The right home
+// for this exclusion is here — it governs admission into `selected`/
+// `credibleSelected` (ranking/totals), never the candidate's own existence
+// (display).
 function selectCompatibleRoute(
   candidates: readonly FanTargetEstimate[],
   lockedInFans: readonly FanProgress[],
   admits: (candidate: FanTargetEstimate) => boolean,
+  rankBy: (candidate: FanTargetEstimate) => number,
 ): FanTargetEstimate[] {
+  const ranked = [...candidates].sort((a, b) => rankBy(b) - rankBy(a))
   const chosenFanIds: number[] = lockedInFans.map((f) => f.fanId)
   const selected: FanTargetEstimate[] = []
-  for (const candidate of candidates) {
+  for (const candidate of ranked) {
     if (candidate.completionProbability <= 0) continue
     if (!admits(candidate)) continue
     if (chosenFanIds.includes(candidate.fanId)) continue
@@ -1104,41 +1130,45 @@ function selectCompatibleRoute(
   return selected
 }
 
-// Item B4' (decisions.md #54): a candidate's own "steps to completion,"
-// generalized from `stepsRemaining` (item B5) to cover ALL 10 families —
-// `stepsRemaining` deliberately returns null for the shed-kind families
-// (22/50/68/76) since B5 only needed a DISPLAY number for the other 6; this
-// needs a comparable number for every family, so it falls back to
-// `rawOffendingTileCount` for those two (the SAME raw-physical-count
-// currency `passesCredibilityGate` already gates them on, decisions.md #41
-// — a real, already-validated distance proxy, not a new invention). Not
-// "+1"'d the way the shanten-based cases are (0 offending tiles means
-// already qualifying, which reaches 'locked' status before this is ever
-// called) — both scales are already treated as comparable-order-of-
-// magnitude integers elsewhere in this file (SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX
-// and the raw tiles-needed maxes are both calibrated to `1`), so reusing
-// that same posture here is consistent, not a new assumption.
-function candidateDistance(candidate: FanTargetEstimate, concealedCounts: Readonly<Record<TileTypeId, number>>, meldCount: number): number {
-  const steps = stepsRemaining(candidate, concealedCounts, meldCount)
-  if (steps !== null) return steps
-  return rawOffendingTileCount(concealedCounts, candidate.tilesNeeded.tiles)
-}
-
-// How many steps further than the hand's OWN standard-shape progress a fan
-// candidate may sit and still be narrated as "current route" (item B4',
-// decisions.md #54). Chosen to comfortably separate the two example hands
-// checked before implementing, not swept against the self-play harness the
-// way SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX etc. were — this is a narration
-// filter, not an admission threshold, so precision/recall against real
-// outcomes doesn't apply the same way (crediblePointsTotal/minimumPointsStatus
-// are UNCHANGED by this constant's value, by construction): the evidence
-// hand (melded 5-Characters pung, concealed 1m2m3m 5p5p6p7p 5s6s7s8s;
-// standard shanten 0, All Pungs shanten 5, gap 5) must be suppressed; a hand
-// genuinely leaning on a non-standard shape (standard shanten 3, Seven Pairs
-// shanten 1, gap -2) must not be. Margin 3 separates both with room on
-// either side. Measured instead: how many real hands' narrated route this
-// changes at all (see decisions.md #54's own reported count).
-const ROUTE_LEAN_RELATIVE_MARGIN = 3
+// Item E2 (decisions.md #58): an ABSOLUTE lede floor, independent of the
+// hand's own standard-shape progress and of what else is or isn't
+// available. SUPERSEDES item B4' (decisions.md #54)'s relative margin
+// (`distance - standardSteps <= ROUTE_LEAN_RELATIVE_MARGIN`, deleted here,
+// not just disabled) — proven redundant, not merely observed to overlap:
+// standardSteps = standardShanten + 1 is never negative (shanten is never
+// less than -1, "already complete"), so B4's own firing condition
+// (`distance - standardSteps > 3`) algebraically implies `distance > 3`
+// whenever it fires — EXACTLY this floor's own condition, with the same
+// margin (3) both rules happened to share. There is no distance/
+// standardSteps combination where B4' excludes a candidate this floor
+// would not also exclude; keeping both would be dead netting behind a live
+// net, not two independent protections.
+//
+// What B4' was for and this floor generalizes: on a hand far from
+// EVERYTHING — standard included — B4's relative comparison could still
+// pass for a genuinely speculative candidate simply because nothing else
+// was closer either (Pure Straight at distance 6 on a hand at standardSteps
+// 4, gap 2, well within B4's old margin, decisions.md #58's #2/#3
+// fixtures) — the hand hadn't earned a headline, but B4' had no way to say
+// so once nothing else was in the running. This floor asks the ABSOLUTE
+// question instead: is this candidate close enough to be ANYONE's
+// headline, independent of the competition.
+//
+// N = 3. Verified directly against the three live cases that motivated
+// this, not swept: distance 6 (#2), distance 4 (#3), and distance 4 (#10,
+// the B4' evidence hand's own All-Simples-displacing case — B4's relative
+// margin sat EXACTLY at its own boundary there, 3, not > 3, so it never
+// fired; this floor does) all correctly exceed 3 and get excluded. Checked
+// against the OPPOSITE case too — every existing 'exact'-precision credible
+// fixture already in this suite (Dragon Pung/Wind at distance 1-2, Half
+// Flush at distance 1, Seven Pairs at distance 2 on the B4' "good hand"
+// fixture) sits comfortably under 3 and is untouched.
+//
+// NARRATION-only: candidates/selected/credibleSelected/bestCaseTotal/
+// crediblePointsTotal/minimumPointsStatus are completely unaffected — this
+// filters narrationEligible alone, so recall is unchanged by construction,
+// same posture B4' itself always had.
+const ABSOLUTE_LEDE_DISTANCE_MAX = 3
 
 export function computeRouteToPoints(hand: Hand, context: WinCircumstanceContext = {}): RouteToPointsResult {
   const handPlan = computeHandPlan(hand, context)
@@ -1147,11 +1177,20 @@ export function computeRouteToPoints(hand: Hand, context: WinCircumstanceContext
 
   const candidates = estimateFanTargets(hand, context)
 
-  const selected = selectCompatibleRoute(candidates, lockedInFans, () => true)
+  // bestCaseTotal ranks by RAW POINTS (item E1) — a statement about the
+  // absolute ceiling, never discounted by distance.
+  const selected = selectCompatibleRoute(candidates, lockedInFans, () => true, (c) => c.points)
   const bestCaseTotal = lockedInPoints + selected.reduce((sum, c) => sum + c.points, 0)
 
   const concealedCounts = groupConcealedByType(hand.concealedTiles)
-  const credibleSelected = selectCompatibleRoute(candidates, lockedInFans, (c) => passesCredibilityGate(c, concealedCounts, hand.melds.length))
+  // credibleSelected ranks by decayed `value` (item E1) — "which one do we
+  // feature" is a proximity question, not a possibility one.
+  const credibleSelected = selectCompatibleRoute(
+    candidates,
+    lockedInFans,
+    (c) => passesCredibilityGate(c, concealedCounts, hand.melds.length),
+    (c) => c.value,
+  )
   const crediblePointsTotal = lockedInPoints + credibleSelected.reduce((sum, c) => sum + c.points, 0)
 
   // Exact beats estimate, estimate only speaks when exact is silent.
@@ -1175,10 +1214,7 @@ export function computeRouteToPoints(hand: Hand, context: WinCircumstanceContext
         : 'unknown'
 
   const standardShanten = standardShantenFromCounts(concealedCounts, hand.melds.length)
-  const standardSteps = standardShanten + 1
-  const narrationEligible = credibleSelected.filter(
-    (c) => candidateDistance(c, concealedCounts, hand.melds.length) - standardSteps <= ROUTE_LEAN_RELATIVE_MARGIN,
-  )
+  const narrationEligible = credibleSelected.filter((c) => c.distance <= ABSOLUTE_LEDE_DISTANCE_MAX)
 
   return {
     candidates,

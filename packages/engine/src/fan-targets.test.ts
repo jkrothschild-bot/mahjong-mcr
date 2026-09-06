@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estimateAllPungs, estimateDragonTargets, estimateFanTargets, estimateHalfFullFlush, estimateSevenPairs, estimateSimplesAndHonors, estimateWindTargets } from './fan-targets.js'
+import { DECAY_BASE, estimateAllPungs, estimateDragonTargets, estimateFanTargets, estimateHalfFullFlush, estimatePureStraight, estimateSevenPairs, estimateSimplesAndHonors, estimateWindTargets } from './fan-targets.js'
 import { emptyHand, type Hand } from './hand.js'
 import type { Meld } from './meld.js'
 import { mulberry32 } from './rng.js'
@@ -59,7 +59,8 @@ describe('estimateSevenPairs', () => {
     expect(estimate!.tilesNeeded.kind).toBe('acquire')
     expect([...estimate!.tilesNeeded.tiles].sort()).toEqual(['C6', 'C7', 'C8'])
     expect(estimate!.completionProbability).toBeCloseTo((6 - 1) / 7)
-    expect(estimate!.value).toBeCloseTo(estimate!.completionProbability * 24)
+    expect(estimate!.distance).toBe(2) // shanten 1 + 1
+    expect(estimate!.value).toBeCloseTo(24 * DECAY_BASE ** 2)
   })
 
   it('reports locked with empty tilesNeeded for a complete seven-pairs hand', () => {
@@ -203,6 +204,7 @@ describe('estimateDragonTargets', () => {
         completionProbability: 1,
         probabilityBasis: 'shanten',
         displayPrecision: 'exact',
+        distance: 0,
         value: 2,
       },
     ])
@@ -234,7 +236,13 @@ describe('estimateAllPungs', () => {
     expect(estimate!.status).toBe('inProgress')
     expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(estimate!.completionProbability).toBe(0)
-    expect(estimate!.value).toBe(0)
+    expect(estimate!.distance).toBe(9) // shanten 8 (worst case) + 1
+    // Pass E (decisions.md #58): decayValue never hits a literal 0 (unlike
+    // the old completionProbability*points formula) — harmless, since
+    // hints.ts's selectCompatibleRoute still excludes this candidate from
+    // every total via completionProbability, not value. Only affects this
+    // candidate's own (otherwise-unused) sort position.
+    expect(estimate!.value).toBeCloseTo(6 * DECAY_BASE ** 9)
   })
 
   // The live hand decisions.md #40 was found from: three complete
@@ -277,7 +285,8 @@ describe('estimateAllPungs', () => {
     expect(estimate!.tilesNeeded.kind).toBe('acquire')
     expect([...estimate!.tilesNeeded.tiles].sort()).toEqual(['C2', 'C3', 'C4', 'C5', 'C6'])
     expect(estimate!.completionProbability).toBeCloseTo((8 - 2) / 9)
-    expect(estimate!.value).toBeCloseTo(estimate!.completionProbability * 6)
+    expect(estimate!.distance).toBe(3) // shanten 2 + 1
+    expect(estimate!.value).toBeCloseTo(6 * DECAY_BASE ** 3)
   })
 
   it('reports locked with empty tilesNeeded for a complete all-pungs hand', () => {
@@ -290,6 +299,72 @@ describe('estimateAllPungs', () => {
     expect(estimate!.status).toBe('locked')
     expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(estimate!.completionProbability).toBe(1)
+  })
+})
+
+describe('estimatePureStraight', () => {
+  // The exact hand Pass C was scoped from (decisions.md #56): concealed, no
+  // melds, 1m2m3m4m5m6m 6p7p 1s7s8s South West RedDragon — two of the three
+  // straight chows (123, 456) already complete in Characters, the third
+  // (789) untouched.
+  it('names C7/C8/C9 as the acquire list on the two-of-three-chows-complete fixture hand', () => {
+    const hand = handWith([
+      ...idsFor('C1', 1), ...idsFor('C2', 1), ...idsFor('C3', 1), ...idsFor('C4', 1), ...idsFor('C5', 1), ...idsFor('C6', 1),
+      ...idsFor('D6', 1), ...idsFor('D7', 1),
+      ...idsFor('B1', 1), ...idsFor('B7', 1), ...idsFor('B8', 1),
+      ...idsFor('WS', 1), ...idsFor('WW', 1), ...idsFor('DR', 1),
+    ])
+    const estimate = estimatePureStraight(hand)
+    expect(estimate).not.toBeNull()
+    expect(estimate!.fanId).toBe(28)
+    expect(estimate!.points).toBe(16)
+    expect(estimate!.probabilityBasis).toBe('shanten')
+    expect(estimate!.displayPrecision).toBe('exact')
+    expect(estimate!.status).toBe('inProgress')
+    expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: ['C7', 'C8', 'C9'] })
+    expect(estimate!.completionProbability).toBeGreaterThan(0)
+    expect(estimate!.distance).toBe(4) // shanten 3 + 1
+    expect(estimate!.value).toBeCloseTo(16 * DECAY_BASE ** 4)
+  })
+
+  it('reports locked with empty tilesNeeded once all three straight chows are complete', () => {
+    const hand = handWith([
+      ...idsFor('C1', 1), ...idsFor('C2', 1), ...idsFor('C3', 1),
+      ...idsFor('C4', 1), ...idsFor('C5', 1), ...idsFor('C6', 1),
+      ...idsFor('C7', 1), ...idsFor('C8', 1), ...idsFor('C9', 1),
+      ...idsFor('DR', 2),
+    ])
+    const estimate = estimatePureStraight(hand)
+    expect(estimate).not.toBeNull()
+    expect(estimate!.status).toBe('locked')
+    expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
+    expect(estimate!.completionProbability).toBe(1)
+  })
+
+  // v1 scope limit (see the estimator's own header comment): a meld is
+  // always treated as generic "other" budget, never checked against the
+  // straight's own 3 target chows — with 2 melds, only 2 concealed-buildable
+  // slots remain, never enough to build all 3 straight chows from concealed
+  // tiles alone, so this returns null regardless of what those melds are.
+  it('returns null when meldCount leaves fewer than 3 concealed-buildable slots', () => {
+    const hand = handWith(
+      [...idsFor('C1', 1), ...idsFor('C2', 1), ...idsFor('C3', 1), ...idsFor('C9', 2)],
+      [pungMeld('0-0', 'DR'), pungMeld('0-1', 'DG')],
+    )
+    expect(estimatePureStraight(hand)).toBeNull()
+  })
+
+  it('picks the suit with the best (lowest) shanten across all three', () => {
+    // Bamboo has 2 of 3 chows fully matched (456, 789); Characters/Dots have
+    // nothing — Bamboo must win.
+    const hand = handWith([
+      ...idsFor('B4', 1), ...idsFor('B5', 1), ...idsFor('B6', 1),
+      ...idsFor('B7', 1), ...idsFor('B8', 1), ...idsFor('B9', 1),
+      ...idsFor('C2', 1), ...idsFor('D3', 1), ...idsFor('WE', 2),
+    ])
+    const estimate = estimatePureStraight(hand)
+    expect(estimate).not.toBeNull()
+    expect(estimate!.tilesNeeded.tiles.every((t) => t.startsWith('B'))).toBe(true)
   })
 })
 
@@ -417,7 +492,8 @@ describe('estimateFanTargets', () => {
         completionProbability: 8 / 9,
         probabilityBasis: 'shanten',
         displayPrecision: 'exact',
-        value: (8 / 9) * 6,
+        distance: 1,
+        value: 6 * DECAY_BASE,
       },
     ])
   })

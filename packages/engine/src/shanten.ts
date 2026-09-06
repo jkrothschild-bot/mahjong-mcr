@@ -110,7 +110,17 @@ function cacheKey(counts: Record<TileTypeId, number>, budget: number): string {
 // converge across trials) brought that down to low single-digit
 // milliseconds — verified directly against a real simulated hand, not
 // assumed.
-function searchBlocks(counts: Record<TileTypeId, number>, budget: number, cache: Map<string, number>): number {
+//
+// Exported (Pass C, docs/rules/decisions.md #56) for fan-targets.ts's
+// pureStraightShantenFromCounts — same reuse posture as
+// allPungsShantenFromCounts exporting fan-targets.ts's own pung-only block
+// search for hints.ts: a pure function of (counts, budget), safe to share
+// across callers/contexts via the same cache (it doesn't know or care WHY a
+// caller wants a block value, only what the counts/budget are) provided the
+// caller passes a COPY of its counts (mutated-and-restored, but only within
+// one call — a caller reusing the same object across calls must clone first,
+// exactly as standardShantenFromCounts itself already does via `{ ...counts }`).
+export function searchBlocks(counts: Record<TileTypeId, number>, budget: number, cache: Map<string, number>): number {
   const lowest = lowestNonzeroType(counts)
   if (lowest === null || budget <= 0) return 0
 

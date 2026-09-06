@@ -3,8 +3,11 @@ import { chooseDiscard, rankDiscards } from './bots/policy.js'
 import { computeBestMoveHint, computeHandPlan, computeRouteToPoints, deriveOneLinerReason, isCurrentRouteCandidate, MINIMUM_POINTS_STATUS_COPY } from './hints.js'
 import { emptyHand, type Hand } from './hand.js'
 import type { Meld } from './meld.js'
+import { mulberry32 } from './rng.js'
 import { evaluateDiscards } from './tile-efficiency.js'
 import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileInstanceId, type TileTypeId } from './tiles.js'
+import { ORDERED_STANDARD_TYPE_IDS } from './win-detection.js'
+import type { WinCircumstanceContext } from './waits.js'
 
 function idsFor(typeId: TileTypeId, count: number): TileInstanceId[] {
   const ids: TileInstanceId[] = []
@@ -96,37 +99,40 @@ describe('computeBestMoveHint', () => {
     ]
   }
 
-  it('recommends 1C, not a 2C copy that would damage its own All Pungs route (decisions.md #46), and still shows both Standard and Seven Pairs alive', () => {
+  // RETARGETED, item E3 (decisions.md #58): this fixture originally pinned
+  // "discard 1C, not a 2C copy, to protect the named All Pungs route." Item
+  // E2's absolute lede floor (distance <= 3) now excludes BOTH All Pungs and
+  // Pure Straight from narration on this hand — standardShanten is 5, and
+  // both credible candidates sit at distance 6, well past the floor — so
+  // there is no "current route" here at all anymore, narrated or protected.
+  // routeAwareTieBreakValues (bots/policy.ts) correctly falls back to plain
+  // efficiency once nothing passes isCurrentRouteCandidate, and plain
+  // efficiency has always preferred discarding a SURPLUS 2C over the
+  // genuinely isolated 1C here — tile-efficiency.ts's own ukeire count,
+  // untouched by Pass E. The discard choice is therefore not a regression
+  // to re-litigate; what's worth pinning is that nothing is being named or
+  // protected on this hand anymore, correctly.
+  it('recommends the efficiency-preferred 2C once nothing clears the absolute lede floor', () => {
     const hand = handWith(kickoffLiveHand())
     const hint = computeBestMoveHint(hand)!
-    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('C1')
+    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('C2')
 
     const standardRow = hint.routeTable.find((r) => r.shape === 'standard')!
     const sevenPairsRow = hint.routeTable.find((r) => r.shape === 'sevenPairs')!
-    // These are the RECOMMENDED discard's (1C's) own per-shape numbers.
+    // These are the RECOMMENDED discard's (2C's) own per-shape numbers.
     // `viable` is judged against the best ANY candidate discard could
     // achieve for that shape, not the recommended one alone — the
     // display-side flexibility signal Stage 1 kept.
-    expect(standardRow.shanten).toBe(5)
+    expect(standardRow.shanten).toBe(6)
     expect(standardRow.viable).toBe(true)
     expect(sevenPairsRow.shanten).toBe(4)
     expect(sevenPairsRow.viable).toBe(true)
 
-    // The damage a 2C discard would have done, confirmed directly rather
-    // than assumed: All Pungs is this hand's only credible candidate, and
-    // its own value measurably drops when a 2C is discarded (breaking the
-    // triplet to a pair) versus staying intact for the tile actually
-    // recommended.
+    // No current route at all — both credible candidates (28, 49) sit at
+    // distance 6 on a hand at standardShanten 5, past ABSOLUTE_LEDE_DISTANCE_MAX.
     const rtp = computeRouteToPoints(hand)
-    const currentRoute = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))!
-    expect(currentRoute.fanId).toBe(49)
-
-    const valueAfterDiscarding = (typeId: TileTypeId): number => {
-      const tile = hand.concealedTiles.find((t) => typeIdOfInstance(t) === typeId)!
-      const r = computeRouteToPoints({ ...hand, concealedTiles: hand.concealedTiles.filter((t) => t !== tile) })
-      return r.lockedInPoints + r.credibleSelected.reduce((sum, c) => sum + c.value, 0)
-    }
-    expect(valueAfterDiscarding('C2')).toBeLessThan(valueAfterDiscarding('C1'))
+    expect(rtp.credibleSelected.some((c) => isCurrentRouteCandidate(c, rtp))).toBe(false)
+    expect(hint.features.some((f) => f.title.includes('current route'))).toBe(false)
   })
 
   // CORRECTED, decisions.md #44: this test originally asserted flexibilityFeature
@@ -232,11 +238,25 @@ describe('computeBestMoveHint', () => {
   // All Pungs as the current route. routeLeanFeature reads that exact
   // credibleSelected[0] instead of a re-derived shape count, so the two can
   // no longer disagree.
+  // RETARGETED, item E3 (decisions.md #58): the original tiles (5m5m 8m9m
+  // 6p6p 1s4s6s8s9s) "looked chow" only to the OLD, deleted shapeLeanFeature
+  // heuristic — but 8m-9m and 4s/6s/8s/9s are ALSO, for real, two of Pure
+  // Straight's own three target ranks each (7-8-9 in Characters; 4-5-6 and
+  // 7-8-9 in Bamboo), so once Pure Straight existed as a real Stage 3
+  // family (Pass C) this fixture's "illusion" became a genuine, if weak,
+  // credible candidate — no longer demonstrating "looks chow, isn't a real
+  // route" at all. Redesigned to keep the SAME illusion (adjacent same-suit
+  // tiles suggesting a run) while never letting any single target chow
+  // (ranks 1-3, 4-6, or 7-9 of one suit) collect more than ONE matching
+  // rank: C3-C4 straddles the 1-2-3/4-5-6 boundary (one hit each side, never
+  // two in one window); D7 sits just past D6's own triplet, same boundary
+  // trick in Dots. Genuinely All-Pungs-routed underneath: the meld plus a
+  // concealed D6 triplet are complete sets, B1/C9 are real pairs-toward-pung.
   function chowLookingButPungRoutedHand(): TileInstanceId[] {
     return [
-      ...idsFor('C5', 2), ...idsFor('C8', 1), ...idsFor('C9', 1),
-      ...idsFor('D6', 2),
-      ...idsFor('B1', 1), ...idsFor('B4', 1), ...idsFor('B6', 1), ...idsFor('B8', 1), ...idsFor('B9', 1),
+      ...idsFor('C3', 1), ...idsFor('C4', 1), ...idsFor('C9', 2),
+      ...idsFor('D6', 3), ...idsFor('D7', 1),
+      ...idsFor('B1', 2), ...idsFor('B9', 1),
     ]
   }
 
@@ -244,10 +264,15 @@ describe('computeBestMoveHint', () => {
     const meldedPung: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('B3', 3), ownerSeat: 0 }
     const hand: Hand = { ...emptyHand(), concealedTiles: chowLookingButPungRoutedHand(), melds: [meldedPung] }
 
-    // Sanity: this hand really is the live "8-point tab says All Pungs" case
-    // (Full Flush/All Simples both score higher on a naive value but fail
-    // their own credibility gate — see fan-targets.test.ts/decisions.md #41).
-    expect(computeRouteToPoints(hand).credibleSelected[0]?.fanId).toBe(49)
+    // Sanity: this hand really is the live "8-point tab says All Pungs"
+    // case — via isCurrentRouteCandidate, not raw credibleSelected[0]: No
+    // Honors (76) is trivially LOCKED here (zero honor tiles anywhere) and
+    // outranks All Pungs on raw value, but isCurrentRouteCandidate
+    // correctly skips a locked candidate (decisions.md #43) and lands on
+    // All Pungs, the real in-progress route.
+    const rtp = computeRouteToPoints(hand)
+    const currentRoute = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))
+    expect(currentRoute?.fanId).toBe(49)
 
     const hint = computeBestMoveHint(hand)!
     const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))
@@ -270,14 +295,13 @@ describe('computeBestMoveHint', () => {
 
     const hint = computeBestMoveHint(hand)!
     const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))!
-    // decisions.md #52 (item B5): "2 tile types still stand in the way" used
-    // to be `tilesNeeded.tiles.length` (the deduped count of pair-toward-pung
-    // TYPES already held) — a real number, but the wrong one to call
-    // "distance." The real distance is shanten + 1 = 5 (consistent with the
-    // 44% completionProbability already pinned below: clamp01((8-4)/9) ≈
-    // 0.44), now read directly from allPungsShantenFromCounts.
+    // decisions.md #52 (item B5): distance is real shanten + 1, read
+    // directly from allPungsShantenFromCounts — 3 here (the meld plus a
+    // concealed D6 triplet are 2 complete sets; B1/C9 are 2 more
+    // pairs-toward-pung; reserving one as head leaves shanten 2), consistent
+    // with the 67% completionProbability: clamp01((8-2)/9) ≈ 0.667.
     expect(routeFeature.detail).toBe(
-      "6 points if it comes together — 5 tiles away from completing it. That takes your credible total to 7 of 8 — it's about 44% there.",
+      "6 points if it comes together — 3 tiles away from completing it. That takes your credible total to 7 of 8 — it's about 67% there.",
     )
   })
 
@@ -288,10 +312,16 @@ describe('computeBestMoveHint', () => {
   // locked, low-value family topping the sort could still win Best Move's
   // bullet, reintroducing the exact tab-disagreement #42 existed to close.
   // This hand makes Half Flush genuinely LOCKED (all-Bamboo + one Red
-  // Dragon single — tilesNeeded is already empty) at a higher `value` than
-  // Dragon Pung's own in-progress candidate, so `credibleSelected[0]` really
-  // is the locked one — proving isCurrentRouteCandidate must actively skip
-  // it, not just happen to land on a non-locked entry already at index 0.
+  // Dragon single — tilesNeeded is already empty), proving
+  // isCurrentRouteCandidate must actively skip a locked entry, not just
+  // happen to land on a non-locked one already at index 0.
+  //
+  // RETARGETED, item E3 (decisions.md #58): this hand is B1-B9, a complete
+  // Pure Straight — ALSO genuinely locked, and worth more (16pts) than Half
+  // Flush (6pts), so it's `credibleSelected[0]` now, not Half Flush. Doesn't
+  // change what's being proven (the locked-skip rule still has to skip PAST
+  // however many locked entries sort ahead of it, one or two), so this
+  // updates which locked fanId is checked, not the mechanism.
   it('skips a locked candidate to name the first non-locked current route (decisions.md #43)', () => {
     const hand = handWith([
       ...idsFor('B1', 1), ...idsFor('B2', 1), ...idsFor('B3', 1), ...idsFor('B4', 1), ...idsFor('B5', 1),
@@ -299,14 +329,14 @@ describe('computeBestMoveHint', () => {
       ...idsFor('DR', 1),
     ])
     const routeToPoints = computeRouteToPoints(hand)
-    expect(routeToPoints.credibleSelected[0]?.fanId).toBe(50) // Half Flush — locked, sorts first
+    expect(routeToPoints.credibleSelected[0]?.fanId).toBe(28) // Pure Straight — locked, sorts first
     expect(routeToPoints.credibleSelected[0]?.status).toBe('locked')
 
     const hint = computeBestMoveHint(hand)!
     const routeFeature = hint.features.find((f) => f.title.includes('current route'))
     expect(routeFeature).toBeDefined()
     expect(routeFeature!.title).toBe('Your hand already leans toward Dragon Pung, your current route')
-    expect(`${routeFeature!.title} ${routeFeature!.detail}`).not.toMatch(/Half Flush/)
+    expect(`${routeFeature!.title} ${routeFeature!.detail}`).not.toMatch(/Half Flush|Pure Straight/)
   })
 
   // A hand whose ONLY credible candidate is locked (a genuinely honor-free
@@ -379,12 +409,20 @@ describe('computeBestMoveHint', () => {
   }
   const damagesOwnRouteContext = { prevailingWind: 'east' as const, seatWind: 'east' as const }
 
+  // RETARGETED, item E3 (decisions.md #58): the hand's own concealed Green
+  // Dragon single (DG) now makes Dragon Pung (59, distance 2) the real
+  // current route — closer than either All Pungs or Pure Straight (both
+  // distance 6-7, past the E2 absolute floor), so it's what must not be
+  // damaged, not the 8s pung this test originally named. Verified directly:
+  // discarding D9 (recommended) and discarding WW both leave Dragon Pung's
+  // own credible value exactly equal (0.75), so this is a genuine tie
+  // between two safe singletons, resolved by ordinary efficiency — not
+  // route damage. The claim this test exists to prove — the recommended
+  // discard never damages the real current route — still holds.
   it('does not recommend breaking its own named route (decisions.md #44, item 2: the tie-break is now damage-sensitive)', () => {
     const hand = handWith(damagesOwnRouteHand())
     const hint = computeBestMoveHint(hand, damagesOwnRouteContext)!
-    // West Wind is the true isolated single here (no route touches it);
-    // breaking the concealed 8s pung must no longer win the tie.
-    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('WW')
+    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('D9')
     expect(hint.headline).toBe('Lowest-value singleton')
   })
 
@@ -403,19 +441,27 @@ describe('computeBestMoveHint', () => {
   // from tilesNeeded's NAMING success rather than the real shanten computed
   // one line above it in estimateAllPungs). Real shanten was always
   // available regardless of whether a tile could be named; the fix now uses
-  // it directly, so this hand — genuinely 6-shanten (2/9 completionProbability,
-  // "shanten 6 of 8 worst-case") — correctly reads "7 tiles away," not silence.
-  it('states All Pungs\' real shanten-derived distance, not a naming-based "nothing stands out" fallback (decisions.md #44 item 3, corrected by #52)', () => {
+  // it directly. Still true of All Pungs on this hand (genuinely 6-shanten,
+  // 2/9 completionProbability) — verified below directly on the candidate —
+  // but All Pungs itself is no longer the BULLET'S subject.
+  //
+  // RETARGETED, item E3 (decisions.md #58): All Pungs (distance 7) and Pure
+  // Straight (distance 6) both sit well past the E2 absolute floor on this
+  // hand; the hand's own concealed Green Dragon single makes Dragon Pung
+  // (distance 2) the real current route instead. The bullet now names
+  // Dragon Pung; All Pungs' own real distance is checked directly on its
+  // candidate object instead.
+  it('states All Pungs\' real shanten-derived distance on its own candidate, even though it is too far to be the bullet\'s subject (decisions.md #44 item 3, corrected by #52)', () => {
     const hand = handWith(damagesOwnRouteHand())
     const rtp = computeRouteToPoints(hand, damagesOwnRouteContext)
-    const allPungs = rtp.credibleSelected.find((c) => c.fanId === 49)!
+    const allPungs = rtp.candidates.find((c) => c.fanId === 49)!
     expect(allPungs.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(allPungs.completionProbability).toBeCloseTo(2 / 9, 5) // shanten 6 of 8 worst-case
-    expect(rtp.crediblePointsTotal).toBe(8) // clears the minimum exactly, despite the fan itself being far off
+    expect(allPungs.distance).toBe(7)
 
     const hint = computeBestMoveHint(hand, damagesOwnRouteContext)!
-    const routeFeature = hint.features.find((f) => f.title.includes('All Pungs'))!
-    expect(routeFeature.detail).toMatch(/7 tiles away from completing it\. That clears the 8-point minimum, at 8 — it's about 22% there\./)
+    const routeFeature = hint.features.find((f) => f.title.includes('current route'))!
+    expect(routeFeature.title).toBe('Your hand already leans toward Dragon Pung, your current route')
     expect(routeFeature.detail).not.toMatch(/no single tile type stands out yet/)
     expect(routeFeature.detail).not.toMatch(/already structurally close/)
   })
@@ -521,7 +567,19 @@ describe('computeBestMoveHint', () => {
   // predicate `routeLeanFeature` already uses to decide whether to print
   // the bullet at all. If the coach is willing to say "your current route
   // is X," the tie-break must protect X's own tiles.
-  it('does not recommend a tile its own current-route bullet just named as needed (decisions.md #46)', () => {
+  // RETARGETED, item E3 (decisions.md #58): All Pungs sits at distance 5 on
+  // this hand, past the E2 absolute floor — no longer this hand's current
+  // route (Pure Straight, at distance 4, is ALSO past the floor; No Honors
+  // is real but locked). There is no current route to name or damage here
+  // anymore, so decisions.md #46's own mechanism (the tie-break must
+  // protect whatever the bullet names) has nothing to exercise on this
+  // exact hand. What still holds, and is worth pinning: minimumPointsStatus
+  // is 'reachable' now (Pure Straight alone clears the minimum on this
+  // hand's credible ceiling), the route-lean bullet correctly stays silent
+  // (nothing narration-eligible), and the discard falls back to plain
+  // efficiency without it costing the (silent) credible ceiling — every
+  // candidate singleton discard leaves that ceiling exactly equal.
+  it('names no current route once the real candidates are all past the absolute floor, and the fallback discard costs nothing', () => {
     const meldedPung: Meld = { id: '0-0', kind: 'pung', exposure: 'exposed', tiles: idsFor('C2', 3), ownerSeat: 0 }
     const hand: Hand = {
       ...emptyHand(),
@@ -534,14 +592,20 @@ describe('computeBestMoveHint', () => {
     const context = { prevailingWind: 'east' as const, seatWind: 'east' as const }
 
     const rtp = computeRouteToPoints(hand, context)
-    expect(rtp.minimumPointsStatus).toBe('unknown') // the exact condition the old, wrong guard keyed on
-    const currentRoute = rtp.credibleSelected.find((c) => isCurrentRouteCandidate(c, rtp))!
-    expect(currentRoute.fanId).toBe(49) // All Pungs
-    expect(currentRoute.tilesNeeded.tiles).toContain('B9') // the tile the old bug recommended discarding
+    expect(rtp.minimumPointsStatus).toBe('reachable') // Pure Straight alone clears the minimum on the credible ceiling
+    expect(rtp.credibleSelected.some((c) => isCurrentRouteCandidate(c, rtp))).toBe(false)
 
     const hint = computeBestMoveHint(hand, context)!
-    expect(typeIdOfInstance(hint.recommendedDiscard)).not.toBe('B9')
-    expect(hint.features.some((f) => f.title.includes('All Pungs'))).toBe(true)
+    expect(hint.features.some((f) => f.title.includes('current route'))).toBe(false)
+
+    const valueAfterDiscarding = (typeId: TileTypeId): number => {
+      const tile = hand.concealedTiles.find((t) => typeIdOfInstance(t) === typeId)!
+      const r = computeRouteToPoints({ ...hand, concealedTiles: hand.concealedTiles.filter((t) => t !== tile) }, context)
+      return r.lockedInPoints + r.credibleSelected.reduce((sum, c) => sum + c.value, 0)
+    }
+    const afterRecommended = valueAfterDiscarding(typeIdOfInstance(hint.recommendedDiscard))
+    expect(afterRecommended).toBe(valueAfterDiscarding('D9'))
+    expect(afterRecommended).toBe(valueAfterDiscarding('D1'))
   })
 
   it('alternatives lists exactly rankDiscards(evaluateDiscards(hand)) minus the top pick, same order, each with a relativeScore in [0,1]', () => {
@@ -732,9 +796,15 @@ describe('computeRouteToPoints', () => {
   // computeHandPlan has no tenpai-exact answer to fall back on either — this
   // MUST land on 'unknown', not 'currentWaitsFallShort'. Asserting the latter
   // here would be exactly the bug this fix exists to prevent: "none of the
-  // 10 Stage 3 families reaches 8" is not the same claim as "this hand
+  // 11 Stage 3 families reaches 8" is not the same claim as "this hand
   // cannot reach 8" — a hand this far from tenpai can still complete via a
-  // family Stage 3 never modeled (Pure/Mixed Straight, Chicken Hand, ...).
+  // family Stage 3 never modeled (Mixed Straight, Chicken Hand, ...). Pure
+  // Straight itself IS modeled as of Pass C (decisions.md #56) but correctly
+  // contributes nothing here too — this hand's tiles (C1/C4/C7, D1/D4/D7,
+  // B1/B4/B7, all gapped by 3, never within a chow's own 3 ranks of each
+  // other) leave estimatePureStraight at completionProbability 0, filtered
+  // out by selectCompatibleRoute's own `completionProbability <= 0` guard
+  // before it ever reaches bestCaseTotal.
   it('is unknown pre-tenpai when no Stage 3 family has a route yet', () => {
     const hand = handWith([
       ...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1),
@@ -747,6 +817,24 @@ describe('computeRouteToPoints', () => {
     const result = computeRouteToPoints(hand)
     expect(result.minimumPointsStatus).toBe('unknown')
     expect(result.bestCaseTotal).toBeLessThan(8)
+  })
+
+  // Pass C (decisions.md #56): the exact hand that scoped Pure Straight's
+  // addition — concealed, no melds, 1m2m3m4m5m6m 6p7p 1s7s8s South West
+  // RedDragon. Before this pass, no chow-based Stage 3 family existed at
+  // all, so this hand's panel showed 'unknown' ("no clear route yet")
+  // despite two of the three straight chows already sitting complete.
+  it('is reachable, not unknown, once Pure Straight gives this chow-heavy hand a real candidate', () => {
+    const hand = handWith([
+      ...idsFor('C1', 1), ...idsFor('C2', 1), ...idsFor('C3', 1), ...idsFor('C4', 1), ...idsFor('C5', 1), ...idsFor('C6', 1),
+      ...idsFor('D6', 1), ...idsFor('D7', 1),
+      ...idsFor('B1', 1), ...idsFor('B7', 1), ...idsFor('B8', 1),
+      ...idsFor('WS', 1), ...idsFor('WW', 1), ...idsFor('DR', 1),
+    ])
+    const result = computeRouteToPoints(hand)
+    expect(result.candidates.some((c) => c.fanId === 28)).toBe(true)
+    expect(result.credibleSelected.some((c) => c.fanId === 28)).toBe(true)
+    expect(result.minimumPointsStatus).not.toBe('unknown')
   })
 
   // decisions.md #54 (item B4'): a fan candidate several steps further from
@@ -1113,5 +1201,71 @@ describe('computeRouteToPoints', () => {
     expect(result.credibleSelected.some((c) => c.fanId === 19)).toBe(true)
     expect(result.crediblePointsTotal).toBeGreaterThanOrEqual(8)
     expect(result.minimumPointsStatus).toBe('reachable')
+  })
+})
+
+// Item E1 (decisions.md #58): bestCaseTotal (raw-points-ranked) and
+// crediblePointsTotal (decayed-value-ranked) now walk selectCompatibleRoute
+// with DIFFERENT comparators over the same candidate pool — nothing
+// currently guarantees the credible (gated, decay-ranked) subset's points
+// can never exceed the ungated (raw-points-ranked) ceiling's, and a bug in
+// either comparator could silently violate that. Swept over random hands
+// rather than a single fixture, since the two walks' comparators interact
+// with compatibility/exclusion in ways not obvious from any one hand.
+function randomHandAndContext(seed: number): { hand: Hand; context: WinCircumstanceContext } {
+  const rng = mulberry32(seed)
+  const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rng.next() * arr.length)]!
+  const used = new Set<TileInstanceId>()
+  const melds: Meld[] = []
+
+  const meldCount = Math.floor(rng.next() * 3) // 0..2
+  for (let i = 0; i < meldCount; i++) {
+    const typeId = pick(ORDERED_STANDARD_TYPE_IDS)
+    const ids: TileInstanceId[] = []
+    for (let inst = 0; inst < TILE_TYPE_BY_ID.length && ids.length < 3; inst++) {
+      if (typeIdOfInstance(inst) === typeId && !used.has(inst)) ids.push(inst)
+    }
+    if (ids.length === 3) {
+      ids.forEach((id) => used.add(id))
+      melds.push({ id: `pung${i}`, kind: 'pung', exposure: 'exposed', tiles: ids, ownerSeat: 0 })
+    }
+  }
+
+  const meldTileCount = melds.reduce((sum, m) => sum + m.tiles.length, 0)
+  const concealedTarget = Math.max(1, 13 - meldTileCount)
+  const concealedTiles: TileInstanceId[] = []
+  for (let attempts = 0; concealedTiles.length < concealedTarget && attempts < 500; attempts++) {
+    const typeId = pick(ORDERED_STANDARD_TYPE_IDS)
+    let id: TileInstanceId | undefined
+    for (let inst = 0; inst < TILE_TYPE_BY_ID.length; inst++) {
+      if (typeIdOfInstance(inst) === typeId && !used.has(inst)) {
+        id = inst
+        break
+      }
+    }
+    if (id === undefined) continue
+    used.add(id)
+    concealedTiles.push(id)
+  }
+
+  const hand: Hand = { ...emptyHand(), concealedTiles, melds }
+  const winds = ['east', 'south', 'west', 'north'] as const
+  const context: WinCircumstanceContext = {
+    prevailingWind: rng.next() < 0.7 ? pick(winds) : undefined,
+    seatWind: rng.next() < 0.7 ? pick(winds) : undefined,
+  }
+  return { hand, context }
+}
+
+describe('invariant: bestCaseTotal >= crediblePointsTotal', () => {
+  it('holds across 500 random hands regardless of the two walks\' different comparators (item E1, decisions.md #58)', () => {
+    for (let seed = 0; seed < 500; seed++) {
+      const { hand, context } = randomHandAndContext(seed)
+      const result = computeRouteToPoints(hand, context)
+      expect(
+        result.bestCaseTotal,
+        `seed ${seed}: bestCaseTotal (${result.bestCaseTotal}) < crediblePointsTotal (${result.crediblePointsTotal})`,
+      ).toBeGreaterThanOrEqual(result.crediblePointsTotal)
+    }
   })
 })

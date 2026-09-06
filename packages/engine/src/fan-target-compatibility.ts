@@ -46,7 +46,9 @@
 // a route-compatibility classification; self-pairs are outside this
 // module's scope (STAGE3_FAN_IDS pairs are always two DISTINCT fanIds).
 
-export const STAGE3_FAN_IDS: readonly number[] = [19, 49, 50, 22, 59, 2, 60, 61, 68, 76]
+// 28 (Pure Straight) added Pass C, decisions.md #56 — 10 new pairs against
+// the original 10 (C(11,2) - C(10,2) = 55 - 45 = 10), classified below.
+export const STAGE3_FAN_IDS: readonly number[] = [19, 49, 50, 22, 59, 2, 60, 61, 68, 76, 28]
 
 export function pairKey(fanIdA: number, fanIdB: number): string {
   return fanIdA < fanIdB ? `${fanIdA},${fanIdB}` : `${fanIdB},${fanIdA}`
@@ -118,6 +120,56 @@ const HONOR_PUNG_FANS_COEXIST =
   'Each of these needs its own pung/kong of a dragon or wind tile — different physical sets, different tile ' +
   'categories (dragon vs. wind), and a 4-set hand has room for all of them at once (Big Three Dragons uses 3 of ' +
   'the 4 slots; every other fan here uses 1). No contention.'
+
+// scoring/fans-16.ts detectPureStraight requires 3 CHOWS (sets of 3
+// consecutive tiles of one suit, starting at ranks 1/4/7) among the hand's 4
+// sets. win-detection.ts's isSevenPairs requires `values.length === 7 &&
+// values.every((count) => count === 2)` — every one of the 7 groups is a
+// same-tile PAIR; there is no notion of a 3-consecutive-different-tile
+// "chow" anywhere in that shape. A hand cannot simultaneously be "4 sets +
+// pair, 3 of the sets are chows" and "7 pairs, nothing else."
+const PURE_STRAIGHT_HAS_CHOWS_SEVEN_PAIRS_HAS_NONE =
+  'scoring/fans-16.ts detectPureStraight requires 3 chows among the hand\'s sets; win-detection.ts isSevenPairs ' +
+  '(`values.every((count) => count === 2)`) requires every one of the 7 groups to be a same-tile pair, structurally ' +
+  'excluding any chow. No complete hand can be both.'
+
+// scoring/fans-6.ts detectAllPungs requires `sets.every((s) => s.kind !== ' +
+// 'chow')` — zero chows anywhere. Pure Straight requires exactly 3 chows.
+// Direct contradiction.
+const PURE_STRAIGHT_HAS_CHOWS_ALL_PUNGS_HAS_NONE =
+  'scoring/fans-6.ts detectAllPungs requires `sets.every((s) => s.kind !== \'chow\')` — zero chows anywhere; Pure ' +
+  'Straight (scoring/fans-16.ts detectPureStraight) requires exactly 3. No complete hand can be both.'
+
+// Pure Straight's 3 chows occupy 3 of the hand's 4 set slots, leaving
+// exactly 1 slot (+ the pair) free — enough room for a single honor pung
+// (Dragon Pung/Prevalent Wind/Seat Wind each need exactly one, of a
+// specific tile type unrelated to the straight's own suit).
+const PURE_STRAIGHT_LEAVES_ONE_SLOT_FOR_A_SINGLE_HONOR_PUNG =
+  'Pure Straight\'s 3 chows (scoring/fans-16.ts detectPureStraight) occupy 3 of the hand\'s 4 set slots, leaving ' +
+  'exactly 1 slot + the pair free — room for one honor pung of an unrelated tile type. Constructive: 3 straight ' +
+  'chows + the honor pung + pair.'
+
+// Big Three Dragons needs 3 dragon pungs (3 of the 4 set slots); Pure
+// Straight needs 3 chows (also 3 of the 4 set slots) — together that is 6
+// DISTINCT required sets (a pung and a chow are never the same set) for a
+// hand that only has 4 slots total. A pure resource conflict, not a
+// tile-membership one.
+const PURE_STRAIGHT_AND_BIG_THREE_DRAGONS_BOTH_NEED_3_OF_4_SLOTS =
+  'Big Three Dragons (scoring/fans-88.ts detectBigThreeDragons, `dragonPungs.length === 3`) needs 3 of the hand\'s ' +
+  '4 set slots to be dragon pungs; Pure Straight (scoring/fans-16.ts detectPureStraight) needs 3 of the same 4 ' +
+  'slots to be chows. 3+3 distinct required sets exceeds the 4 slots available. No complete hand can be both.'
+
+// scoring/fans-16.ts detectPureStraight's 3 chows start at ranks 1, 4, and
+// 7 of one suit — chow(1) necessarily includes rank 1 and chow(7)
+// necessarily includes rank 9, both TERMINAL ranks (set-helpers.ts
+// isTerminalTypeId). scoring/fans-2.ts detectAllSimples requires
+// `allTileIds.every((id) => !isTerminalTypeId(id) && !isHonorTypeId(id))` —
+// zero terminals anywhere. Pure Straight structurally REQUIRES at least 2
+// terminal tiles; All Simples FORBIDS all of them. Direct contradiction.
+const PURE_STRAIGHT_REQUIRES_TERMINALS_ALL_SIMPLES_FORBIDS_THEM =
+  'Pure Straight\'s chow(1) and chow(7) (scoring/fans-16.ts detectPureStraight) necessarily include rank-1 and ' +
+  'rank-9 tiles — both terminals (set-helpers.ts isTerminalTypeId). All Simples (scoring/fans-2.ts detectAllSimples, ' +
+  '`!isTerminalTypeId(id) && !isHonorTypeId(id)`) forbids every terminal. No complete hand can be both.'
 
 const PAIRS: ReadonlyArray<[number, number, boolean, string]> = [
   // --- Seven Pairs (19) vs the rest ---
@@ -299,6 +351,39 @@ const PAIRS: ReadonlyArray<[number, number, boolean, string]> = [
       'both real detectors fire on the same complete hand (this pair also has a real scoring/exclusions.ts ' +
       '[68,76] entry resolving the point double-count, same posture as [22,76] and [2,59] above). Constructive: ' +
       'any All Simples hand.',
+  ],
+
+  // --- Pure Straight (28) vs the rest (Pass C, decisions.md #56) ---
+  [28, 19, false, PURE_STRAIGHT_HAS_CHOWS_SEVEN_PAIRS_HAS_NONE],
+  [28, 49, false, PURE_STRAIGHT_HAS_CHOWS_ALL_PUNGS_HAS_NONE],
+  [
+    28,
+    50,
+    true,
+    'Pure Straight\'s 3 chows use one suit; if the 4th set + pair are honors (or that same suit), Half Flush\'s ' +
+      'one-suit-plus-honor-present requirement is satisfied too. Constructive: 3 straight chows (suit C) + a ' +
+      'dragon pung + a pair of suit-C tiles.',
+  ],
+  [
+    28,
+    22,
+    true,
+    'Pure Straight\'s 3 chows use one suit; if the 4th set + pair are ALSO that suit (no honors), Full Flush\'s ' +
+      'one-suit-zero-honor requirement is satisfied too. Constructive: 3 straight chows (suit C) + a suit-C pung ' +
+      '+ a suit-C pair.',
+  ],
+  [28, 59, true, PURE_STRAIGHT_LEAVES_ONE_SLOT_FOR_A_SINGLE_HONOR_PUNG],
+  [28, 2, false, PURE_STRAIGHT_AND_BIG_THREE_DRAGONS_BOTH_NEED_3_OF_4_SLOTS],
+  [28, 60, true, PURE_STRAIGHT_LEAVES_ONE_SLOT_FOR_A_SINGLE_HONOR_PUNG],
+  [28, 61, true, PURE_STRAIGHT_LEAVES_ONE_SLOT_FOR_A_SINGLE_HONOR_PUNG],
+  [28, 68, false, PURE_STRAIGHT_REQUIRES_TERMINALS_ALL_SIMPLES_FORBIDS_THEM],
+  [
+    28,
+    76,
+    true,
+    'Pure Straight imposes no honor-related restriction at all (its 3 chows are suited by definition; the 4th ' +
+      'set + pair can be any honor-free tiles) — directly satisfies No Honors\' zero-honor condition. ' +
+      'Constructive: 3 straight chows (suit C) + a suit-D pung + a suit-D pair, no honors anywhere.',
   ],
 ]
 

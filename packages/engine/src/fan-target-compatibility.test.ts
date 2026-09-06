@@ -5,17 +5,20 @@ import { FANS_2_DETECTORS } from './scoring/fans-2.js'
 import { FANS_6_DETECTORS } from './scoring/fans-6.js'
 import { FANS_24_DETECTORS } from './scoring/fans-24.js'
 import { FANS_88_DETECTORS } from './scoring/fans-88.js'
+import { FANS_16_DETECTORS } from './scoring/fans-16.js'
 import type { HandContext } from './scoring/types.js'
 import type { Decomposition, SetShape } from './win-detection.js'
 import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileInstanceId, type TileTypeId } from './tiles.js'
 
 // One combined detector lookup across every batch file that hosts one of
-// the 10 Stage 3 fans — mirrors score-hand.ts's own ALL_DETECTORS merge,
-// scoped to just these 10 rather than all 81 (that map isn't exported).
+// the 11 Stage 3 fans (10 + Pure Straight, Pass C decisions.md #56) —
+// mirrors score-hand.ts's own ALL_DETECTORS merge, scoped to just these 11
+// rather than all 81 (that map isn't exported).
 const DETECTORS: Readonly<Record<number, (ctx: HandContext) => { fanId: number; count: number }[]>> = {
   ...FANS_1_DETECTORS,
   ...FANS_2_DETECTORS,
   ...FANS_6_DETECTORS,
+  ...FANS_16_DETECTORS,
   ...FANS_24_DETECTORS,
   ...FANS_88_DETECTORS,
 }
@@ -50,6 +53,30 @@ function fourPungsHand(pungs: [TileTypeId, TileTypeId, TileTypeId, TileTypeId], 
   return { decomposition, concealedTiles }
 }
 
+// Pure Straight (28)'s own 3 chows (starting at ranks 1/4/7 of `suit`) plus
+// one caller-supplied 4th set and pair — same overlap-safe accumulation
+// approach as fourPungsHand above (sum into a type->count map before ever
+// calling idsFor, so a pairType/extra type that happens to coincide with a
+// straight rank is handled correctly instead of double-allocating instances).
+function pureStraightHand(
+  suit: 'C' | 'D' | 'B',
+  extraSetType: TileTypeId,
+  pairType: TileTypeId,
+): { decomposition: Decomposition; concealedTiles: TileInstanceId[] } {
+  const chowSets: SetShape[] = [1, 4, 7].map((start) => ({
+    type: 'chow',
+    tiles: [`${suit}${start}`, `${suit}${start + 1}`, `${suit}${start + 2}`] as [TileTypeId, TileTypeId, TileTypeId],
+  }))
+  const extraSet: SetShape = { type: 'pung', tiles: [extraSetType, extraSetType, extraSetType] }
+  const decomposition: Decomposition = { pair: pairType, sets: [...chowSets, extraSet] }
+  const typeCounts = new Map<TileTypeId, number>()
+  for (const set of decomposition.sets) for (const t of set.tiles) typeCounts.set(t, (typeCounts.get(t) ?? 0) + 1)
+  typeCounts.set(pairType, (typeCounts.get(pairType) ?? 0) + 2)
+  const concealedTiles: TileInstanceId[] = []
+  for (const [type, count] of typeCounts) concealedTiles.push(...idsFor(type, count))
+  return { decomposition, concealedTiles }
+}
+
 function sevenPairsHand(types: readonly TileTypeId[]): TileInstanceId[] {
   if (types.length !== 7) throw new Error('Seven Pairs needs exactly 7 distinct types')
   return types.flatMap((t) => idsFor(t, 2))
@@ -61,18 +88,18 @@ function fires(fanId: number, ctx: HandContext): boolean {
 }
 
 describe('STAGE3_FAN_IDS coverage', () => {
-  it('every one of the 10 families has a real detector wired above', () => {
+  it('every one of the 11 families has a real detector wired above', () => {
     for (const fanId of STAGE3_FAN_IDS) {
       expect(DETECTORS[fanId], `no detector found for fan ${fanId}`).toBeDefined()
     }
   })
 })
 
-describe('completeness: every one of the 45 pairs is explicitly classified', () => {
+describe('completeness: every one of the 55 pairs is explicitly classified', () => {
   const pairs = allStage3Pairs()
 
-  it('has exactly 45 pairs (C(10,2))', () => {
-    expect(pairs).toHaveLength(45)
+  it('has exactly 55 pairs (C(11,2))', () => {
+    expect(pairs).toHaveLength(55)
   })
 
   it.each(pairs)('pair (%i, %i) has a reason string', (a, b) => {
@@ -94,6 +121,18 @@ describe('incompatible pairs: no complete hand can satisfy both (structural)', (
       for (const requiresHonor of [50, 59, 2, 60, 61]) {
         expect(isRouteCompatible(zeroHonor, requiresHonor), `expected (${zeroHonor}, ${requiresHonor}) incompatible`).toBe(false)
       }
+    }
+  })
+
+  // Pass C (decisions.md #56): Pure Straight (28) requires 3 chows —
+  // structurally excludes Seven Pairs' all-pairs shape and All Pungs'
+  // all-pung/kong shape the same way those two already exclude each other's
+  // opposite; and it competes for 3 of the 4 set slots the same way Big
+  // Three Dragons does, leaving no room for both at once. All Simples bans
+  // the terminals Pure Straight's own chow(1)/chow(7) require.
+  it('Pure Straight (28) vs Seven Pairs, All Pungs, Big Three Dragons, All Simples', () => {
+    for (const fanId of [19, 49, 2, 68]) {
+      expect(isRouteCompatible(28, fanId), `expected (28, ${fanId}) incompatible`).toBe(false)
     }
   })
 })
@@ -267,6 +306,49 @@ describe('compatible pairs: a real constructed hand where BOTH real detectors fi
     const { decomposition, concealedTiles } = fourPungsHand(['C2', 'C4', 'D3', 'B6'], 'C8')
     const ctx = ctxWith({ decomposition, concealedTiles })
     expect(fires(68, ctx)).toBe(true)
+    expect(fires(76, ctx)).toBe(true)
+  })
+
+  // --- Pure Straight (28) vs the rest (Pass C, decisions.md #56) ---
+  it('(28, 50) Pure Straight + Half Flush', () => {
+    const { decomposition, concealedTiles } = pureStraightHand('C', 'DR', 'C9')
+    const ctx = ctxWith({ decomposition, concealedTiles })
+    expect(fires(28, ctx)).toBe(true)
+    expect(fires(50, ctx)).toBe(true)
+  })
+
+  it('(28, 22) Pure Straight + Full Flush', () => {
+    const { decomposition, concealedTiles } = pureStraightHand('C', 'C5', 'C8')
+    const ctx = ctxWith({ decomposition, concealedTiles })
+    expect(fires(28, ctx)).toBe(true)
+    expect(fires(22, ctx)).toBe(true)
+  })
+
+  it('(28, 59) Pure Straight + Dragon Pung', () => {
+    const { decomposition, concealedTiles } = pureStraightHand('C', 'DR', 'C9')
+    const ctx = ctxWith({ decomposition, concealedTiles })
+    expect(fires(28, ctx)).toBe(true)
+    expect(fires(59, ctx)).toBe(true)
+  })
+
+  it('(28, 60) Pure Straight + Prevalent Wind', () => {
+    const { decomposition, concealedTiles } = pureStraightHand('C', 'WE', 'C9')
+    const ctx = ctxWith({ decomposition, concealedTiles, prevailingWind: 'east' })
+    expect(fires(28, ctx)).toBe(true)
+    expect(fires(60, ctx)).toBe(true)
+  })
+
+  it('(28, 61) Pure Straight + Seat Wind', () => {
+    const { decomposition, concealedTiles } = pureStraightHand('C', 'WE', 'C9')
+    const ctx = ctxWith({ decomposition, concealedTiles, seatWind: 'east' })
+    expect(fires(28, ctx)).toBe(true)
+    expect(fires(61, ctx)).toBe(true)
+  })
+
+  it('(28, 76) Pure Straight + No Honors', () => {
+    const { decomposition, concealedTiles } = pureStraightHand('C', 'D5', 'D7')
+    const ctx = ctxWith({ decomposition, concealedTiles })
+    expect(fires(28, ctx)).toBe(true)
     expect(fires(76, ctx)).toBe(true)
   })
 })

@@ -27,7 +27,7 @@ import type { Hand } from './hand.js'
 import { meldTileTypeId } from './meld.js'
 import { FAN_REGISTRY } from './scoring/registry.js'
 import { isHonorTypeId, isTerminalTypeId, parseSuited, windTypeId, type SuitChar } from './scoring/set-helpers.js'
-import { sevenPairsShantenFromCounts } from './shanten.js'
+import { searchBlocks, sevenPairsShantenFromCounts } from './shanten.js'
 import { typeIdOfInstance, type TileTypeId, type Wind } from './tiles.js'
 import { groupConcealedByType, ORDERED_STANDARD_TYPE_IDS } from './win-detection.js'
 import type { WinCircumstanceContext } from './waits.js'
@@ -127,9 +127,55 @@ export interface FanTargetEstimate {
   // future UI must never present a 'rough' candidate's numbers as
   // equivalently precise to an 'exact' one.
   displayPrecision: 'exact' | 'rough'
-  // completionProbability * points — for ranking/selecting which targets to
-  // feature, not itself a points prediction.
+  // Pass E (decisions.md #57): steps-away-from-completion, in a SINGLE
+  // declared unit across all 11 families — the same number `value` below is
+  // derived from, and the same number hints.ts's stepsRemaining/
+  // candidateDistance now read directly instead of re-deriving. Two
+  // sub-conventions, both real discrete counts, never a probability:
+  //   - acquire-kind shanten families (19/49/28): real shanten + 1 (steps to
+  //     WIN, matching stepsRemaining's pre-existing "+1" convention).
+  //   - acquire-kind unit families (59/2/60/61): unitProgress.of - held (how
+  //     many MORE copies of the one named tile are needed).
+  //   - shed-kind heuristic families (50/22/68/76): the RAW physical
+  //     offending-tile count (decisions.md #41's currency, not the deduped
+  //     tilesNeeded.tiles.length) — how many discards this fan's own
+  //     tile-membership requirement will cost.
+  // Declared unit-equivalence, not a proven one (see decisions.md #57's own
+  // entry for the full reasoning this comment only summarizes): a "tile to
+  // shed" and a "shanten step" are counted 1:1 here. This is an explicit
+  // simplifying approximation, not a claim they're equally hard to achieve
+  // in real play (discarding is certain, drawing a specific tile is not) —
+  // argued, not measured, because no calibration data exists to derive a
+  // real conversion factor without fabricating precision decisions.md #35
+  // already prohibits for exactly these two heuristic families. 0 for a
+  // 'locked' candidate (nothing left to do).
+  distance: number
+  // points * DECAY_BASE ** distance (decisions.md #57) — REPLACES the prior
+  // `completionProbability * points` formula, which multiplied together two
+  // numbers from genuinely different distributions across families (see
+  // completionProbability's own comment: NOT a uniform statistical
+  // quantity) and, being LINEAR in completionProbability, let a far-off but
+  // high-points family's mere presence outrank a near-complete low-points
+  // one — the exact defect that let Pure Straight (16pts) outrank a
+  // 1-tile-away Half Flush (6pts) or a 1-tile-away All Simples (2pts) on
+  // value alone (decisions.md #56's own regression table). A single shared
+  // exponential-decay curve, keyed on the ONE comparable `distance` unit
+  // above, ranks every family the same way regardless of points: a bigger
+  // point value can still win at EQUAL distance (correct — a bigger prize
+  // equally close is a better bet) but never merely by being far-off AND
+  // big (decay drives it toward zero as distance grows, regardless of
+  // points). NOT itself a display quantity — this is a ranking/selection
+  // key only, same posture completionProbability*points always had.
   value: number
+}
+
+// Pass E (decisions.md #57): the single shared curve every family's `value`
+// is computed from — swept against validation/src/selfplay/ (see that
+// script's own report for the chosen base and the full sweep table).
+export const DECAY_BASE = 0.5
+
+function decayValue(points: number, distance: number): number {
+  return points * DECAY_BASE ** distance
 }
 
 function clamp01(value: number): number {
@@ -166,6 +212,7 @@ export function estimateSevenPairs(hand: Hand): FanTargetEstimate | null {
 
   const status: 'locked' | 'inProgress' = shanten < 0 ? 'locked' : 'inProgress'
   const completionProbability = clamp01((6 - shanten) / 7)
+  const distance = status === 'locked' ? 0 : shanten + 1
   return {
     fanId,
     points,
@@ -174,7 +221,8 @@ export function estimateSevenPairs(hand: Hand): FanTargetEstimate | null {
     completionProbability,
     probabilityBasis: 'shanten',
     displayPrecision: 'exact',
-    value: completionProbability * points,
+    distance,
+    value: decayValue(points, distance),
   }
 }
 
@@ -238,6 +286,11 @@ export function estimateHalfFullFlush(hand: Hand): FanTargetEstimate | null {
   const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
   const denominator = concealedTypeIds.length || 1
   const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
+  // RAW physical offending-tile count (decisions.md #41's currency) —
+  // offendingSuited/offendingHonors above are already filtered from the
+  // undeduped concealedTypeIds, so their combined .length IS the raw count
+  // directly, no separate re-count needed.
+  const distance = status === 'locked' ? 0 : offendingSuited.length + offendingHonors.length
   return {
     fanId,
     points,
@@ -246,7 +299,8 @@ export function estimateHalfFullFlush(hand: Hand): FanTargetEstimate | null {
     completionProbability,
     probabilityBasis: 'heuristic',
     displayPrecision: 'rough',
-    value: completionProbability * points,
+    distance,
+    value: decayValue(points, distance),
   }
 }
 
@@ -330,6 +384,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
         completionProbability: 1,
         probabilityBasis: 'shanten',
         displayPrecision: 'exact',
+        distance: 0,
         value: FAN_REGISTRY[59]!.points,
       })
     }
@@ -343,6 +398,7 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
   if (bestIncomplete && bestIncomplete.concealedCount > 0) {
     const points = FAN_REGISTRY[59]!.points
     const completionProbability = clamp01(bestIncomplete.concealedCount / 3)
+    const distance = 3 - bestIncomplete.concealedCount
     results.push({
       fanId: 59,
       points,
@@ -352,7 +408,8 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       completionProbability,
       probabilityBasis: 'shanten',
       displayPrecision: 'exact',
-      value: completionProbability * points,
+      distance,
+      value: decayValue(points, distance),
     })
   }
 
@@ -367,12 +424,14 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       completionProbability: 1,
       probabilityBasis: 'shanten',
       displayPrecision: 'exact',
+      distance: 0,
       value: points,
     })
   } else if (completeCount === 2) {
     const remaining = statuses.find((s) => !s.isPung)!
     const points = FAN_REGISTRY[2]!.points
     const completionProbability = clamp01(remaining.concealedCount / 3)
+    const distance = 3 - remaining.concealedCount
     results.push({
       fanId: 2,
       points,
@@ -382,7 +441,8 @@ export function estimateDragonTargets(hand: Hand): FanTargetEstimate[] {
       completionProbability,
       probabilityBasis: 'shanten',
       displayPrecision: 'exact',
-      value: completionProbability * points,
+      distance,
+      value: decayValue(points, distance),
     })
   }
 
@@ -506,6 +566,7 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
   // estimateSevenPairs, which never had an analogous tilesNeeded-driven
   // skip at all.
   const completionProbability = status === 'locked' ? 1 : clamp01((ALL_PUNGS_WORST_SHANTEN - shanten) / (ALL_PUNGS_WORST_SHANTEN + 1))
+  const distance = status === 'locked' ? 0 : shanten + 1
   return {
     fanId,
     points,
@@ -514,7 +575,152 @@ export function estimateAllPungs(hand: Hand): FanTargetEstimate | null {
     completionProbability,
     probabilityBasis: 'shanten',
     displayPrecision: 'exact',
-    value: completionProbability * points,
+    distance,
+    value: decayValue(points, distance),
+  }
+}
+
+// 28. Pure Straight — 16 pts. §3.8.1 p.15 / App.1 p.32: "A hand using one
+// each of all the numbers 1 through 9 from any one suit, forming three
+// consecutive chows." (Same citation scoring/fans-16.ts's real
+// detectPureStraight already uses — chows starting at 1, 4, and 7 of the
+// same suit; the 4th set and the pair are unconstrained, exactly like the
+// real detector's own "presence, not exact counts" check.) The first
+// chow-based Stage 3 family (decisions.md #42/#43 named this whole class —
+// Pure Straight, Three-Suited Terminal Chows, Pure Shifted Chows, Mixed
+// Straight, Mixed Triple Chow — as a standing coverage gap; this closes one
+// of five, Pass C of the phased plan, decisions.md #56).
+//
+// probabilityBasis: 'shanten' — a genuinely new distance metric (same
+// posture as All Pungs above: shanten.ts has no "committed straight" shape),
+// but built from the SAME additive block-cost theory standardShantenFromCounts
+// documents, reusing its own `searchBlocks` (exported for this purpose) for
+// the one "4th set" slot the straight itself doesn't pin down.
+//
+// v1 scope limit, deliberate and documented (same posture as Big Three
+// Dragons/Wind's own "too speculative for v1" cutoffs above): a meld is
+// ALWAYS treated as an undifferentiated "other" set here, even in the rare
+// case where it happens to already BE one of the three target chows (e.g. a
+// claimed 4-5-6 of the suit being pursued). This can only make the estimate
+// MORE conservative (a higher shanten than the true minimum), never wrong-
+// direction — it never manufactures a false "closer" claim, only possibly
+// undersells a hand that already melded part of its own straight. Real and
+// not zero-probability, but rare enough (deliberately building toward Pure
+// Straight via a claimed chow, rather than a fully concealed run) that
+// teaching it correctly is not worth threading meld TYPE information through
+// hints.ts's stepsRemaining/candidateDistance (both take `meldCount: number`
+// only, matching every other family here) for a v1 pass. Named explicitly so
+// a future session doesn't rediscover this by surprise.
+//
+// A chow "block" here means exactly its 3 specific ranks (no partial-credit
+// for a DIFFERENT nearby run — chow(1) is ranks 1-2-3 only, never 2-3-4):
+// value 2 if all 3 present (>=1 copy each), 1 if exactly 2 of the 3 are
+// present (one specific tile away), 0 otherwise. Reserving exactly 1 copy of
+// each present rank (never more — a chow only ever needs one) before running
+// the general search for the 4th set/pair is provably no worse than any
+// alternative: a rank contributing 0 to straightValue (0 or 1 of its 3
+// matched) is a floating single either way (no other block-forming use for
+// an isolated tile), and a rank pair contributing 1 (2 of 3 matched) is
+// exactly as valuable claimed for the straight as it would be as a generic
+// taatsu elsewhere — reserving vs. not is a wash in that case, never a loss.
+function chowBlockValue(counts: Readonly<Record<TileTypeId, number>>, suit: SuitChar, start: number): number {
+  const ranks = [start, start + 1, start + 2]
+  const matched = ranks.filter((r) => (counts[`${suit}${r}` as TileTypeId] ?? 0) >= 1).length
+  return matched >= 3 ? 2 : matched === 2 ? 1 : 0
+}
+
+const STRAIGHT_CHOW_STARTS = [1, 4, 7] as const
+
+function pureStraightShantenForSuit(
+  counts: Readonly<Record<TileTypeId, number>>,
+  meldCount: number,
+  suit: SuitChar,
+  cache: Map<string, number>,
+): number {
+  const n = 4 - meldCount
+  if (n < 3) return Infinity // fewer than 3 concealed-buildable slots — can't fit all 3 straight chows purely from concealed tiles (v1 scope limit, see this function's own header comment)
+
+  let straightValue = 0
+  const reserved: Record<TileTypeId, number> = { ...counts }
+  for (const start of STRAIGHT_CHOW_STARTS) {
+    straightValue += chowBlockValue(counts, suit, start)
+    for (const rank of [start, start + 1, start + 2]) {
+      const id = `${suit}${rank}` as TileTypeId
+      if ((reserved[id] ?? 0) >= 1) reserved[id]! -= 1
+    }
+  }
+
+  const otherBudget = n - 3 // the 4th set's own slot, if any concealed budget remains beyond the 3 straight chows
+  let best = 8 - 2 * meldCount - straightValue - searchBlocks({ ...reserved }, otherBudget, cache)
+
+  // Same head-pair trial loop standardShantenFromCounts/allPungsShantenFromCounts
+  // use — a pair can either be the head (free) or stay in the general search
+  // as a taatsu/floating pair, and only reserving each candidate and taking
+  // the minimum finds the true optimum.
+  for (const type of ORDERED_STANDARD_TYPE_IDS) {
+    if ((reserved[type] ?? 0) < 2) continue
+    const withoutHead = { ...reserved }
+    withoutHead[type]! -= 2
+    best = Math.min(best, 8 - 2 * meldCount - straightValue - searchBlocks(withoutHead, otherBudget, cache) - 1)
+  }
+  return best
+}
+
+// Exported for hints.ts's own stepsRemaining (item B5's rule, decisions.md
+// #52: an acquire-kind family's Best Move bullet must show real shanten-
+// derived steps, never tilesNeeded.tiles.length) — the SAME distance metric
+// passesCredibilityGate and estimatePureStraight itself both use, never a
+// second, independently-derived number.
+export function pureStraightShantenFromCounts(counts: Readonly<Record<TileTypeId, number>>, meldCount: number, cache: Map<string, number> = new Map()): number {
+  return Math.min(
+    pureStraightShantenForSuit(counts, meldCount, 'C', cache),
+    pureStraightShantenForSuit(counts, meldCount, 'D', cache),
+    pureStraightShantenForSuit(counts, meldCount, 'B', cache),
+  )
+}
+
+// Worst case: meldCount 0, nothing matched anywhere, no 4th-set/pair
+// progress either — 8 - 0 - 0 - 0 = 8, identical to All Pungs' own worst
+// case (same "8 - 2*melds - blockValue" formula family, same 4-set budget).
+const PURE_STRAIGHT_WORST_SHANTEN = 8
+
+export function estimatePureStraight(hand: Hand): FanTargetEstimate | null {
+  const counts = groupConcealedByType(hand.concealedTiles)
+  const cache = new Map<string, number>()
+
+  let bestSuit: SuitChar = 'C'
+  let bestShanten = Infinity
+  for (const suit of ['C', 'D', 'B'] as const) {
+    const shanten = pureStraightShantenForSuit(counts, hand.melds.length, suit, cache)
+    if (shanten < bestShanten) {
+      bestShanten = shanten
+      bestSuit = suit
+    }
+  }
+  if (bestShanten === Infinity) return null
+
+  const fanId = 28
+  const points = FAN_REGISTRY[fanId]!.points
+  const complete = STRAIGHT_CHOW_STARTS.every((start) => chowBlockValue(counts, bestSuit, start) === 2)
+  const status: 'locked' | 'inProgress' = complete ? 'locked' : 'inProgress'
+  // Every rank 1-9 of the best suit not yet held at all — the direct
+  // completion targets for whichever of the 3 chows are still incomplete.
+  // Not narrowed to "only the incomplete chows' ranks" — a rank the hand
+  // already holds never appears here regardless (count >= 1 excludes it),
+  // so this is already exactly "what's missing," no further filtering needed.
+  const tilesNeeded = Array.from({ length: 9 }, (_, i) => `${bestSuit}${i + 1}` as TileTypeId).filter((id) => (counts[id] ?? 0) === 0)
+  const completionProbability = status === 'locked' ? 1 : clamp01((PURE_STRAIGHT_WORST_SHANTEN - bestShanten) / (PURE_STRAIGHT_WORST_SHANTEN + 1))
+  const distance = status === 'locked' ? 0 : bestShanten + 1
+  return {
+    fanId,
+    points,
+    status,
+    tilesNeeded: status === 'locked' ? acquire([]) : acquire(tilesNeeded),
+    completionProbability,
+    probabilityBasis: 'shanten',
+    displayPrecision: 'exact',
+    distance,
+    value: decayValue(points, distance),
   }
 }
 
@@ -562,11 +768,13 @@ function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTarg
       completionProbability: 1,
       probabilityBasis: 'heuristic',
       displayPrecision: 'exact',
+      distance: 0,
       value: points,
     }
   }
   if (concealedCount === 0) return null // too speculative for v1, same posture as Dragon Pung
   const completionProbability = clamp01(concealedCount / 3)
+  const distance = 3 - concealedCount
   return {
     fanId,
     points,
@@ -576,7 +784,8 @@ function windTarget(hand: Hand, wind: Wind | undefined, fanId: 60 | 61): FanTarg
     completionProbability,
     probabilityBasis: 'heuristic',
     displayPrecision: 'exact',
-    value: completionProbability * points,
+    distance,
+    value: decayValue(points, distance),
   }
 }
 
@@ -610,9 +819,11 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
   if (!meldHasHonor) {
     const fanId = 76
     const points = FAN_REGISTRY[fanId]!.points
-    const tilesNeeded = [...new Set(concealedTypeIds.filter(isHonorTypeId))].sort()
+    const rawOffending = concealedTypeIds.filter(isHonorTypeId)
+    const tilesNeeded = [...new Set(rawOffending)].sort()
     const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
     const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
+    const distance = status === 'locked' ? 0 : rawOffending.length // raw physical count, decisions.md #41's currency
     results.push({
       fanId,
       points,
@@ -621,16 +832,19 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
       completionProbability,
       probabilityBasis: 'heuristic',
       displayPrecision: 'rough',
-      value: completionProbability * points,
+      distance,
+      value: decayValue(points, distance),
     })
   }
 
   if (!meldHasHonor && !meldHasTerminal) {
     const fanId = 68
     const points = FAN_REGISTRY[fanId]!.points
-    const tilesNeeded = [...new Set(concealedTypeIds.filter((id) => isHonorTypeId(id) || isTerminalTypeId(id)))].sort()
+    const rawOffending = concealedTypeIds.filter((id) => isHonorTypeId(id) || isTerminalTypeId(id))
+    const tilesNeeded = [...new Set(rawOffending)].sort()
     const status: 'locked' | 'inProgress' = tilesNeeded.length === 0 ? 'locked' : 'inProgress'
     const completionProbability = clamp01(1 - tilesNeeded.length / denominator)
+    const distance = status === 'locked' ? 0 : rawOffending.length
     results.push({
       fanId,
       points,
@@ -639,7 +853,8 @@ export function estimateSimplesAndHonors(hand: Hand): FanTargetEstimate[] {
       completionProbability,
       probabilityBasis: 'heuristic',
       displayPrecision: 'rough',
-      value: completionProbability * points,
+      distance,
+      value: decayValue(points, distance),
     })
   }
 
@@ -654,6 +869,7 @@ export function estimateFanTargets(hand: Hand, context: WinCircumstanceContext =
   const estimates: (FanTargetEstimate | null)[] = [
     estimateSevenPairs(hand),
     estimateAllPungs(hand),
+    estimatePureStraight(hand),
     estimateHalfFullFlush(hand),
     ...estimateDragonTargets(hand),
     ...estimateWindTargets(hand, context),
