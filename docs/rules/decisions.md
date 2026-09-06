@@ -21,6 +21,33 @@ corrected to match. See each item's status.
   For a TEACHING coach specifically, near-total silence is its own failure mode, not a
   neutral non-issue — recall must be checked every time precision is, from here on.
 
+- **Before adding a new consumer to an EXISTING predicate or field in this subsystem, state
+  what question it answers and check the new consumer is asking that same question.** This is
+  the fourth time a single name has quietly served two different questions and only one
+  consumer's needs got checked when a second was added:
+  1. `tilesNeeded` (fan-targets.ts) answered "which tiles are relevant" for BOTH acquire
+     families (tiles to draw) and shed families (tiles to discard) under one flat list, until
+     decisions.md #47 split it into a tagged `TileTargetList` — a UI rendering both under one
+     "Helpful tiles" label was answering the acquire question with shed data.
+  2. `probabilityBasis` answered BOTH "which machinery computed this number" (an internal
+     ranking/gating distinction) and "how precise may a UI claim this number is" until
+     decisions.md #51 split off `displayPrecision` — Prevalent/Seat Wind is 'heuristic' basis
+     (no multi-unit structure) but an exact count, the one family where the two answers
+     diverge, and code that read `probabilityBasis` for the display question got it wrong.
+  3. `isCurrentRouteCandidate` answered BOTH "should the coach NAME this as current route" and
+     "should the coach PROTECT this in the discard tie-break" — item E4 (this entry) considered
+     splitting it and chose not to (a coherence argument, not an oversight this time), but the
+     question still had to be asked and answered explicitly, not assumed.
+  4. `selectCompatibleRoute`'s sort comparator answered BOTH "what's the absolute ceiling"
+     (bestCaseTotal, a possibility question — raw points) and "what should be featured"
+     (credibleSelected, a proximity question — decayed value) under one shared pre-sort order,
+     until item E1 (this entry) parameterized it.
+  The pattern each time: a predicate/field is built to answer ONE real question, a second
+  consumer arrives later and reuses it because the types line up, and nobody re-derives
+  whether the second consumer is actually asking the SAME question. Sometimes the answer is
+  "yes, same question, share it" (E4); sometimes it's "no, split it" (#47, #51, E1). Either way,
+  the check has to happen — "the types match" is not "the question matches."
+
 ## Confirmed
 
 1. **Robbing the kong (qiang gang)** — only a *promoted/added* kong (pung→kong upgrade)
@@ -3011,6 +3038,167 @@ corrected to match. See each item's status.
 
     **Validation:** full engine suite green (608 tests, 1 pre-existing skip), full UI suite
     green (586 tests), typecheck clean across all three workspaces.
+
+56. **Pass C: Pure Straight (fan 28), the first chow-based Stage 3 estimator (2026-09-06).**
+
+    Closes one of five items in the standing chow-based-fan coverage gap named at decisions.md
+    #42/#43 (Pure Straight, Three-Suited Terminal Chows, Pure Shifted Chows, Mixed Straight,
+    Mixed Triple Chow — the other four remain open, OPEN-WORK.md).
+
+    **`estimatePureStraight` (fan-targets.ts).** §3.8.1 p.15 / App.1 p.32, same citation
+    scoring/fans-16.ts's real `detectPureStraight` already uses. `probabilityBasis: 'shanten'` —
+    a genuinely new distance metric, built the same way All Pungs' was: reserve exactly one
+    copy of each present rank among the target suit's 9 (1 per rank — a chow only ever needs
+    one), sum the resulting per-chow block value (2 if all 3 ranks present, 1 if 2, 0
+    otherwise), then run the existing `searchBlocks` (shanten.ts, newly exported for this) on
+    whatever's left for the 4th set/pair. Tries all 3 suits, keeps the best. **v1 scope limit,
+    documented at the function itself:** a meld is always treated as generic "other" budget,
+    never checked against whether it happens to already BE one of the three target chows —
+    conservative (can only understate closeness), and cheap enough to accept given how rare
+    "claimed a chow that's also part of your own straight" is in practice.
+
+    **Compatibility table (fan-target-compatibility.ts), 10 new pairs against the existing 10
+    families:** INCOMPATIBLE with Seven Pairs (19, structurally no chows), All Pungs (49,
+    structurally no chows), Big Three Dragons (2, both need 3 of the hand's 4 set slots,
+    6 distinct required sets exceeds 4 available), and All Simples (68, Pure Straight's own
+    chow(1)/chow(7) necessarily include terminal ranks 1 and 9, which All Simples forbids
+    entirely). COMPATIBLE with Half Flush (50), Full Flush (22), Dragon Pung (59), Prevalent
+    Wind (60), Seat Wind (61), No Honors (76) — each has a constructive fixture. 91/91
+    `fan-target-compatibility.test.ts` tests green (was 84; 7 new).
+
+    **Real bug caught while wiring the display path, same class as item B5 (decisions.md #52):**
+    `hints.ts`'s `stepsRemaining` had no `case 28` — Pure Straight is acquire-kind (`tilesNeeded`
+    names tiles NOT held), so falling through to the shed-family fallback
+    (`rawOffendingTileCount`, which counts CONCEALED occurrences of the named types) would have
+    silently returned ~0 for a candidate whose real distance is often 3-6 — exactly the
+    "counts the wrong quantity" defect class B5 fixed for Dragon Pung/All Pungs, caught before
+    shipping this time, not after a live report. Fixed with an explicit case calling
+    `pureStraightShantenFromCounts`.
+
+    **Fixture test, the exact hand that scoped this pass** (concealed, no melds, 1m2m3m4m5m6m
+    6p7p 1s7s8s South West RedDragon — two of the three straight chows already complete in
+    Characters): Pure Straight appears as a candidate with acquire list `['C7','C8','C9']`,
+    and `computeRouteToPoints`'s `minimumPointsStatus` moves from `'unknown'` ("no clear route
+    yet") to `'reachable'` — the panel no longer goes silent on a hand two-thirds of the way to
+    a real 16-point route.
+
+    **Regression fallout, not a defect in Pure Straight itself:** adding an 11th, 16-point,
+    initially-ungated family broke 11 pre-existing `hints.test.ts` fixtures, because several
+    hand-crafted fixtures happen to contain enough straight-adjacent material (a real, if weak,
+    Pure Straight candidate) to legitimately outrank the fan each test was built around — the
+    SAME defect class B4' was built to contain, one point-tier up. Resolved by item #57 (Pass
+    E), not by retargeting tests against an unfixed ranking function first — see that entry for
+    why, and for how each of the 11 was ultimately resolved.
+
+    **Validation:** harness re-run against `validation/src/selfplay/` — PENDING, to be appended
+    here once run (recall alongside precision, per the standing rule above). Full engine +
+    compatibility + fan-targets suites green as of this entry; `hints.test.ts`'s own count is
+    covered under item #57.
+
+57. **Pass E: fix the ranking function itself, not its symptoms (2026-09-06).**
+
+    Item #56's regression report proved two defects in the pre-existing `value =
+    completionProbability * points` formula, not just a Pure-Straight-specific one:
+    (1) INCOMPARABLE UNITS — `completionProbability` is a different formula with a different
+    denominator per family (a shanten-derived fraction for some, an offending-tile ratio for
+    others), and multiplying each by points and comparing the products performed, as the
+    ranking function's core operation, exactly the comparison `probabilityBasis` exists to
+    forbid a UI from making; (2) LINEAR WHERE REALITY IS CONVEX — a linear map let a far-off,
+    high-point family's mere presence outrank a near-complete, low-point one on value alone.
+
+    **E1 — the map:** every `FanTargetEstimate` now carries a first-class `distance: number` —
+    steps-away-from-completion in ONE declared unit, computed by each estimator directly
+    (shanten + 1 for acquire-kind shanten families; `unitProgress.of - held` for unit families;
+    the RAW physical offending-tile count, decisions.md #41's currency, for shed-kind
+    families) — replacing hints.ts's own `stepsRemaining`/`candidateDistance`, which used to
+    re-derive the same numbers a second time from `tilesNeeded`/`unitProgress` after the fact.
+    `value = points * DECAY_BASE ** distance` (`DECAY_BASE` a single swept constant, not yet
+    tuned at time of writing — see the sweep entry once run). Declared, argued (not measured)
+    unit-equivalence between a "tile to shed" and a "shanten step": 1:1, on the grounds that
+    (a) both heuristic shed families are already tagged `displayPrecision: 'rough'`, the
+    existing "don't claim more precision than this has" mechanism, and (b) no calibration data
+    exists to derive a real conversion factor without fabricating the exact precision
+    decisions.md #35 already prohibits for these two families.
+
+    `bestCaseTotal` (documented as "the absolute best this hand could ever show" — a statement
+    about POSSIBILITY) kept ranking by RAW POINTS, not decayed value — `selectCompatibleRoute`
+    now takes an explicit `rankBy` comparator so the two walks (`selected`/bestCaseTotal on
+    points; `credibleSelected` on decayed value) diverge deliberately in one shared function
+    rather than by two callers happening to pass differently-sorted arrays. New invariant test
+    (`bestCaseTotal >= crediblePointsTotal`, 500 random hands) — nothing previously checked
+    that two different comparators over the same walk couldn't violate it.
+
+    A uniform zero/distance-cutoff replacement for the existing `completionProbability <= 0`
+    exclusion was tried DURING this pass and reverted: `completionProbability` was never
+    actually broken by decayed value (it's its own field, computed exactly as before), and a
+    single uniform distance threshold cannot reproduce every family's own real worst case at
+    once (All Pungs/Pure Straight top out at shanten 8, Seven Pairs at 6 — a threshold generous
+    enough for one wrongly readmitted an already-impossible candidate from the other, caught by
+    a broken test before shipping). A second attempt (move the exclusion into each estimator,
+    `return null` at exactly zero) was ALSO reverted: decisions.md #40 deliberately requires
+    reporting a candidate honestly at 0%, not withholding it, and withholding broke exactly
+    that fixture. The original guard, unchanged, was already correct.
+
+    **E2 — an absolute lede floor:** `ABSOLUTE_LEDE_DISTANCE_MAX = 3` — a candidate more than 3
+    steps from completion may not be named "current route," independent of the hand's own
+    standard-shape progress and of what else is or isn't credible. Motivated by two live cases
+    the decayed ranking alone didn't fix: a hand where Pure Straight was the ONLY credible
+    non-locked candidate at distance 6, winning by elimination rather than proximity; and the
+    B4' evidence hand itself, where Pure Straight's gap (distance 4 vs. All Simples' 1) sat
+    exactly at B4's own relative margin's boundary (3, not > 3) and so was never caught by it.
+
+    **B4' (decisions.md #54) deleted, not merely superseded — proven redundant, not just
+    observed to overlap:** `standardSteps = standardShanten + 1` is never negative (shanten is
+    never less than -1), so B4's firing condition (`distance - standardSteps > 3`) algebraically
+    implies `distance > 3` whenever it fires — exactly E2's own condition. There is no
+    distance/standardSteps combination where B4' excludes something E2 would not also exclude.
+    **This proof holds only because both constants are 3 — an identity between two numbers that
+    happen to share a value, not a structural guarantee. If either margin is ever retuned
+    independently, the subsumption must be re-checked, not assumed to still hold.**
+    `standardShanten` stays on `RouteToPointsResult` as informational context; nothing reads it
+    for filtering anymore.
+
+    **E3 — six of the 11 regressed fixtures were genuine retargets** (Pure Straight legitimately
+    wins under the corrected formula), retargeted with the underlying mechanism preserved,
+    not the specific fanId mechanically swapped in — `chowLookingButPungRoutedHand`
+    (decisions.md #42's own "looks chow, isn't a real route" fixture) had its TILES redesigned,
+    not just its expected fanId, since Pure Straight's real arrival meant the old tiles no
+    longer demonstrated "looks chow, isn't real" at all. The six mechanical `fan-targets.test.ts`
+    `.value` assertions the formula change itself required were fixed alongside.
+
+    **E4 — audited every `isCurrentRouteCandidate` call site rather than assuming the usual
+    two (narration, protection):** narration has THREE consumers (the headline bullet, the
+    "Keeps X alive" flexibility bullet, and RouteToPointsTab's UI label), protection has one
+    (`routeAwareTieBreakValues`, bots/policy.ts). Considered splitting into `isNarratableRoute`
+    (with E2's floor) and `isProtectableRoute` (without it, for the tie-break alone) so the
+    discard choice could keep protecting a real-but-speculative route the coach declines to
+    name. Rejected: a coach whose actions and words disagree teaches the wrong lesson even when
+    each half is individually defensible, and protecting a distance-4+ shape at efficiency's
+    expense is generally bad play to begin with, not a hidden virtue the floor was
+    suppressing — one predicate, one floor, for both sides. The remaining regressed fixture
+    (#3, "route-damage-aware tie-break") retargeted on that basis: it now demonstrates the
+    tie-break correctly falling back to the SAME plain-efficiency fallback that existed before
+    route-awareness was added at all (decisions.md #39), in sync with the narration's own
+    silence, rather than a discard that costs a pair.
+
+    Recorded as a standing rule (top of this file): before adding a new consumer to an
+    EXISTING predicate/field, state what question it answers and check the new consumer asks
+    the SAME question — `isCurrentRouteCandidate` is the fourth instance of this exact failure
+    mode in this subsystem (`tilesNeeded`, `probabilityBasis`, `selectCompatibleRoute`'s
+    comparator being the other three), the first time the answer was "yes, share it," decided
+    deliberately rather than discovered as an oversight.
+
+    **Outstanding after this entry:** the `DECAY_BASE` sweep (with recall, per the standing
+    rule this file already carries) has not yet been run — the value shipped in this pass is
+    the first untuned choice, not a swept one. Two fixtures remain deliberately
+    unretargeted: `crediblePointsTotal gates the three worst-offending families...` (confirmed
+    a different mechanism — compatibility exclusivity shrinking the ungated ceiling, not a
+    ranking artefact) and `excludes a credible candidate that is several steps further out...`
+    (the B4' evidence hand itself), both held pending the sweep landing first, per the
+    instruction this pass was scoped under.
+
+    **Validation:** full engine suite — see the sweep/harness entries once run for final
+    numbers; typecheck clean across the engine workspace as of this entry.
 
 ## Open follow-up work
 

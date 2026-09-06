@@ -886,7 +886,7 @@ export interface RouteToPointsResult {
   // Orphans instead, the wrong reference point for "how close is the
   // ORDINARY path"). Originally consumed by item B4' (decisions.md #54)'s
   // relative narration margin; that rule was proven redundant and DELETED
-  // by item E2 (decisions.md #58, see `ABSOLUTE_LEDE_DISTANCE_MAX`'s own
+  // by item E2 (decisions.md #57, see `ABSOLUTE_LEDE_DISTANCE_MAX`'s own
   // comment for the proof) — this field is no longer read by
   // `narrationEligible` or anything else, kept only as informational
   // context for a caller (e.g. a UI wanting to show "how close to a normal
@@ -895,7 +895,7 @@ export interface RouteToPointsResult {
   // their existing admission behavior unchanged regardless.
   standardShanten: number
   // The subset of `credibleSelected` within an absolute distance floor
-  // (`ABSOLUTE_LEDE_DISTANCE_MAX`, item E2, decisions.md #58) to be named
+  // (`ABSOLUTE_LEDE_DISTANCE_MAX`, item E2, decisions.md #57) to be named
   // "current route" — `isCurrentRouteCandidate` checks membership here IN
   // ADDITION TO `credibleSelected`, never instead of it. A candidate can be
   // a real, counted, credible route (still in `credibleSelected`, still
@@ -1071,7 +1071,7 @@ function passesCredibilityGate(candidate: FanTargetEstimate, concealedCounts: Re
 // silently**: the fall-through below would then treat a locked-in
 // out-of-domain fan as compatible with a candidate the melds already ruled
 // out.
-// Pass E, item E1 (decisions.md #58): decayed `value` (points *
+// Pass E, item E1 (decisions.md #57): decayed `value` (points *
 // DECAY_BASE**distance) is the right currency for NARRATION/credible
 // ranking — "which one do we feature" is exactly the question decay
 // answers — but it is the WRONG currency for `bestCaseTotal`, which is
@@ -1130,7 +1130,7 @@ function selectCompatibleRoute(
   return selected
 }
 
-// Item E2 (decisions.md #58): an ABSOLUTE lede floor, independent of the
+// Item E2 (decisions.md #57): an ABSOLUTE lede floor, independent of the
 // hand's own standard-shape progress and of what else is or isn't
 // available. SUPERSEDES item B4' (decisions.md #54)'s relative margin
 // (`distance - standardSteps <= ROUTE_LEAN_RELATIVE_MARGIN`, deleted here,
@@ -1148,7 +1148,7 @@ function selectCompatibleRoute(
 // EVERYTHING — standard included — B4's relative comparison could still
 // pass for a genuinely speculative candidate simply because nothing else
 // was closer either (Pure Straight at distance 6 on a hand at standardSteps
-// 4, gap 2, well within B4's old margin, decisions.md #58's #2/#3
+// 4, gap 2, well within B4's old margin, decisions.md #57's #2/#3
 // fixtures) — the hand hadn't earned a headline, but B4' had no way to say
 // so once nothing else was in the running. This floor asks the ABSOLUTE
 // question instead: is this candidate close enough to be ANYONE's

@@ -237,7 +237,7 @@ describe('estimateAllPungs', () => {
     expect(estimate!.tilesNeeded).toEqual({ kind: 'acquire', tiles: [] })
     expect(estimate!.completionProbability).toBe(0)
     expect(estimate!.distance).toBe(9) // shanten 8 (worst case) + 1
-    // Pass E (decisions.md #58): decayValue never hits a literal 0 (unlike
+    // Pass E (decisions.md #57): decayValue never hits a literal 0 (unlike
     // the old completionProbability*points formula) — harmless, since
     // hints.ts's selectCompatibleRoute still excludes this candidate from
     // every total via completionProbability, not value. Only affects this

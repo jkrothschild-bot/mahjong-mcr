@@ -99,7 +99,7 @@ describe('computeBestMoveHint', () => {
     ]
   }
 
-  // RETARGETED, item E3 (decisions.md #58): this fixture originally pinned
+  // RETARGETED, item E3 (decisions.md #57): this fixture originally pinned
   // "discard 1C, not a 2C copy, to protect the named All Pungs route." Item
   // E2's absolute lede floor (distance <= 3) now excludes BOTH All Pungs and
   // Pure Straight from narration on this hand — standardShanten is 5, and
@@ -177,7 +177,7 @@ describe('computeBestMoveHint', () => {
     expect(hint.recommendedDiscard).toBe(chooseDiscard(hand))
   })
 
-  // RETARGETED, item E4 (decisions.md #58): deliberately, not by accident.
+  // RETARGETED, item E4 (decisions.md #57): deliberately, not by accident.
   // routeAwareTieBreakValues (bots/policy.ts) shares isCurrentRouteCandidate
   // with narration — audited every call site rather than assumed there were
   // only the usual two, and found a third (flexibilityFeature's own "Keeps
@@ -241,7 +241,7 @@ describe('computeBestMoveHint', () => {
   // All Pungs as the current route. routeLeanFeature reads that exact
   // credibleSelected[0] instead of a re-derived shape count, so the two can
   // no longer disagree.
-  // RETARGETED, item E3 (decisions.md #58): the original tiles (5m5m 8m9m
+  // RETARGETED, item E3 (decisions.md #57): the original tiles (5m5m 8m9m
   // 6p6p 1s4s6s8s9s) "looked chow" only to the OLD, deleted shapeLeanFeature
   // heuristic — but 8m-9m and 4s/6s/8s/9s are ALSO, for real, two of Pure
   // Straight's own three target ranks each (7-8-9 in Characters; 4-5-6 and
@@ -319,7 +319,7 @@ describe('computeBestMoveHint', () => {
   // isCurrentRouteCandidate must actively skip a locked entry, not just
   // happen to land on a non-locked one already at index 0.
   //
-  // RETARGETED, item E3 (decisions.md #58): this hand is B1-B9, a complete
+  // RETARGETED, item E3 (decisions.md #57): this hand is B1-B9, a complete
   // Pure Straight — ALSO genuinely locked, and worth more (16pts) than Half
   // Flush (6pts), so it's `credibleSelected[0]` now, not Half Flush. Doesn't
   // change what's being proven (the locked-skip rule still has to skip PAST
@@ -412,7 +412,7 @@ describe('computeBestMoveHint', () => {
   }
   const damagesOwnRouteContext = { prevailingWind: 'east' as const, seatWind: 'east' as const }
 
-  // RETARGETED, item E3 (decisions.md #58): the hand's own concealed Green
+  // RETARGETED, item E3 (decisions.md #57): the hand's own concealed Green
   // Dragon single (DG) now makes Dragon Pung (59, distance 2) the real
   // current route — closer than either All Pungs or Pure Straight (both
   // distance 6-7, past the E2 absolute floor), so it's what must not be
@@ -448,7 +448,7 @@ describe('computeBestMoveHint', () => {
   // 2/9 completionProbability) — verified below directly on the candidate —
   // but All Pungs itself is no longer the BULLET'S subject.
   //
-  // RETARGETED, item E3 (decisions.md #58): All Pungs (distance 7) and Pure
+  // RETARGETED, item E3 (decisions.md #57): All Pungs (distance 7) and Pure
   // Straight (distance 6) both sit well past the E2 absolute floor on this
   // hand; the hand's own concealed Green Dragon single makes Dragon Pung
   // (distance 2) the real current route instead. The bullet now names
@@ -570,7 +570,7 @@ describe('computeBestMoveHint', () => {
   // predicate `routeLeanFeature` already uses to decide whether to print
   // the bullet at all. If the coach is willing to say "your current route
   // is X," the tie-break must protect X's own tiles.
-  // RETARGETED, item E3 (decisions.md #58): All Pungs sits at distance 5 on
+  // RETARGETED, item E3 (decisions.md #57): All Pungs sits at distance 5 on
   // this hand, past the E2 absolute floor — no longer this hand's current
   // route (Pure Straight, at distance 4, is ALSO past the floor; No Honors
   // is real but locked). There is no current route to name or damage here
@@ -1207,7 +1207,7 @@ describe('computeRouteToPoints', () => {
   })
 })
 
-// Item E1 (decisions.md #58): bestCaseTotal (raw-points-ranked) and
+// Item E1 (decisions.md #57): bestCaseTotal (raw-points-ranked) and
 // crediblePointsTotal (decayed-value-ranked) now walk selectCompatibleRoute
 // with DIFFERENT comparators over the same candidate pool — nothing
 // currently guarantees the credible (gated, decay-ranked) subset's points
@@ -1261,7 +1261,7 @@ function randomHandAndContext(seed: number): { hand: Hand; context: WinCircumsta
 }
 
 describe('invariant: bestCaseTotal >= crediblePointsTotal', () => {
-  it('holds across 500 random hands regardless of the two walks\' different comparators (item E1, decisions.md #58)', () => {
+  it('holds across 500 random hands regardless of the two walks\' different comparators (item E1, decisions.md #57)', () => {
     for (let seed = 0; seed < 500; seed++) {
       const { hand, context } = randomHandAndContext(seed)
       const result = computeRouteToPoints(hand, context)
