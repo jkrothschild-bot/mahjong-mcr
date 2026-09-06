@@ -6,18 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "generate": "tsx src/generate.ts",
-    "selfplay:sample": "tsx src/selfplay/sample.ts",
-    "selfplay:report": "tsx src/selfplay/report.ts",
-    "selfplay:tiebreak": "tsx src/selfplay/tiebreak-measure.ts",
-    "selfplay:simples-honors-gate": "tsx src/selfplay/simples-honors-gate-measure.ts",
-    "selfplay:raw-count-recalibrate": "tsx src/selfplay/raw-count-recalibrate.ts",
-    "selfplay:best-move-bullets": "tsx src/selfplay/best-move-bullets-measure.ts",
-    "selfplay:best-move-bullets-report": "tsx src/selfplay/best-move-bullets-report.ts",
-    "selfplay:route-damage-tiebreak": "tsx src/selfplay/route-damage-tiebreak-measure.ts",
-    "selfplay:bucket-boundaries": "tsx src/selfplay/heuristic-bucket-boundaries.ts",
-    "selfplay:all-pungs-gate": "tsx src/selfplay/all-pungs-gate-sweep.ts",
-    "selfplay:route-lean-margin": "tsx src/selfplay/route-lean-relative-margin-measure.ts",
-    "selfplay:route-lean-sample": "tsx src/selfplay/route-lean-before-after-sample.ts"
+    "selfplay:bucket-boundaries": "tsx src/selfplay/heuristic-bucket-boundaries.ts"
   },
   "dependencies": {
     "@mahjong-mcr/engine": "*"

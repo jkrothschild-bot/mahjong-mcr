@@ -3090,10 +3090,30 @@ corrected to match. See each item's status.
     E), not by retargeting tests against an unfixed ranking function first — see that entry for
     why, and for how each of the 11 was ultimately resolved.
 
-    **Validation:** harness re-run against `validation/src/selfplay/` — PENDING, to be appended
-    here once run (recall alongside precision, per the standing rule above). Full engine +
-    compatibility + fan-targets suites green as of this entry; `hints.test.ts`'s own count is
-    covered under item #57.
+    **Validation:** harness re-run against `validation/src/selfplay/pure-straight-gate-sweep.ts`
+    — run AFTER item #58 already removed the credibility-gate apparatus this swept, so these
+    numbers arrive too late to justify shipping a gate; recorded anyway per the standing rule
+    (never let a sweep's numbers evaporate) and because they're the concrete evidence behind
+    item #58's own "Pure Straight inflates reachable-rate from 47.4% to ~88-91%" finding.
+    Distance-based gate on Pure Straight (28) ALONE, all four standing-rule numbers, all other
+    9 non-default gates unchanged, real `estimateFanTargets`/`computeHandPlan` throughout:
+
+    | N (max distance) | PS admission-rate | reachable-rate | shanten1 PPV/recall | shanten2 PPV/recall | shanten3 PPV/recall |
+    |---|---|---|---|---|---|
+    | 0 (banned) | 0.0% | 45.7% | 27.6%/36.1% | 23.7%/44.7% | 20.7%/59.9% |
+    | 1 | 0.0% | 45.7% | 27.6%/36.1% | 23.7%/44.7% | 20.7%/59.9% |
+    | 2 | 0.4% | 46.1% | 28.3%/38.2% | 23.7%/44.7% | 20.7%/59.9% |
+    | 3 | 5.7% | 50.3% | 26.2%/45.8% | 23.8%/47.3% | 20.7%/59.9% |
+    | 4 | 32.3% | 67.3% | 24.5%/68.4% | 23.6%/68.7% | 20.4%/64.8% |
+    | 5 | 70.3% | 85.4% | 24.2%/78.3% | 23.1%/94.4% | 21.4%/92.4% |
+    | none (shipped) | 89.3% | 89.8% | 24.2%/78.8% | 22.9%/96.1% | 21.1%/99.7% |
+
+    N=3 was under active consideration (best precision-vs-recall balance without collapsing
+    admission to ~0) when item #58's instruction superseded the whole gate mechanism before a
+    choice was finalized. Full engine + compatibility + fan-targets suites green as of this
+    entry; `hints.test.ts`'s own count is covered under item #57.
+    `validation/src/selfplay/pure-straight-gate-sweep.ts` itself is deleted by item #58's own
+    cleanup (never committed — retrieve this exact table from this entry, not from source).
 
 57. **Pass E: fix the ranking function itself, not its symptoms (2026-09-06).**
 
@@ -3188,17 +3208,40 @@ corrected to match. See each item's status.
     comparator being the other three), the first time the answer was "yes, share it," decided
     deliberately rather than discovered as an oversight.
 
-    **Outstanding after this entry:** the `DECAY_BASE` sweep (with recall, per the standing
-    rule this file already carries) has not yet been run — the value shipped in this pass is
-    the first untuned choice, not a swept one. Two fixtures remain deliberately
-    unretargeted: `crediblePointsTotal gates the three worst-offending families...` (confirmed
-    a different mechanism — compatibility exclusivity shrinking the ungated ceiling, not a
-    ranking artefact) and `excludes a credible candidate that is several steps further out...`
-    (the B4' evidence hand itself), both held pending the sweep landing first, per the
-    instruction this pass was scoped under.
+    **Outstanding after this entry, later run (2026-09-06, same day) via
+    `validation/src/selfplay/decay-base-sweep.ts`** — like the Pure Straight gate sweep above,
+    this landed AFTER item #58 already deleted `DECAY_BASE`/`value` entirely, so it settles
+    nothing about what to ship; recorded for the record, not as grounds to revive decay
+    ranking. Full four standing-rule numbers per candidate base, same frozen 33,300-sample
+    dataset:
 
-    **Validation:** full engine suite — see the sweep/harness entries once run for final
-    numbers; typecheck clean across the engine workspace as of this entry.
+    | base | reachable-rate | shanten1 PPV/recall | shanten2 PPV/recall | shanten3 PPV/recall |
+    |---|---|---|---|---|
+    | 0.3 | 87.6% | 24.4%/77.7% | 23.0%/91.3% | 21.2%/99.3% |
+    | 0.4 | 89.7% | 24.2%/78.8% | 22.9%/95.9% | 21.1%/99.7% |
+    | 0.5 (shipped) | 89.8% | 24.2%/78.8% | 22.9%/96.1% | 21.1%/99.7% |
+    | 0.6 | 90.5% | 24.1%/80.0% | 23.0%/96.7% | 21.1%/99.5% |
+    | 0.7 | 91.6% | 24.4%/82.4% | 22.9%/97.9% | 21.1%/99.8% |
+    | 0.8 | 91.7% | 24.4%/82.5% | 22.9%/98.0% | 21.1%/99.8% |
+
+    Narrated current-route fanId changes relative to the shipped base (0.5), same dataset:
+    0.3 vs 0.5 5,114/24,533 (20.85%); 0.4 vs 0.5 3,336/24,533 (13.60%); 0.6 vs 0.5 3,576/24,706
+    (14.47%); 0.7 vs 0.5 5,186/24,831 (20.89%); 0.8 vs 0.5 5,504/24,839 (22.16%). All bases
+    move together on precision/recall (no base is a clear winner or loser on the standing-rule
+    numbers alone) — the real finding of this sweep was that the whole formula's OWN currency
+    (raw points × decayed distance) was the thing worth reconsidering, which item #58 then did
+    by removing it rather than retuning its one free parameter.
+
+    The two fixtures item #57 itself left deliberately unretargeted —
+    `crediblePointsTotal gates the three worst-offending families...` (confirmed a different
+    mechanism — compatibility exclusivity shrinking the ungated ceiling, not a ranking
+    artefact) and `excludes a credible candidate that is several steps further out...` (the
+    B4' evidence hand itself) — are now moot rather than resolved: item #58 deletes both
+    fields they tested.
+
+    **Validation:** full engine suite; typecheck clean across the engine workspace as of this
+    entry. `validation/src/selfplay/decay-base-sweep.ts` itself is deleted by item #58's own
+    cleanup (never committed — retrieve this exact table from this entry, not from source).
 
 58. **Hand Coach v1: remove predictive ranking, add full-context tenpai scoring
     (2026-09-06).**
@@ -3327,12 +3370,28 @@ corrected to match. See each item's status.
     reachable at tenpai, where the opportunity-row framing matters least (Section 4's tenpai
     completion scoring is the relevant surface there instead). Not fixed because no live case
     was found demonstrating it matters, not because it's believed impossible.
-  - *Two now-superseded analysis scripts sit uncommitted in `validation/src/selfplay/`*
-    (`decay-base-sweep.ts`, `pure-straight-gate-sweep.ts`) plus `validation/package.json`'s
-    two script entries for them — they swept constants for the decay-ranking/credibility-gate
-    apparatus this entry deletes. Left uncommitted deliberately (not this session's call to
-    discard someone else's working-tree state); harmless to delete whenever their historical
-    value (documented in items #56/#57 and this entry) is no longer needed.
+  - ~~**Two analysis scripts sit uncommitted in `validation/src/selfplay/`**~~ — **done
+    (2026-09-07):** this turned out to be 13, not 2 — deleting item #58's own ranking apparatus
+    broke typecheck on 10 files ALREADY committed at SHA `7ddd7d4` (`all-pungs-gate-sweep.ts`,
+    `best-move-bullets-measure.ts`, `best-move-bullets-report.ts`, `raw-count-recalibrate.ts`,
+    `report.ts`, `route-damage-tiebreak-measure.ts`, `route-lean-before-after-sample.ts`,
+    `route-lean-relative-margin-measure.ts`, `sample.ts`, `tiebreak-measure.ts`), plus
+    `simples-honors-gate-measure.ts` (same SHA, compiled fine but measured the same deleted
+    gate — dead in purpose, not just compilation), plus the 2 originally uncommitted scripts
+    (`decay-base-sweep.ts`, `pure-straight-gate-sweep.ts`). Verified first, per instruction:
+    every one of the 13's own findings already existed as real numbers in this file's prose
+    (items #37, #39, #41-#44, #54, #56) EXCEPT the last two, whose sweep tables had never been
+    transcribed — added above, in items #56 and #57's own "Validation" sections, before
+    deleting the scripts that produced them. All 13 deleted; the orphaned
+    `validation/selfplay-samples/best-move-bullets.jsonl` output (no remaining reader) deleted
+    with them. `heuristic-bucket-boundaries.ts` — the one script whose subject
+    (Half/Full-Flush and All-Simples/No-Honors proximity-chip word-bucket boundaries) Section 3
+    kept — is the sole survivor, re-run and confirmed against the still-live
+    `selfplay-samples/{samples,outcomes}.jsonl` dataset (p25/p50/p75/p90 unchanged from its own
+    prior recorded run). `validation/package.json` now lists only `generate` and
+    `selfplay:bucket-boundaries`. Retrieve any of the 11 committed scripts with
+    `git show 7ddd7d4:validation/src/selfplay/<file>`; the 2 that were never committed exist
+    only as the tables now in items #56/#57 above.
   - *Tier 4 (optimal-route ranking, fan-completion probabilities, probability-to-8,
     AI-optimal-discard claims) is explicitly out of scope for the trial and the current
     roadmap* — see item #58's own note. Not "open work" to pick back up by default; reviving
