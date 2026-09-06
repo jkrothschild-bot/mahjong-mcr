@@ -177,44 +177,47 @@ describe('computeBestMoveHint', () => {
     expect(hint.recommendedDiscard).toBe(chooseDiscard(hand))
   })
 
-  // Live playtesting defect (found via the 8-point route tab contradicting
-  // this tab in the same modal): flexibilityFeature used to gate its "Keeps
-  // X alive" prose on RouteRow.viable alone — a GROUP-wide signal ("could
-  // SOME tied candidate still reach this shape reasonably") that can stay
-  // true even when the RECOMMENDED discard's own number for that shape is
-  // nowhere close. The table's own `viable` flag is UNCHANGED (still
-  // group-wide, still true here); only the prose now also requires the
-  // recommended discard's OWN route.shanten to be within margin of ITS OWN
-  // resultingShanten. (See kickoffLiveHand's own fixture above for why
-  // group-wide `viable` staying true is correct for the TABLE's display.)
+  // RETARGETED, item E4 (decisions.md #58): deliberately, not by accident.
+  // routeAwareTieBreakValues (bots/policy.ts) shares isCurrentRouteCandidate
+  // with narration — audited every call site rather than assumed there were
+  // only the usual two, and found a third (flexibilityFeature's own "Keeps
+  // X alive" check) alongside RouteToPointsTab's label and this tie-break.
+  // Considered splitting the predicate (isNarratableRoute, with item E2's
+  // absolute floor; isProtectableRoute, without it, for the tie-break
+  // alone) so the tie-break could keep protecting a real-but-too-speculative
+  // route even while the coach declines to name it. Rejected: a coach whose
+  // ACTIONS and whose WORDS disagree teaches the wrong lesson even when
+  // each half is individually defensible — a player who notices certain
+  // tiles get protected turn after turn with no bullet ever explaining why
+  // has no way to learn from it, and protecting a distance-4+ shape at the
+  // cost of efficiency is generally bad play to begin with, not a hidden
+  // virtue the floor was accidentally suppressing. One predicate, one floor,
+  // for both sides.
   //
-  // UPDATED, decisions.md #44: this hand's own RECOMMENDED discard changed
-  // from D3 to B8 — a second, independent instance of #44's tie-break fix
-  // (crediblePointsTotal, set-membership only, tied D3/B5/B6/B8/D2 all at 8
-  // and fell back to raw type-order, arbitrarily picking D3 — which costs a
-  // real pair-toward-pung). The value-weighted criterion correctly prefers
-  // B8: it costs no pair for EITHER Standard or Seven Pairs (B8's own Seven
-  // Pairs shanten, 2, ties for the group's best, unlike D3's 3) — so this
-  // fixture no longer demonstrates a discard that's "fallen behind" its own
-  // group; it demonstrates the tie-break no longer PICKING one that falls
-  // behind. Seven Pairs still isn't a CREDIBLE route either way (shanten 2
-  // is still worse than SEVEN_PAIRS_CREDIBLE_SHANTEN_MAX, 1) — the prose
-  // assertion below is now guaranteed by decisions.md #44's
-  // isCurrentRouteCandidate gate regardless of which discard wins.
-  it('the route-damage-aware tie-break picks a discard that costs no pair, and the prose stays silent on the still-uncredible Seven Pairs route', () => {
+  // On THIS hand, nothing clears the floor (Seven Pairs sits at shanten 3
+  // either way, well past ABSOLUTE_LEDE_DISTANCE_MAX, and was never credible
+  // in the first place), so routeAwareTieBreakValues correctly returns null
+  // and the discard falls back to the SAME plain-efficiency tie-break that
+  // existed before route-awareness was added at all (decisions.md #39) —
+  // D3, not B8. Not a regression to re-litigate; the fixture now
+  // demonstrates the floor keeping protection and narration in sync, not a
+  // discard that costs a pair.
+  it('falls back to plain efficiency once nothing clears the absolute floor, in sync with the (correctly silent) narration', () => {
     const hand = handWith([
       ...idsFor('B2', 2), ...idsFor('B5', 2), ...idsFor('B6', 2), ...idsFor('B7', 1), ...idsFor('B8', 1),
       ...idsFor('C7', 1), ...idsFor('C8', 1), ...idsFor('C9', 1),
       ...idsFor('D2', 1), ...idsFor('D3', 2),
     ])
     const hint = computeBestMoveHint(hand)!
-    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('B8')
+    expect(typeIdOfInstance(hint.recommendedDiscard)).toBe('D3')
 
     const sevenPairsRow = hint.routeTable.find((r) => r.shape === 'sevenPairs')!
-    expect(sevenPairsRow.shanten).toBe(2) // B8's OWN number — ties for the group's best, not behind it
-    expect(sevenPairsRow.viable).toBe(true) // group-wide flag — table display is unchanged
+    expect(sevenPairsRow.shanten).toBe(3) // D3's OWN number
+    expect(sevenPairsRow.viable).toBe(true) // group-wide flag — table display is unaffected
 
-    expect(computeRouteToPoints(hand).credibleSelected.some((c) => c.fanId === 19)).toBe(false)
+    const rtp = computeRouteToPoints(hand)
+    expect(rtp.credibleSelected.some((c) => c.fanId === 19)).toBe(false)
+    expect(rtp.credibleSelected.some((c) => isCurrentRouteCandidate(c, rtp))).toBe(false) // no current route at all
     // ...and the prose must not appeal to it.
     expect(hint.features.some((f) => /Seven Pairs/.test(`${f.title} ${f.detail}`))).toBe(false)
   })
