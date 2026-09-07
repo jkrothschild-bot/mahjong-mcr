@@ -3351,8 +3351,52 @@ corrected to match. See each item's status.
     detector, exclusion rule, or scoring formula changed in this pass, only what gets
     computed from already-trusted `scoreHand` output and what gets displayed.
 
+59. **Correction: MCR win/scoring shapes and shanten-supported shapes are different counts,
+    5 vs. 3 (2026-09-08).**
+
+    The Hand Coach v1 planning document (`Claude outputs/hint-engine-decision-v2.md`, the
+    source of item #58's own instruction) said "shanten across the five supported MCR
+    shapes" three times. That phrasing conflated two different layers, verified directly
+    against source rather than assumed:
+
+    - `win-detection.ts`/`score-hand.ts` support **five** shapes for win-detection and
+      scoring: standard (`decomposeHand`), Seven Pairs (`isSevenPairs`), Thirteen Orphans
+      (`isThirteenOrphans`), Honors and Knitted Tiles (`isHonorsAndKnittedTiles`, fans 20/34),
+      and Knitted Straight (`knittedStraightRemainders`, fan 35) —
+      `scoreHandDetailed`'s own candidate enumeration tries all five independently and keeps
+      whichever scores highest. This part of the "five" claim is correct.
+    - `shanten.ts` supports **three**: `standardShantenFromCounts`, `sevenPairsShantenFromCounts`,
+      `thirteenOrphansShantenFromCounts` — no `Knitted` name anywhere in the file. Confirmed by
+      grep, not inference.
+
+    **The gap this creates:** Hand Plan's "Current shape" section (`HandPlanTab.tsx`,
+    `computeHandPlan`) can show shanten/outs for standard, Seven Pairs, and Thirteen Orphans
+    only. A hand genuinely working toward Honors and Knitted Tiles or Knitted Straight gets NO
+    distance signal at all — not a wrong number, silence, the same "don't claim a direction
+    the engine can't price" posture #42 already established elsewhere in this subsystem. Once
+    such a hand actually COMPLETES, scoring is fully correct (both shapes have full
+    win-detection/scoring support, exercised in item #19/#20's own fixtures) — this gap is
+    pre-completion guidance only.
+
+    Corrected wherever the wrong phrasing appeared: the three "five supported MCR shapes"
+    instances in `Claude outputs/hint-engine-decision-v2.md` (a local planning artifact, not
+    tracked by git, but corrected in place since it's the actual source others might read this
+    claim from again); this file had no literal instance of the phrase (Section 3's own commit
+    message made the three-vs-five correction but never promoted it into a permanent entry —
+    this item is that promotion). Tracked as an open coverage gap, not fixed here — see `OPEN-WORK.md`.
+
 ## Open follow-up work
 
+- **TOP POST-TRIAL COACH ITEM (item #59, 2026-09-08): add shanten for Knitted Straight and
+  Honors and Knitted Tiles.** `shanten.ts` supports only 3 of the 5 shapes `win-detection.ts`/
+  `score-hand.ts` can already win-detect and score — Hand Plan silently has nothing to say
+  about distance for a hand genuinely working toward either knitted shape, even though a
+  completed one scores correctly today. Deliberately NOT started now (explicit instruction) —
+  do not add knitted shanten before the trial. Likely cheaper to port than derive:
+  `ChineseOfficialMahjongHelper`'s `mahjong-algorithm/shanten.h` reportedly implements shanten
+  for both shapes already, license reportedly MIT — **verify the license and the actual
+  algorithm before porting or citing it further**, per this project's own "verify before
+  vendoring" discipline; this note only records where to look first, not a confirmed source.
 - **Hand Coach v1's own trial-scoped remaining work (item #58, 2026-09-06):**
   - *Deferred, per explicit instruction, not forgotten:* broad scorer fuzzing beyond
     `tenpai-completions.test.ts`'s targeted fixtures, and extending full-context completion

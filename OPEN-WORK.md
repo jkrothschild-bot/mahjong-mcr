@@ -27,7 +27,7 @@ nothing pointed at any more.
 | Rules & scoring | `docs/rules/decisions.md § Open follow-up work` | Live, well maintained |
 | Validation harness | `KICKOFF-validation-harness.md § What's actually still open` | Live, 5 items |
 | Strategy Coach (Phase 10) | `KICKOFF-phase10-strategy-coach.md § State of play / resume here` | **Superseded 2026-09-06 by Hand Coach v1 (`docs/rules/decisions.md #58`) — read #58 first; the KICKOFF file's own ranking/credibility-gate work is removed, not resumable as written** |
-| Hand Coach v1 (trial-scoped) | `docs/rules/decisions.md #58 § Open follow-up work` | Live, current — deferred scorer fuzzing/1-shanten expansion, a narrow opportunity-row compatibility gap, two now-dead validation scripts, Tier 4 explicitly out of scope |
+| Hand Coach v1 (trial-scoped) | `docs/rules/decisions.md #58/#59 § Open follow-up work` | Live, current — **top post-trial item: no shanten for Knitted Straight/Honors and Knitted Tiles (item #59, below)**; also deferred scorer fuzzing/1-shanten expansion, a narrow opportunity-row compatibility gap, Tier 4 explicitly out of scope. The "two now-dead validation scripts" item closed 2026-09-07 (turned out to be 13; see decisions.md's Open follow-up work). |
 | UI acceptance gaps | `SPEC.md §5b` | Live, but see §C — partly stale |
 | Product-level deferrals | `SPEC.md §11` | Live, coarse |
 | Milestones | `PLAN.md §2` | M0–M6 and M8 complete, M7 ongoing |
