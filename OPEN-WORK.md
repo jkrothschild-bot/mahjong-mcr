@@ -408,7 +408,20 @@ This does not restore board-level e2e coverage itself — that remains open at �
 means the NEXT time something like `board.spec.ts`'s drift happens, `npm test` will now
 actually catch it instead of silently passing.
 
----
+### D7. Known flaky test: `App.test.tsx` — "lets an administrator temporarily toggle a
+full-board occupancy preview" (2026-09-07)
+
+Fails intermittently ONLY when the full `packages/ui` vitest suite runs under real machine
+contention (e.g. alongside the `packages/engine` suite in parallel, or generally when the
+box is under load) — confirmed by re-running the same test alone (`npx vitest run --root
+packages/ui -t "lets an administrator temporarily toggle a full-board occupancy preview"`)
+immediately after a contended run failed it, passing cleanly every time. Not touched by, or
+related to, the Hand Coach v1 work landed the same day (`docs/rules/decisions.md #58`) — it
+failed the same way in isolated full-suite runs taken before that work started, and nothing
+in its own file changed. No fix attempted: this is a timing/resource-contention flake in the
+test itself (or its environment), not a product defect, and re-running alone is the correct
+diagnostic step before assuming a real regression the next time it fails in a full-suite
+report.
 
 ## E. Cleanup sequence (agreed 2026-08-07)
 
