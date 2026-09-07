@@ -36,12 +36,24 @@ function currentShapeSummary() {
 }
 
 describe('HandPlanTab', () => {
-  it('shows the current shanten and shape pre-tenpai, with no fan warning', () => {
+  it('states the closest shape pre-tenpai, with no fan warning', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
     render(<HandPlanTab hand={hand} prevailingWind="east" seatWind="east" state={stateWith(hand, 'east', 'east')} forSeat={0} />)
-    expect(currentShapeSummary()).toHaveTextContent(/shanten/)
+    expect(currentShapeSummary()).toHaveTextContent('Closest shape: Standard')
     expect(screen.getByRole('list', { name: 'Route table' })).toHaveTextContent('Standard')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  // The header used to repeat a bare shanten figure (or "Tenpai"/"Complete")
+  // that always exactly matched one row already in the table below — pure
+  // duplication. It now states which shape is closest instead, a fact the
+  // table doesn't already spell out on its own.
+  it('never repeats a bare shanten figure in the header', () => {
+    const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
+    render(<HandPlanTab hand={hand} prevailingWind="east" seatWind="east" state={stateWith(hand, 'east', 'east')} forSeat={0} />)
+    expect(currentShapeSummary()).not.toHaveTextContent(/shanten/i)
+    expect(currentShapeSummary()).not.toHaveTextContent(/tenpai/i)
+    expect(currentShapeSummary()).toHaveTextContent('Closest shape:')
   })
 
   it('lists an already-exposed dragon pung as locked in', () => {
@@ -72,7 +84,7 @@ describe('HandPlanTab', () => {
       ...idsFor('DG', 2),
     ])
     render(<HandPlanTab hand={hand} prevailingWind="east" seatWind="north" state={stateWith(hand, 'east', 'north')} forSeat={0} />)
-    expect(currentShapeSummary()).toHaveTextContent(/Tenpai/)
+    expect(currentShapeSummary()).toHaveTextContent('Closest shape: Standard')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(currentShapeSummary()).not.toHaveTextContent(/8-point minimum/)
 
@@ -102,9 +114,12 @@ describe('HandPlanTab', () => {
   // KICKOFF-phase10 gap fix, verbatim example from the task: a hand
   // 4-shanten by Seven Pairs and 5-shanten by Standard (the same live hand
   // hints.test.ts's kickoffLiveHand fixture uses) has only a 1-shanten gap
-  // — inside VIABLE_ROUTE_SHANTEN_MARGIN — so BOTH routes must still show,
-  // and no single route may be crowned "the plan."
-  it('shows both routes and names no primary route when they sit within one shanten of each other', () => {
+  // — inside VIABLE_ROUTE_SHANTEN_MARGIN — so BOTH routes still show as
+  // viable in the table, even though the header names a single closest
+  // shape (Seven Pairs, 4 < 5 — an unambiguous numeric fact, not a tie).
+  // "Closest" and "still viable" are two different, coexisting facts; this
+  // fixture is exactly where they diverge.
+  it('names the numerically closest shape while still marking both routes viable', () => {
     const hand = handWith([
       ...idsFor('C1', 1), ...idsFor('C2', 3), ...idsFor('C6', 1), ...idsFor('C9', 1),
       ...idsFor('D4', 1),
@@ -113,7 +128,7 @@ describe('HandPlanTab', () => {
     ])
     render(<HandPlanTab hand={hand} prevailingWind="east" seatWind="north" state={stateWith(hand, 'east', 'north')} forSeat={0} />)
 
-    expect(currentShapeSummary()).not.toHaveTextContent(/primary route/i)
+    expect(currentShapeSummary()).toHaveTextContent('Closest shape: Seven Pairs')
     const routeTable = screen.getByRole('list', { name: 'Route table' })
     expect(routeTable).toHaveTextContent('5-shanten') // Standard
     expect(routeTable).toHaveTextContent('4-shanten') // Seven Pairs
@@ -123,12 +138,11 @@ describe('HandPlanTab', () => {
     expect(sevenPairsRow).toHaveTextContent('●')
   })
 
-  // The other half of the same fix: when one route genuinely clears the
-  // margin, it — and only it — gets named primary. Same tenpai fixture as
-  // the engine's computeHandPlan test ("every wait reaches 8+") — Standard
-  // is tenpai (0-shanten) here while Seven Pairs sits several shanten back
-  // (only 3 of its 8 needed pairs exist), well outside the margin.
-  it('names a primary route once it clearly pulls ahead of every other route', () => {
+  // The other half of the same fix: same "Closest shape" wording either
+  // way — the header states a fact, never a recommendation — but here
+  // Standard is unambiguously closest (tenpai) while Seven Pairs sits
+  // several shanten back (only 3 of its 8 needed pairs exist).
+  it('names the closest shape when it clearly leads, same wording as a near tie', () => {
     const hand = handWith([
       ...idsFor('C3', 1),
       ...idsFor('C4', 1),
@@ -140,7 +154,7 @@ describe('HandPlanTab', () => {
       ...idsFor('C9', 2),
     ])
     render(<HandPlanTab hand={hand} prevailingWind="east" seatWind="north" state={stateWith(hand, 'east', 'north')} forSeat={0} />)
-    expect(currentShapeSummary()).toHaveTextContent('primary route: Standard')
+    expect(currentShapeSummary()).toHaveTextContent('Closest shape: Standard')
   })
 
   it('hides the fan-scoring waits panel in Practice mode', () => {

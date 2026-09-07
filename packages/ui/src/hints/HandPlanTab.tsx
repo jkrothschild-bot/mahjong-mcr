@@ -29,29 +29,39 @@ function outsWord(n: number): string {
   return `${n} out${n === 1 ? '' : 's'}`
 }
 
-// SPEC.md §6's Hand Plan tab ≈ Tutor: current hand shape and primary route.
+// SPEC.md §6's Hand Plan tab ≈ Tutor: current hand shape and closest route.
 // Hand Coach v1 (decisions.md #58) removed the 8-point-minimum boolean this
 // tab used to also show — a claim computed from computeWaits' own partial
 // win context, which is a negative pre-win eligibility claim the coach must
 // never make. Reuses computeHandPlan directly (M5 engine core), which is
 // itself built on the M4 shanten/waits machinery.
 //
-// Route rendering matches BestMoveTab's own route table exactly (same
-// viable-dot styling, same shanten/outs format) rather than a second
-// crowned-min "the plan is X" line — a hand 4-shanten by Seven Pairs and
-// 5-shanten by Standard is a 1-shanten gap, still within
-// VIABLE_ROUTE_SHANTEN_MARGIN, so BOTH stay listed and no route is named
-// primary (plan.primaryRoute is null in that case; see hints.ts).
+// Header states which SHAPE is numerically closest (plan.shanten.shape —
+// calculateShantenFromCounts' own min-across-shapes pick, ties broken
+// toward 'standard', shanten.ts), never a bare shanten NUMBER — the route
+// table below already shows that number on the matching row, so repeating
+// it in the header duplicated exactly one row for no reason. This
+// comparison is legitimate (unlike the cross-family value ranking removed
+// from Scoring Opportunities): every row here is shanten TO A SHAPE, one
+// unit, so "closest" is a real, comparable fact, not an apples-to-oranges
+// claim — and it states which shape is closest, never which one to play
+// for. Route rendering matches BestMoveTab's own route table exactly (same
+// viable-dot styling, same shanten/outs format) — a hand 4-shanten by Seven
+// Pairs and 5-shanten by Standard is a 1-shanten gap, still within
+// VIABLE_ROUTE_SHANTEN_MARGIN, so BOTH stay listed (viable-dot marked) even
+// though only Seven Pairs is named "closest."
 export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr', state, forSeat }: HandPlanTabProps) {
   const plan = computeHandPlan(hand, { prevailingWind, seatWind })
+  const standardRoute = plan.routes.find((route) => route.shape === 'standard')!
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Current shape</span>
         <p className="text-sm text-neutral-100">
-          {shantenLabel(plan.shanten.shanten)}
-          {rulesMode === 'practice' ? ' — make four groups and a pair' : plan.primaryRoute && ` — primary route: ${SHAPE_LABEL[plan.primaryRoute]}`}
+          {rulesMode === 'practice'
+            ? `${shantenLabel(standardRoute.shanten)} — make four groups and a pair`
+            : `Closest shape: ${SHAPE_LABEL[plan.shanten.shape]}`}
         </p>
         <ul role="list" aria-label="Route table" className="flex flex-col gap-0.5 text-sm">
           {plan.routes.filter((route) => rulesMode === 'mcr' || route.shape === 'standard').map((route) => (
