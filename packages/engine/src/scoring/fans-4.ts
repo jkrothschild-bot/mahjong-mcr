@@ -55,7 +55,10 @@ function detectFullyConcealedHand(ctx: HandContext): FanMatch[] {
 // 57. Two Melded Kongs — 4 pts. §3.8.1 p.16 / App.1 p.38: "A hand that
 // includes two Melded (exposed) Kongs." "Melded" = exposed, i.e. claimed
 // from a discard or promoted from an exposed pung — contrast with Two
-// Concealed Kongs (fan 48).
+// Concealed Kongs (fan 48). Three/Four Kongs (17/5) exclude this
+// unconditionally via exclusions.ts's [17,57]/[5,57] (docs/rules/
+// decisions.md #61) — a 3- or 4-kong hand that happens to include exactly 2
+// melded kongs no longer also scores this.
 function detectTwoMeldedKongs(ctx: HandContext): FanMatch[] {
   const count = ctx.melds.filter((m) => m.kind === 'kong' && m.exposure === 'exposed').length
   return count === 2 ? [{ fanId: 57, count: 1 }] : []

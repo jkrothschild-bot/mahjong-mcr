@@ -3385,8 +3385,120 @@ corrected to match. See each item's status.
     message made the three-vs-five correction but never promoted it into a permanent entry —
     this item is that promotion). Tracked as an open coverage gap, not fixed here — see `OPEN-WORK.md`.
 
+60. **Pre-tenpai discard tie-break now weighs pung value — East no longer ranked a better
+    discard than North (2026-09-21).** Non-rulebook calibration ruling, same class as #39:
+    mcr_EN.pdf says nothing about how to order equally efficient discards.
+
+    **Reported defect.** Live game, East seat + East prevalent: 9C, East, North, Red, Green
+    each left 5-shanten / 91 ukeire. With `routeAwareTieBreakValues` returning `null`
+    pre-tenpai (#58), `legacyDiscardCompare` fell through to the fixed
+    `ORDERED_STANDARD_TYPE_IDS` index, which put East (27) ahead of North (30) — i.e. both
+    Hand Coach and the bots preferred throwing a 4-point wind (Prevalent 60 + Seat 61) over a
+    1-point one (73). The Hand Coach also showed every honour at 100% with no reason given.
+
+    **Change.** New `honour-value.ts` `pungValueOf(typeId, context)`: points of the per-set
+    fans a pung of that ONE type would earn — 59 Dragon Pung, 60/61 wind, else 73 for
+    terminals and guest winds (mirroring `detectPungOfTerminalsOrHonors`' own exclusion of
+    dragons and seat/prevalent winds, #24); points read from `FAN_REGISTRY`. In
+    `legacyDiscardCompare`, after honour/terminal-first and before type order, the lower value
+    is discarded first. MCR mode only (practice mode passes no value context). Hand Coach adds
+    a "Keeps your higher-value tiles" reason when an efficiency-tied alternative is worth more.
+    Static rule facts only — not a revival of the predictive ranking #58 removed; multi-set
+    fans (Big Three Dragons, All Pungs, ...) deliberately not modelled.
+
+    **Known limits.** Ties at equal value (e.g. 9C vs North, both 1) still fall to type order;
+    the alternatives' percentages stay efficiency-only by design (owner choice 2026-09-21 over
+    blending value into the score, which would change bot play and need a calibrated weight):
+    the UI now labels them "% efficient" and shows a "Pung N pts" chip per alternative
+    (`RankedAlternative.pungPoints`, MCR mode only). Fixture:
+    `packages/engine/src/honour-value.test.ts` (the reported hand).
+
+61. **Three Kongs / Four Kongs were stacking with the kong-COUNT fans they supersede —
+    fixed (2026-09-21).** Melded Kong (74), Two Melded Kongs (57), Concealed Kong (67), and
+    Two Concealed Kongs (48) were all still scoring alongside Three Kongs (17) / Four Kongs
+    (5), which should supersede them entirely.
+
+    **Reported defect.** A self-drawn win with 3 kongs (2 melded, 1 concealed) scored Three
+    Kongs (32) AND Two Melded Kongs (4) AND Concealed Kong (2) simultaneously — 59 points
+    total instead of the correct 53 (61/183 settlement instead of 67/201).
+
+    **Rulebook basis**, verified directly against `mcr_EN.pdf` (not PyMahjongGB, per this
+    project's own citation-guard discipline — decisions.md #32). §3.8.1 p.14, fan 17 Three
+    Kongs (32pts): "A hand containing three Kongs. (Points for concealment may be added)."
+    App.1 p.28's detailed entry: "May combine with Three Concealed Pengs if the Kongs are
+    all concealed" — its worked example's combined-fan list (Pure Shifted Pungs, Lower Four,
+    All Pungs, Double Pung, All Simples, One Voided Suit) names none of Melded Kong / Two
+    Melded Kongs / Concealed Kong / Two Concealed Kongs, despite the example hand containing
+    kongs of both exposure types. Fan 5 Four Kongs (88pts), App.1 p.25: "Points for
+    concealed PUNGS may be added" (concealed pungs, not concealed kongs) — same pattern,
+    confirmed by all three of its worked examples likewise omitting the kong-count fans.
+    §3.8.1 p.19's Non-Repeat Principle ("When a fan is inevitably implied or included by
+    another fan, both fan may not be scored") is the general principle; fans 17/5's own
+    "may combine with" carve-outs (naming only the concealed-PUNG family) plus the consistent
+    absence from every worked example is the operative evidence — an inference from combining
+    those, not one single verbatim "does not combine" sentence for each pair, same category
+    of derivation as several existing `exclusions.ts` entries (e.g. [54,59], [32,65]).
+
+    **Fix.** `exclusions.ts`: added direct pairs [17,48], [17,57], [17,67], [17,74], [5,48],
+    [5,57], [5,67], [5,74] — Three/Four Kongs (32/88pts) always outscores any single
+    kong-count fan's maximum possible value in a 3- or 4-kong hand, so `resolveFanConflicts`'
+    existing "keep the higher-scoring side of a conflicting pair" mechanism drops the
+    kong-count fan unconditionally; no per-fan detector changed (each stays a pure raw
+    count, tested standalone — see fans-32/fans-88/fans-8/fans-4/fans-1/fans-2.ts's own
+    comments). Concealed kongs already counted toward Two/Three/Four Concealed Pungs
+    (12/33/66) via `set-helpers.ts`'s `allSets` (fixed earlier, decisions.md #30(c)/#33) —
+    verified unaffected and still correct in combination with Three/Four Kongs.
+    `exclusion-citations.ts`'s guard requires a real citation for each of these 8 new pairs
+    (not grandfathered) — added, pointing back to this entry.
+
+    `hints.ts`'s `lockedInFansFromMelds` had the identical bug independently: its own
+    hand-rolled kong-count logic (never wired through `exclusions.ts` at all) unconditionally
+    pushed 48/57/67/74 whenever the raw counts matched, with no 3-/4-kong suppression. Fixed
+    by having it build its raw kong-fan candidates and run them through the same
+    `resolveFanConflicts` `score-hand.ts` uses, instead of re-deriving the exclusion decision
+    a second time — this project's "don't duplicate scoring logic" rule (CLAUDE.md).
+
+    **Fixture.** `score-hand.test.ts`, describe block "Three Kongs / Four Kongs supersede the
+    kong-count fans": the reported bug hand (3 kongs: 2 melded + 1 concealed, 1 melded pung,
+    self-drawn on kong replacement) now scores 52 basic points (Three Kongs 32 + Out with
+    Replacement Tile 8 + All Pungs 6 + Double Pung 2 + Pung of Terminals/Honors ×2 = 2 + No
+    Honors 1 + Single Wait 1; +1 flower via `settlement.ts` separately = 53 total, matching
+    the reported hand once its flower point is added back — flowers are never part of
+    `scoreHand`'s own `basicPoints`), with a `computeSettlement` assertion confirming
+    61/183 self-drawn settlement. Plus: same hand with the non-kong pung concealed instead
+    (54, Two Concealed Pungs present); 3 melded kongs alone (no kong-count fans); 3 concealed
+    kongs + 1 melded pung (Three Concealed Pungs, not Two Concealed Kongs); Four Kongs alone
+    (Two Concealed Pungs still applies for 2 of its 4 kongs being concealed). `hints.test.ts`
+    gets the parallel fixture for `lockedInFansFromMelds` (3 melded kongs).
+
+    **NOT changed — recorded as open follow-up, not silently assumed away.** `mcr_EN.pdf`
+    p.17 (fan 57's own row) and its p.39 worked example both separately state "One Melded
+    Kong and one Concealed Kong are 6 points" for the exact 1-melded+1-concealed (2 total
+    kongs) composition — literally 6, not the 1+2=3 you'd get from adding Melded Kong (74,
+    1pt) and Concealed Kong (67, 2pts). The engine currently scores this composition
+    additively at 3, unchanged by this session. This matches
+    summerinsects/ChineseOfficialMahjongHelper's own `calculate_kongs` reference
+    implementation's DEFAULT behavior (its `SUPPORT_CONCEALED_KONG_AND_MELDED_KONG` flag is
+    off by default — verified directly against that project's source this session, not
+    assumed), but not `mcr_EN.pdf`'s own literal text. No existing fanId can represent a flat
+    "6": fan 57 is fixed at 4pts/match in `FAN_REGISTRY`, and `FanMatch.count` only multiplies
+    a registry-fixed per-fan point value — this composition doesn't fit the current 81-fan
+    architecture without a design decision (e.g. a points-override affordance on `FanMatch`,
+    or accepting the 3-point additive reading as the project's own ruling despite the literal
+    text). Left unimplemented pending a maintainer decision — see `Open follow-up work` below.
+
 ## Open follow-up work
 
+- **Melded Kong + Concealed Kong (1 of each, 2 kongs total) — `mcr_EN.pdf` states 6 points;
+  engine scores 3 (item #61, 2026-09-21).** `mcr_EN.pdf` p.17/p.39 both explicitly state this
+  exact composition is worth 6 points; the engine currently scores it as plain additive
+  Melded Kong (74, 1pt) + Concealed Kong (67, 2pts) = 3, matching a leading reference
+  implementation's own DEFAULT (non-strict) behavior but not the rulebook's literal text. No
+  existing fanId can represent a flat "6" under the current `FanMatch`/`FAN_REGISTRY`
+  architecture (fan 57 is fixed at 4pts/match; `count` only multiplies a registry-fixed
+  per-fan value) — implementing it needs a maintainer decision on how to represent it (e.g. a
+  points-override affordance on `FanMatch`) before writing code, not a unilateral pick. See
+  item #61's own "NOT changed" note for the full citation and reasoning.
 - **TOP POST-TRIAL COACH ITEM (item #59, 2026-09-08): add shanten for Knitted Straight and
   Honors and Knitted Tiles.** `shanten.ts` supports only 3 of the 5 shapes `win-detection.ts`/
   `score-hand.ts` can already win-detect and score — Hand Plan silently has nothing to say

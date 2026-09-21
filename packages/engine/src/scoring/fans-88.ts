@@ -78,7 +78,10 @@ function detectNineGates(ctx: HandContext): FanMatch[] {
 // four kongs. They may be concealed or melded." Kongs are always tracked
 // as melds (M1 design — even a concealed kong lives in Hand.melds with
 // exposure:'concealed'), so this is a pure meld count, no decomposition
-// needed.
+// needed. Like Three Kongs (17, see fans-32.ts's detectThreeKongs comment),
+// this stays a pure raw count — exclusions.ts's [5,48]/[5,57]/[5,67]/[5,74]
+// (docs/rules/decisions.md #61) does the suppression of every kong-count
+// fan uniformly via resolveFanConflicts.
 function detectFourKongs(ctx: HandContext): FanMatch[] {
   const kongCount = ctx.melds.filter((m) => m.kind === 'kong').length
   return kongCount === 4 ? [{ fanId: 5, count: 1 }] : []

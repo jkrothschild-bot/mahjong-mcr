@@ -170,9 +170,10 @@ function detectTwoConcealedPungs(ctx: HandContext): FanMatch[] {
 // 67. Concealed Kong — 2 pts, PER QUALIFYING KONG. §3.8.1 p.16 / App.1 p.40:
 // "A Kong created from four self-drawn identical tiles, declared without
 // melding." Generic countable fan; Two Concealed Kongs (48) excludes it at
-// count 2 via exclusions.ts's [48,67] (added this session), for the same
-// "named exact-count fan implies the generic per-unit fan" reason as
-// Dragon Pung/Double Pung above.
+// count 2 via exclusions.ts's [48,67], for the same "named exact-count fan
+// implies the generic per-unit fan" reason as Dragon Pung/Double Pung above.
+// Three/Four Kongs (17/5) exclude this unconditionally via [17,67]/[5,67]
+// (docs/rules/decisions.md #61), regardless of count.
 function detectConcealedKong(ctx: HandContext): FanMatch[] {
   const count = ctx.melds.filter((m) => m.kind === 'kong' && m.exposure === 'concealed').length
   return count > 0 ? [{ fanId: 67, count }] : []

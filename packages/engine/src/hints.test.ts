@@ -164,6 +164,27 @@ describe('computeHandPlan', () => {
     expect(plan.lockedInFans).toContainEqual({ fanId: 59, count: 1 })
   })
 
+  // docs/rules/decisions.md #61: lockedInFansFromMelds had its own copy of
+  // the kong-count logic, never suppressing Two Melded Kongs (57) / Melded
+  // Kong (74) under Three/Four Kongs — same bug as score-hand.ts's detectors,
+  // independently present here since this function doesn't go through
+  // decomposeHand/scoreHandDetailed at all. Fixed by running its raw
+  // candidates through the same resolveFanConflicts score-hand.ts uses,
+  // instead of a second copy of the exclusion decision.
+  it('pre-tenpai: 3 melded kongs lock in Three Kongs, not Two Melded Kongs or Melded Kong', () => {
+    const kongs: Meld[] = [
+      { id: '0-0', kind: 'kong', exposure: 'exposed', kongSource: 'exposedFromDiscard', tiles: idsFor('C2', 4), ownerSeat: 0 },
+      { id: '0-1', kind: 'kong', exposure: 'exposed', kongSource: 'exposedFromDiscard', tiles: idsFor('B4', 4), ownerSeat: 0 },
+      { id: '0-2', kind: 'kong', exposure: 'exposed', kongSource: 'exposedFromDiscard', tiles: idsFor('D6', 4), ownerSeat: 0 },
+    ]
+    const hand: Hand = { ...emptyHand(), concealedTiles: [...idsFor('C1', 1), ...idsFor('C4', 1)], melds: kongs }
+    const plan = computeHandPlan(hand)
+    expect(plan.lockedInFans).toContainEqual({ fanId: 17, count: 1 })
+    const lockedInIds = plan.lockedInFans.map((f) => f.fanId)
+    expect(lockedInIds).not.toContain(57)
+    expect(lockedInIds).not.toContain(74)
+  })
+
   it('tenpai: real waits are returned, and the fans common to every wait are locked in', () => {
     // Two dragon pungs (11+ pts either way) — same shape verified elsewhere
     // this session for the 8-point win-legality gate's fixtures.

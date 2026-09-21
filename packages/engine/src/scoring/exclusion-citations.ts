@@ -100,6 +100,50 @@ export const CITATIONS: ReadonlyMap<string, string> = new Map([
       'qualifying 3-subset for Pure Shifted Chows (30, §3.8.1 p.15) once that detector was fixed the same way as ' +
       'detectPureShiftedPungs — see [15,24]\'s citation just above for the identical reasoning, applied to chows.',
   ],
+  [
+    pairKey(17, 48),
+    'docs/rules/mcr_EN.pdf App.1 p.28: Three Kongs (17) — "May combine with Three Concealed Pengs if the Kongs ' +
+      'are all concealed"; its worked example\'s combined-fan list names no Two Concealed Kongs (48). Confirmed by ' +
+      'omission across all its examples, not a PyMahjongGB-only source. docs/rules/decisions.md #61.',
+  ],
+  [
+    pairKey(17, 57),
+    'docs/rules/mcr_EN.pdf App.1 p.28: Three Kongs (17)\'s worked example combined-fan list names no Two Melded ' +
+      'Kongs (57), despite the hand containing melded kongs. docs/rules/decisions.md #61.',
+  ],
+  [
+    pairKey(17, 67),
+    'docs/rules/mcr_EN.pdf App.1 p.28: Three Kongs (17) — "(Points for concealment may be added)" (§3.8.1 p.14) ' +
+      'is disambiguated by the detailed entry to mean Three Concealed Pungs credit specifically, not Concealed ' +
+      'Kong (67) — the worked example\'s combined-fan list names no Concealed Kong despite the hand containing a ' +
+      'concealed kong. docs/rules/decisions.md #61.',
+  ],
+  [
+    pairKey(17, 74),
+    'docs/rules/mcr_EN.pdf App.1 p.28: Three Kongs (17)\'s worked example combined-fan list names no Melded Kong ' +
+      '(74), despite the hand containing melded kongs. docs/rules/decisions.md #61.',
+  ],
+  [
+    pairKey(5, 48),
+    'docs/rules/mcr_EN.pdf App.1 p.25: Four Kongs (5) — "Points for concealed pungs may be added" (concealed ' +
+      'PUNGS, not concealed KONGS) — all three worked examples\' combined-fan lists name no Two Concealed Kongs ' +
+      '(48). docs/rules/decisions.md #61.',
+  ],
+  [
+    pairKey(5, 57),
+    'docs/rules/mcr_EN.pdf App.1 p.25: Four Kongs (5)\'s three worked examples\' combined-fan lists name no Two ' +
+      'Melded Kongs (57). docs/rules/decisions.md #61.',
+  ],
+  [
+    pairKey(5, 67),
+    'docs/rules/mcr_EN.pdf App.1 p.25: Four Kongs (5) — "Points for concealed pungs may be added" names the ' +
+      'concealed-PUNG family only; its worked examples name no Concealed Kong (67). docs/rules/decisions.md #61.',
+  ],
+  [
+    pairKey(5, 74),
+    'docs/rules/mcr_EN.pdf App.1 p.25: Four Kongs (5)\'s three worked examples\' combined-fan lists name no ' +
+      'Melded Kong (74). docs/rules/decisions.md #61.',
+  ],
 ])
 
 export function pairKey(a: number, b: number): string {

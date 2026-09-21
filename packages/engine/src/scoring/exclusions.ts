@@ -79,6 +79,35 @@ export const RAW_EXCLUSION_PAIRS: readonly [number, number][] = [
   // countable Melded Kong (74, 1pt each) at count 2 = 2pts for the same two
   // physical kongs.
   [57, 74],
+  // 17/5 -> 48/57/67/74: Three Kongs (17, 32pts) and Four Kongs (5, 88pts)
+  // each supersede EVERY kong-count fan (Melded Kong 74, Two Melded Kongs 57,
+  // Concealed Kong 67, Two Concealed Kongs 48) outright — not just the one
+  // pairing the physical kong count happens to also satisfy, unlike [48,67]/
+  // [57,74] above. docs/rules/decisions.md #61: App.1 p.28's Three Kongs
+  // worked example combined-fan list (Pure Shifted Pungs, Lower Four, All
+  // Pungs, Double Pung, All Simples, One Voided Suit) and all three of Four
+  // Kongs' p.25 worked examples name none of 48/57/67/74; both fans' own
+  // "points for concealment/concealed pungs may be added" note names only
+  // the concealed-PUNG family (12/33/66, already handled separately — see
+  // set-helpers.ts's allSets counting a concealed kong as a concealed pung).
+  // All 4 direct pairs are needed per fan (not just [17,57]+[17,74] relying
+  // on the existing [57,74] chain) because resolveFanConflicts only compares
+  // pairs actually listed here — e.g. a 3-kong hand with 2 concealed + 1
+  // melded fires 48 (8pts) and 74 (1pt) but never 57, so only a direct
+  // [17,48] and [17,74] pair catches it. Since 32 and 88 both exceed every
+  // kong-count fan's maximum possible value in a 3- or 4-kong hand (48/57
+  // are flat 8/4pts; 67/74's per-kong count tops out at 3*2=6 / 3*1=3 for
+  // Three Kongs, 4*2=8 / 4*1=4 for Four Kongs), resolveFanConflicts' plain
+  // "keep the higher-scoring side" rule always drops the kong-count fan,
+  // regardless of processing order.
+  [17, 48],
+  [17, 57],
+  [17, 67],
+  [17, 74],
+  [5, 48],
+  [5, 57],
+  [5, 67],
+  [5, 74],
   // 28 -> 71: derived. Pure Straight (28: chow(1)+chow(4)+chow(7), same
   // suit) trivially contains chow(1)+chow(4) as a 6-consecutive-tile run —
   // exactly Short Straight's (71) own definition — as a sub-pair of its own

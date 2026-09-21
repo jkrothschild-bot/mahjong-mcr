@@ -134,7 +134,9 @@ function detectRobbingTheKong(ctx: HandContext): FanMatch[] {
 }
 
 // 48. Two Concealed Kongs — 8 pts. §3.8.1 p.16 / App.1 p.37: "A hand that
-// includes two Concealed Kongs."
+// includes two Concealed Kongs." Three/Four Kongs (17/5) exclude this
+// unconditionally via exclusions.ts's [17,48]/[5,48] (docs/rules/
+// decisions.md #61).
 function detectTwoConcealedKongs(ctx: HandContext): FanMatch[] {
   const count = ctx.melds.filter((m) => m.kind === 'kong' && m.exposure === 'concealed').length
   return count === 2 ? [{ fanId: 48, count: 1 }] : []

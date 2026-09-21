@@ -31,6 +31,15 @@ function detectFourShiftedChows(ctx: HandContext): FanMatch[] {
 // three Kongs." Exactly 3, not 4 — a 4-kong hand is Four Kongs (fan 5)
 // instead, mirroring how Big/Little Four Winds and Big/Little Three
 // Dragons use exact counts to stay mutually exclusive by construction.
+//
+// This detector deliberately stays a pure raw count and does NOT itself
+// suppress Melded Kong (74) / Two Melded Kongs (57) / Concealed Kong (67) /
+// Two Concealed Kongs (48), even though App.1 p.28's own worked example
+// shows none of those combine with Three Kongs (docs/rules/decisions.md
+// #61) — that suppression is exclusions.ts's [17,48]/[17,57]/[17,67]/
+// [17,74] job, applied uniformly to every fan pair via resolveFanConflicts,
+// same as every other "named fan implies/excludes generic fan" case in this
+// codebase (e.g. [54,59], [32,65]).
 function detectThreeKongs(ctx: HandContext): FanMatch[] {
   const kongCount = ctx.melds.filter((m) => m.kind === 'kong').length
   return kongCount === 3 ? [{ fanId: 17, count: 1 }] : []

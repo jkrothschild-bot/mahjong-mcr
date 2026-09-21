@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { resolveFanConflicts, scoreHand, scoreHandDetailed } from './score-hand.js'
+import { computeSettlement } from './settlement.js'
 import type { Meld } from '../meld.js'
 import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileTypeId } from '../tiles.js'
 
@@ -18,6 +19,14 @@ function pungMeld(id: string, tiles: number[]): Meld {
 
 function concealedKongMeld(id: string, tiles: number[]): Meld {
   return { id, kind: 'kong', exposure: 'concealed', kongSource: 'concealed', tiles, ownerSeat: 0 }
+}
+
+function meldedKongMeld(id: string, tiles: number[]): Meld {
+  return { id, kind: 'kong', exposure: 'exposed', kongSource: 'exposedFromDiscard', tiles, ownerSeat: 0 }
+}
+
+function concealedPungMeld(id: string, tiles: number[]): Meld {
+  return { id, kind: 'pung', exposure: 'concealed', tiles, ownerSeat: 0 }
 }
 
 describe('resolveFanConflicts', () => {
@@ -414,5 +423,160 @@ describe('scoreHand — knitted-tile shapes (fans 20/34/35) reach real scoring, 
     ]
     const result = scoreHand({ concealedTiles, melds: [] })
     expect(result.fanMatches).not.toContainEqual({ fanId: 43, count: 1 }) // Chicken Hand
+  })
+})
+
+// docs/rules/decisions.md #61: Three Kongs (17) and Four Kongs (5) were
+// stacking with the kong-COUNT fans they supersede (Melded Kong 74, Two
+// Melded Kongs 57, Concealed Kong 67, Two Concealed Kongs 48) — fixed via
+// exclusions.ts's new [17,*]/[5,*] pairs, not by changing any detector.
+describe('Three Kongs / Four Kongs supersede the kong-count fans (docs/rules/decisions.md #61)', () => {
+  // The reported bug hand: 3 kongs (2 melded — C1/B1 — and 1 concealed —
+  // D5), 1 melded pung (B7), pair (D3), won self-drawn on the concealed
+  // kong's own replacement tile. All 4 sets live in `melds` (kongs and an
+  // exposed pung are never part of decomposeHand's concealed-side search),
+  // so `concealedTiles` is just the pair, with the winning tile being its
+  // second copy (a tanki/single wait on the pair — §3.8.1 fan 79).
+  it('scores the reported bug hand at 52 (not 59), with Two Melded Kongs and Concealed Kong both absent', () => {
+    const pair = idsFor('D3', 2)
+    const melds = [
+      meldedKongMeld('m0', idsFor('C1', 4)),
+      meldedKongMeld('m1', idsFor('B1', 4)),
+      concealedKongMeld('m2', idsFor('D5', 4)),
+      pungMeld('m3', idsFor('B7', 3)),
+    ]
+    const result = scoreHand({
+      concealedTiles: pair,
+      melds,
+      winMethod: 'selfDraw',
+      wonOnKongReplacement: true,
+      winningTile: pair[1],
+    })
+    // Three Kongs (17, 32) + Out with Replacement Tile (46, 8) + All Pungs
+    // (49, 6) + Double Pung (65, 2 — rank 1 pungs in Characters AND Bamboo)
+    // + Pung of Terminals or Honors ×2 (73, 2 — the two rank-1 kongs; D5/B7
+    // are simples) + No Honors (76, 1) + Single Wait (79, 1) = 52. Matches
+    // the fix prompt's "53" once its +1 Flower Tile is added back — flowers
+    // are scored separately via settlement.ts's flowerPoints, never as part
+    // of scoreHand's own fanMatches/basicPoints (see fans-1.ts's fan-81
+    // comment).
+    expect(result.basicPoints).toBe(52)
+    const fanIds = result.fanMatches.map((m) => m.fanId).sort((a, b) => a - b)
+    expect(fanIds).toEqual([17, 46, 49, 65, 73, 76, 79])
+    expect(fanIds).not.toContain(48) // Two Concealed Kongs
+    expect(fanIds).not.toContain(57) // Two Melded Kongs
+    expect(fanIds).not.toContain(67) // Concealed Kong
+    expect(fanIds).not.toContain(74) // Melded Kong
+
+    // Settlement uses the corrected total: self-drawn = (52 basic + 1
+    // flower + 8) from each of the 3 opponents = 61 each, 183 total —
+    // matching the fix prompt's "61 each / +183", not the buggy "67/+201".
+    const settlement = computeSettlement({ winnerSeat: 0, basicPoints: result.basicPoints, flowerPoints: 1, winMethod: 'selfDraw' })
+    expect(settlement.payments[1]).toBe(-61)
+    expect(settlement.payments[2]).toBe(-61)
+    expect(settlement.payments[3]).toBe(-61)
+    expect(settlement.payments[0]).toBe(183)
+  })
+
+  it('same hand with the non-kong pung concealed instead of melded scores 54, with Two Concealed Pungs present', () => {
+    const pair = idsFor('D3', 2)
+    const melds = [
+      meldedKongMeld('m0', idsFor('C1', 4)),
+      meldedKongMeld('m1', idsFor('B1', 4)),
+      concealedKongMeld('m2', idsFor('D5', 4)),
+      concealedPungMeld('m3', idsFor('B7', 3)),
+    ]
+    const result = scoreHand({
+      concealedTiles: pair,
+      melds,
+      winMethod: 'selfDraw',
+      wonOnKongReplacement: true,
+      winningTile: pair[1],
+    })
+    // Same 52 as above, plus Two Concealed Pungs (66, 2 — the concealed D5
+    // kong plus the now-concealed B7 pung; set-helpers.ts's allSets already
+    // counts a concealed kong as a concealed pung, decisions.md #30(c)/#33).
+    expect(result.basicPoints).toBe(54)
+    const fanIds = result.fanMatches.map((m) => m.fanId).sort((a, b) => a - b)
+    expect(fanIds).toEqual([17, 46, 49, 65, 66, 73, 76, 79])
+  })
+
+  it('3 melded kongs alone score Three Kongs with no kong-count fans at all', () => {
+    const pair = idsFor('C3', 2)
+    const melds = [
+      meldedKongMeld('m0', idsFor('C2', 4)),
+      meldedKongMeld('m1', idsFor('B4', 4)),
+      meldedKongMeld('m2', idsFor('D6', 4)),
+      pungMeld('m3', idsFor('D9', 3)),
+    ]
+    const result = scoreHand({ concealedTiles: pair, melds, winMethod: 'discard', winningTile: pair[1] })
+    const fanIds = result.fanMatches.map((m) => m.fanId)
+    expect(fanIds).toContain(17) // Three Kongs
+    expect(fanIds).not.toContain(48)
+    expect(fanIds).not.toContain(57)
+    expect(fanIds).not.toContain(67)
+    expect(fanIds).not.toContain(74)
+  })
+
+  it('3 concealed kongs + 1 melded pung score Three Kongs + Three Concealed Pungs, not Two Concealed Kongs', () => {
+    const pair = idsFor('C3', 2)
+    const melds = [
+      concealedKongMeld('m0', idsFor('C2', 4)),
+      concealedKongMeld('m1', idsFor('B4', 4)),
+      concealedKongMeld('m2', idsFor('D6', 4)),
+      pungMeld('m3', idsFor('D9', 3)),
+    ]
+    const result = scoreHand({ concealedTiles: pair, melds, winMethod: 'selfDraw', winningTile: pair[1] })
+    const fanIds = result.fanMatches.map((m) => m.fanId)
+    expect(fanIds).toContain(17) // Three Kongs
+    expect(fanIds).toContain(33) // Three Concealed Pungs (3 concealed kongs, 0 other concealed pungs)
+    expect(fanIds).not.toContain(48) // Two Concealed Kongs
+    expect(fanIds).not.toContain(57)
+    expect(fanIds).not.toContain(67)
+    expect(fanIds).not.toContain(74)
+  })
+
+  // NOT part of the fix: with only 2 total kongs (1 melded + 1 concealed),
+  // Three/Four Kongs never fires, so this pair is untouched by the new
+  // exclusions — Melded Kong (74) and Concealed Kong (67) simply add, 1+2=3.
+  // mcr_EN.pdf p.17/p.39 separately state this exact composition is worth 6
+  // points, not 3 — left unimplemented, recorded as open follow-up in
+  // decisions.md #61 rather than guessed at here (no existing fanId can
+  // represent a flat 6 under the current FanMatch/registry architecture).
+  // This test pins CURRENT (unchanged) behavior so a future fix to that gap
+  // is a deliberate, visible change to this assertion, not a silent one.
+  it('2 kongs only (1 melded + 1 concealed) stay additive at 3, unaffected by this fix', () => {
+    const pair = idsFor('C3', 2)
+    const melds = [
+      meldedKongMeld('m0', idsFor('C2', 4)),
+      concealedKongMeld('m1', idsFor('B4', 4)),
+      pungMeld('m2', idsFor('D6', 3)),
+      pungMeld('m3', idsFor('D9', 3)),
+    ]
+    const result = scoreHand({ concealedTiles: pair, melds, winMethod: 'discard', winningTile: pair[1] })
+    const fanIds = result.fanMatches.map((m) => m.fanId)
+    expect(fanIds).toContain(74) // Melded Kong, 1pt
+    expect(fanIds).toContain(67) // Concealed Kong, 2pts
+    expect(fanIds).not.toContain(17)
+    expect(fanIds).not.toContain(5)
+  })
+
+  it('Four Kongs alone scores fan 5 with no kong-count fans, while Two Concealed Pungs still applies', () => {
+    const pair = idsFor('C3', 2)
+    const melds = [
+      meldedKongMeld('m0', idsFor('C1', 4)),
+      meldedKongMeld('m1', idsFor('B1', 4)),
+      concealedKongMeld('m2', idsFor('D5', 4)),
+      concealedKongMeld('m3', idsFor('B7', 4)),
+    ]
+    const result = scoreHand({ concealedTiles: pair, melds, winMethod: 'selfDraw', winningTile: pair[1] })
+    const fanIds = result.fanMatches.map((m) => m.fanId)
+    expect(fanIds).toContain(5) // Four Kongs
+    expect(fanIds).toContain(66) // Two Concealed Pungs (the 2 concealed kongs)
+    expect(fanIds).not.toContain(17)
+    expect(fanIds).not.toContain(48)
+    expect(fanIds).not.toContain(57)
+    expect(fanIds).not.toContain(67)
+    expect(fanIds).not.toContain(74)
   })
 })

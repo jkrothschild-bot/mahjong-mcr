@@ -4,7 +4,9 @@ import { groupConcealedByType } from './win-detection.js'
 import type { Hand } from './hand.js'
 import type { Meld } from './meld.js'
 import { MINIMUM_POINTS_TO_WIN } from './scoring/derive-context.js'
+import { honourValueTileName, pungValueOf, type PungValue } from './honour-value.js'
 import { FAN_REGISTRY } from './scoring/registry.js'
+import { resolveFanConflicts } from './scoring/score-hand.js'
 import { isDragonTypeId, isWindTypeId, parseSuited } from './scoring/set-helpers.js'
 import type { FanMatch } from './scoring/types.js'
 import { calculateShantenFromCounts, type ShantenResult } from './shanten.js'
@@ -104,6 +106,11 @@ export interface RankedAlternative {
   // used to order candidates (see candidateScore below), never a separate
   // re-derived approximation.
   relativeScore: number
+  // decisions.md #60: what a pung of this tile would score (honour-value.ts),
+  // shown beside the efficiency % so equally efficient tiles of different
+  // value don't read as interchangeable. MCR mode only — absent in practice
+  // mode, which has no fans.
+  pungPoints?: number
 }
 
 // SPEC.md §6's "Best move" tab ≈ Nudge + Options: `headline` (+ the tile
@@ -204,6 +211,37 @@ function flexibilityFeature(
   return { title: `Keeps ${names} alive`, detail: `Structural progress only — not yet a scored route. ${asides}.${altNote}` }
 }
 
+// decisions.md #60: when other discards tie with the recommendation on
+// efficiency but would be worth MORE as a pung (honour-value.ts — e.g. East
+// as seat + prevalent wind, 4 points, vs a guest wind's 1), say so. That is
+// exactly the reason rankDiscards now put them behind the recommendation,
+// and without it the equal percentages read as "these don't matter".
+// `tied` must be the candidates whose display score equals the top's.
+function honourValueFeature(top: DiscardEvaluation, tied: readonly DiscardEvaluation[], context: WinCircumstanceContext): HintFeature | null {
+  const topType = typeIdOfInstance(top.tile)
+  const topValue = pungValueOf(topType, context)
+  const kept = new Map<TileTypeId, PungValue>()
+  for (const e of tied) {
+    const typeId = typeIdOfInstance(e.tile)
+    if (typeId === topType || kept.has(typeId)) continue
+    const value = pungValueOf(typeId, context)
+    if (value.points > topValue.points) kept.set(typeId, value)
+  }
+  if (kept.size === 0) return null
+
+  const describe = (typeId: TileTypeId, value: PungValue): string =>
+    `${honourValueTileName(typeId)} ${value.points} pts (${value.fanIds.map((id) => FAN_REGISTRY[id]!.name).join(' + ')})`
+  const keptText = [...kept]
+    .sort((a, b) => b[1].points - a[1].points)
+    .map(([typeId, value]) => describe(typeId, value))
+    .join('; ')
+  const topText = topValue.points > 0 ? `${honourValueTileName(topType)} would only score ${topValue.points}.` : `${honourValueTileName(topType)} has no pung value.`
+  return {
+    title: 'Keeps your higher-value tiles',
+    detail: `Other discards are just as efficient but worth more as a pung: ${keptText}. ${topText}`,
+  }
+}
+
 function buildHeadline(top: DiscardEvaluation, isolated: boolean): string {
   if (top.resultingShanten < 0) return 'Hand already complete'
   if (top.resultingShanten === 0) return 'Completes your wait'
@@ -273,17 +311,19 @@ export function computeBestMoveHint(hand: Hand, context: WinCircumstanceContext 
 
   const counts = groupConcealedByType(hand.concealedTiles)
   const topTypeId = typeIdOfInstance(top.tile)
-  const features: HintFeature[] = [
-    isolationFeature(counts, topTypeId),
-    flexibilityFeature(top, ranked, routeTable),
-  ].filter((f): f is HintFeature => f !== null)
-
   const scores = ranked.map((e) => candidateScore(e, regretByTile.get(e.tile) ?? 0))
   const topScore = scores[0]!
+
+  const features: HintFeature[] = [
+    isolationFeature(counts, topTypeId),
+    honourValueFeature(top, ranked.filter((_, i) => scores[i] === topScore), context),
+    flexibilityFeature(top, ranked, routeTable),
+  ].filter((f): f is HintFeature => f !== null)
   const confidence = ranked.length <= 1 || topScore <= 0 ? 1 : clamp01((topScore - scores[1]!) / topScore)
   const alternatives: RankedAlternative[] = ranked.slice(1).map((e, i) => ({
     tile: e.tile,
     relativeScore: topScore > 0 ? clamp01(scores[i + 1]! / topScore) : 0,
+    pungPoints: pungValueOf(typeIdOfInstance(e.tile), context).points,
   }))
 
   // Item B7 (decisions.md #55) used to caveat this headline with
@@ -385,14 +425,21 @@ function lockedInFansFromMelds(melds: readonly Meld[], context: WinCircumstanceC
   const concealedKongCount = melds.filter((m) => m.kind === 'kong' && m.exposure === 'concealed').length
   const meldedKongCount = kongCount - concealedKongCount
 
-  if (kongCount === 4) result.push({ fanId: 5, count: 1 }) // Four Kongs
-  else if (kongCount === 3) result.push({ fanId: 17, count: 1 }) // Three Kongs
+  // Raw, unresolved candidates: Three/Four Kongs (17/5) supersede every
+  // kong-count fan below them (docs/rules/decisions.md #61) — resolved via
+  // the SAME resolveFanConflicts/exclusions.ts table score-hand.ts's real
+  // detectors go through, not a second copy of the exclusion decision.
+  const kongMatches: FanMatch[] = []
+  if (kongCount === 4) kongMatches.push({ fanId: 5, count: 1 }) // Four Kongs
+  else if (kongCount === 3) kongMatches.push({ fanId: 17, count: 1 }) // Three Kongs
 
-  if (concealedKongCount === 2) result.push({ fanId: 48, count: 1 }) // Two Concealed Kongs
-  else if (concealedKongCount >= 1) result.push({ fanId: 67, count: concealedKongCount }) // Concealed Kong, per kong
+  if (concealedKongCount === 2) kongMatches.push({ fanId: 48, count: 1 }) // Two Concealed Kongs
+  else if (concealedKongCount >= 1) kongMatches.push({ fanId: 67, count: concealedKongCount }) // Concealed Kong, per kong
 
-  if (meldedKongCount === 2) result.push({ fanId: 57, count: 1 }) // Two Melded Kongs
-  else if (meldedKongCount >= 1) result.push({ fanId: 74, count: meldedKongCount }) // Melded Kong, per kong
+  if (meldedKongCount === 2) kongMatches.push({ fanId: 57, count: 1 }) // Two Melded Kongs
+  else if (meldedKongCount >= 1) kongMatches.push({ fanId: 74, count: meldedKongCount }) // Melded Kong, per kong
+
+  result.push(...resolveFanConflicts(kongMatches))
 
   const dragonPungCount = melds.filter((m) => m.kind !== 'chow' && isDragonTypeId(meldTypeId(m))).length
   if (dragonPungCount >= 1) result.push({ fanId: 59, count: dragonPungCount }) // Dragon Pung, per pung

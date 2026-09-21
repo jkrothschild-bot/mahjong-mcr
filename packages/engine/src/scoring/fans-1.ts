@@ -130,7 +130,10 @@ function detectPungOfTerminalsOrHonors(ctx: HandContext): FanMatch[] {
 // 74. Melded Kong — 1 pt, PER QUALIFYING KONG. §3.8.1 p.16 / App.1 p.41: "A
 // Kong claimed from another player's discard, or promoted from an already-
 // melded Pung." Two Melded Kongs (57) excludes this at count 2 via
-// exclusions.ts's [57,74] (added this session).
+// exclusions.ts's [57,74]. Three/Four Kongs (17/5) exclude this
+// unconditionally via [17,74]/[5,74] (docs/rules/decisions.md #61) — this
+// detector stays a pure raw count; the suppression lives entirely in
+// exclusions.ts/resolveFanConflicts, not here.
 function detectMeldedKong(ctx: HandContext): FanMatch[] {
   const count = ctx.melds.filter((m) => m.kind === 'kong' && m.exposure === 'exposed').length
   return count > 0 ? [{ fanId: 74, count }] : []
