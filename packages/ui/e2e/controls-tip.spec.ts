@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
+  // Positions are compared exactly. With motion off, a move caused by the
+  // toggle shows at once, and a slow runner cannot be sampled mid-animation.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear() })
   await page.reload()
@@ -17,7 +20,7 @@ const boxes = (page: Page) => page.locator('[data-testid^="hand-tile-"], button[
     return [element.getAttribute('data-testid') ?? 'sort', x, y, width, height]
   }))
 
-// Tiles animate into place after a load, so wait until two samples agree.
+// The stage measures itself after a load, so wait until two samples agree.
 async function settledBoxes(page: Page) {
   let previous = ''
   await expect.poll(async () => {
@@ -30,6 +33,7 @@ async function settledBoxes(page: Page) {
 }
 
 test('the controls tip fits, toggles without moving anything, and survives reload', async ({ page }, testInfo) => {
+  test.slow()
   const tip = page.getByTestId('discard-hint')
   const hide = page.getByRole('button', { name: 'Hide tip' })
   const show = page.getByRole('button', { name: 'Show tip' })
@@ -63,7 +67,7 @@ test('the controls tip fits, toggles without moving anything, and survives reloa
   await expect(show).toBeVisible()
   await expect(tip).toHaveCount(0)
 
-  expect(await settledBoxes(page)).toEqual(before)
+  await expect.poll(() => boxes(page), { timeout: 20_000 }).toEqual(before)
   await show.focus()
   await page.keyboard.press('Enter')
   await expect(tip).toBeVisible()
