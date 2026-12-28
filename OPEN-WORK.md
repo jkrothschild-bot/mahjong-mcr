@@ -30,6 +30,7 @@ nothing pointed at any more.
 | Hand Coach Phase 4 | [Final update and limitations](docs/verification/phase4-report.md), decisions.md #66 | Scoring work sharing, measured refinement allowance and release validation. |
 | Hand Coach beta preparation | [Beta readiness and device checklist](docs/verification/Beta-Readiness-Report.md), decisions.md #67 | Resolves provisional scoring rules and old unexplained comparisons; fresh automated evaluation and release checks. |
 | Beta publication | [Release preparation and verification](docs/verification/Beta-Publication-Report.md) | Owner authorized main/Pages publication; retained beta device and presentation follow-ups are explicit. |
+| Hand Coach advice wording | [Comparison policy and release checks](docs/verification/hand-coach-wording-report.md) | Exact ties, close alternatives, honour potential and incomplete coverage; existing search and scoring preserved. |
 | Validation harness | `KICKOFF-validation-harness.md § What's actually still open` | Live, 5 items |
 | Strategy Coach (Phase 10) | `KICKOFF-phase10-strategy-coach.md § State of play / resume here` | **Superseded 2026-09-06 by Hand Coach v1 (`docs/rules/decisions.md #58`) — read #58 first; the KICKOFF file's own ranking/credibility-gate work is removed, not resumable as written** |
 | Hand Coach Phase 2 | `docs/rules/decisions.md #58/#59/#63 § Open follow-up work` | Five-structure pre-tenpai advice is implemented for Full MCR. Bounded score coverage, gameplay-outcome validation, and the existing three-shape bot policy remain open under #63. Earlier scorer fuzzing/1-shanten work and the opportunity-row compatibility gap remain tracked under #58. |
@@ -87,11 +88,26 @@ discard, visible counts and conditional scores across tabs. Close calls and
 checked alternatives are shown without a win-probability claim. These paths
 are implemented and regression-tested.
 
-Low-priority remaining presentation work: explain exactly what each equally
-good ready-hand discard retains (beyond generic close-call wording), and give
-more specific pivots when the partial search has not verified a second plan.
-This is not an engine-ranking defect or a beta publication blocker. Do not
-increase the search budget or redesign the hint engine as part of release.
+~~Give more specific pivots when partial search has not verified a second
+plan.~~ Closed 2026-12-28 by the owner-requested fallback review: structural
+proximity alone no longer recommends a pivot. One scored alternative is
+shown only with a concrete draw that makes it competitive, including scoring
+combinations within the same structure. Otherwise the fallback is omitted.
+See [the policy and regression evidence](docs/verification/fallback-recommendation-report.md).
+
+~~Explain exactly what each equally good ready-hand discard retains (beyond
+generic close-call wording).~~ Closed 2026-12-29 by the owner-requested
+[advice wording review](docs/verification/hand-coach-wording-report.md): exact
+ties identify matching checked measures, and ready-hand comparisons show
+each choice's retained tiles and live qualifying waits. Search budgets and
+scoring/discard ranking remain unchanged.
+
+Separate copy review identified during the fallback work: the main-plan
+“Keep the hand closed” wording should distinguish Knitted Straight with an
+already-declared group, where `claimInvalidates` means no further calls.
+The new fallback states the call restriction directly; main-plan copy is
+outside this fallback-selection change. Check that context before reusing
+the main-plan closed-hand sentence elsewhere.
 
 These were deferred inside phase KICKOFF files and never rolled up anywhere. Each is
 recorded with its origin so the original reasoning stays reachable.

@@ -8,6 +8,7 @@ import { applyMove, typeIdOfInstance as tileType, type GameState, type TileTypeI
 import { buildScoringCoachState } from '../../../engine/src/testing/scoring-coach-fixtures.js'
 import { phase21CoachState } from '../../../engine/src/testing/phase21-coach-state.js'
 import { targetedCoachPositions } from '../../../engine/src/testing/coach-audit-corpus.js'
+import { suppliedHonourAdviceState } from '../../../engine/src/testing/discard-advice-fixtures.js'
 import App from '../App.js'
 import { initLoopState } from '../game/useGameLoop.js'
 import '../index.css'
@@ -17,7 +18,7 @@ function trialState(): GameState {
   const caseKey = query.get('case') ?? 'A'
   const auditPosition = caseKey.startsWith('audit:') ? targetedCoachPositions().find(position => position.key === caseKey.slice(6)) : undefined
   if (caseKey.startsWith('audit:') && !auditPosition) throw new Error(`Unknown audit position ${caseKey}`)
-  let state = auditPosition?.state ?? (caseKey === 'P2' ? phase21CoachState() : buildScoringCoachState(caseKey))
+  let state = auditPosition?.state ?? (caseKey === 'advice-honours' ? suppliedHonourAdviceState() : caseKey === 'P2' ? phase21CoachState() : buildScoringCoachState(caseKey))
   if (query.get('rules') === 'practice') state.rulesMode = 'practice'
   const offeredType = query.get('claim') as TileTypeId | null
   if (offeredType) {

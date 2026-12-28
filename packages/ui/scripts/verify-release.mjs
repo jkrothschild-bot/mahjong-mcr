@@ -75,10 +75,14 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     ;[hand[0], state.wall.tiles[index]] = [state.wall.tiles[index], hand[0]]
     const result = await window.releaseRequest(payload)
     window.releaseProbe.terminate()
-    return { recommendationHeld: hand.includes(result.recommendedDiscard), scoredTargets: result.scoredTargets }
+    return { recommendationHeld: hand.includes(result.recommendedDiscard), scoredTargets: result.scoredTargets,
+      comparisonStatus: result.comparison?.status,
+      comparisonGroupsPresent: Array.isArray(result.comparison?.equallyEffective) && Array.isArray(result.comparison?.closeAlternatives) }
    })
    expect(row.offline.recommendationHeld).toBe(true)
    expect(row.offline.scoredTargets).toBeGreaterThan(0)
+   expect(['clearPreference', 'equalAlternatives', 'closeAlternatives', 'uncertain']).toContain(row.offline.comparisonStatus)
+   expect(row.offline.comparisonGroupsPresent).toBe(true)
    expect(requests).toHaveLength(0)
    page.off('request', onRequest)
    await context.setOffline(false)

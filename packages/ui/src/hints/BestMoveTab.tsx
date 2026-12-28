@@ -123,7 +123,7 @@ export function BestMoveTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr',
       : 'Wait for your next draw before choosing a discard. Your advice will update with the new hand.'}</p>
   }
   if (rulesMode === 'mcr' && strategyPending) return <p role="status" className="text-sm text-neutral-300">Analysing scoring routes…</p>
-  if (rulesMode === 'mcr' && strategy) return <StrategicBestMove analysis={strategy} hand={hand} onHandPlan={onHandPlan} />
+  if (rulesMode === 'mcr' && strategy) return <StrategicBestMove analysis={strategy} hand={hand} state={state} forSeat={forSeat} unseenCounts={analysis?.visible.unseenCounts} onHandPlan={onHandPlan} />
   if (rulesMode === 'mcr' && strategyError) return <p role="alert" className="text-sm text-amber-300">Scoring route analysis failed: {strategyError}</p>
   const hint = computeBestMoveHint(hand, { prevailingWind, seatWind }, rulesMode)
   if (rulesMode === 'mcr' && analysis && state && forSeat !== undefined) {

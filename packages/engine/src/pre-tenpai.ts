@@ -10,6 +10,7 @@ import { countsFromInstances, countsKey, get, neededTilesOf, type TileCounts } f
 import { scoreTarget, scoreTargetScenariosForWinningTile, type ScenarioScore } from './strategy/score-targets.js'
 import type { FanMatch, WinningShape } from './scoring/types.js'
 import { bottleneckFor, deriveScoringPlans, supportFor, type MethodSupport, type StrategicScoringPlan } from './strategy/scoring-plans.js'
+import { classifyStrategicDiscards, compareStrategicDiscards, type StrategicDiscardComparison } from './strategy/discard-comparison.js'
 export type { MethodSupport, StrategicScoringPlan } from './strategy/scoring-plans.js'
 
 // A fixed search horizon and fixed score budget make this analysis repeatable.
@@ -101,11 +102,7 @@ export interface PreTenpaiAnalysis {
   scoredExamples?: StrategicScoredExample[]
   generationBounded?: boolean
   plans?: StrategicScoringPlan[]
-  comparison?: {
-    closeCall: boolean
-    alternatives: { tile: TileInstanceId; tileType: TileTypeId; distance: number | null; methodSupport: MethodSupport }[]
-    reasons: string[]
-  }
+  comparison?: StrategicDiscardComparison
   diagnostics?: {
     scoringComplete: boolean
     generationComplete: boolean
@@ -169,25 +166,6 @@ function routeFor(
     claimInvalidates: shape === 'sevenPairs' || shape === 'thirteenOrphans' || shape === 'honorsAndKnittedTiles' ||
       (shape === 'knittedStraight' && meldsLength >= 1),
   }
-}
-
-function compare(a: StrategicDiscard, b: StrategicDiscard): number {
-  const da = a.nearestQualifyingDistance ?? Infinity
-  const db = b.nearestQualifyingDistance ?? Infinity
-  if (da !== db) return da - db
-  // Counts of generated examples mostly measure enumeration coverage. They
-  // are deliberately absent from the move comparator. Compare unique
-  // visible opportunities, method dependence and complete-set scarcity.
-  const qa = a.quality
-  const qb = b.quality
-  if (qa && qb) {
-    if (qa.robustCopies !== qb.robustCopies) return qb.robustCopies - qa.robustCopies
-    if (qa.qualifyingCopies !== qb.qualifyingCopies) return qb.qualifyingCopies - qa.qualifyingCopies
-    if (qa.bottleneck !== qb.bottleneck) return qa.bottleneck - qb.bottleneck
-    if (qa.planDiversity !== qb.planDiversity) return qb.planDiversity - qa.planDiversity
-  }
-  if (a.flexibility !== b.flexibility) return b.flexibility - a.flexibility
-  return 0
 }
 
 interface SearchWork {
@@ -458,27 +436,14 @@ export function analyzePreTenpai(state: GameState, forSeat: Seat, options: PreTe
     })
   }
   const prior = computeBestMoveHint(hand, { prevailingWind: state.prevailingWind, seatWind: player.seatWind })?.recommendedDiscard
-  const discards = [...evaluated.values()].sort((a, b) => compare(a, b) ||
+  const discards = [...evaluated.values()].sort((a, b) => compareStrategicDiscards(a, b) ||
     (a.tile === prior ? -1 : b.tile === prior ? 1 : a.tileType.localeCompare(b.tileType)))
   const selected = discards[0]
   const scoredExamples = selected ? examplesByDiscard.get(selected.tileType)! : []
   const plans = selected ? plansByDiscard.get(selected.tileType)! : []
-  const alternatives = selected ? discards.slice(1).filter(item => item.nearestQualifyingDistance === selected.nearestQualifyingDistance &&
-    Math.abs((item.quality?.robustCopies ?? 0) - (selected.quality?.robustCopies ?? 0)) <= 4 &&
-    Math.abs(item.nearestQualifyingUsefulCopies - selected.nearestQualifyingUsefulCopies) <= 4).slice(0, 3) : []
   const unknownCloser = partial && !!selected && work.some(item => !scored.has(item.key) &&
     [...item.distances.values()].some(distance => distance < (selected.nearestQualifyingDistance ?? Infinity)))
-  const comparison = {
-    closeCall: alternatives.length > 0 || unknownCloser,
-    alternatives: alternatives.map(item => ({ tile: item.tile, tileType: item.tileType, distance: item.nearestQualifyingDistance, methodSupport: item.methodSupport ?? 'conditional' as const })),
-    reasons: [
-      selected?.nearestQualifyingDistance !== null && selected?.nearestQualifyingDistance !== undefined
-        ? 'Compares incoming tiles including the winner, distinct useful unseen copies, winning-method flexibility and the scarce copies required by a complete finish.'
-        : 'No qualifying finish was verified within the checked search. This is a structural suggestion, not a finding that a legal win is impossible.',
-      ...(partial ? ['Unscored finishes remain unknown; the recommendation is a bounded comparison, not proof of optimal play.'] : []),
-      ...(unknownCloser ? ['An unverified closer structural alternative remains; reassess as new tiles arrive.'] : []),
-    ],
-  }
+  const comparison = classifyStrategicDiscards(selected, discards, { partial, unknownCloser })
   return {
     recommendedDiscard: selected?.tile, discards, searchDepth,
     scoredTargets: scored.size, generatedTargets: generated.targets.length, reachableTargets: work.length,

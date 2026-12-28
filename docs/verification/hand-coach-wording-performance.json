@@ -1,0 +1,164 @@
+{
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz",
+    "node": "v24.14.0"
+  },
+  "positions": 6,
+  "samplesPerVersion": 18,
+  "note": "Same-machine paired warm analyses with alternating engine order and one warm-up per version/position. Both engines bundled with the same esbuild options immediately before this wording change. All analysis fields other than additive comparison presentation evidence are compared exactly. This is a selected desktop timing sample, not a device-latency or win-rate claim.",
+  "before": {
+    "medianMs": 1118.7188999999998,
+    "p95Ms": 1687.4938000000002
+  },
+  "after": {
+    "medianMs": 1104.5618999999997,
+    "p95Ms": 1943.1722000000009
+  },
+  "unchangedEvidence": true,
+  "rows": [
+    {
+      "key": "mixed-chows-replay",
+      "round": 0,
+      "beforeMs": 1218.7167999999997,
+      "afterMs": 1140.4204,
+      "sameEvidence": true,
+      "scoredTargets": 186
+    },
+    {
+      "key": "mixed-chows-replay",
+      "round": 1,
+      "beforeMs": 1118.7188999999998,
+      "afterMs": 1104.5618999999997,
+      "sameEvidence": true,
+      "scoredTargets": 186
+    },
+    {
+      "key": "mixed-chows-replay",
+      "round": 2,
+      "beforeMs": 1122.4974999999995,
+      "afterMs": 1156.8927999999996,
+      "sameEvidence": true,
+      "scoredTargets": 186
+    },
+    {
+      "key": "seven-pairs",
+      "round": 0,
+      "beforeMs": 1302.4097999999994,
+      "afterMs": 1347.5438000000013,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    },
+    {
+      "key": "seven-pairs",
+      "round": 1,
+      "beforeMs": 1415.1182000000008,
+      "afterMs": 1369.661,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    },
+    {
+      "key": "seven-pairs",
+      "round": 2,
+      "beforeMs": 1320.941999999999,
+      "afterMs": 1323.7052999999978,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    },
+    {
+      "key": "knitted-straight",
+      "round": 0,
+      "beforeMs": 1619.7101000000002,
+      "afterMs": 1943.1722000000009,
+      "sameEvidence": true,
+      "scoredTargets": 102
+    },
+    {
+      "key": "knitted-straight",
+      "round": 1,
+      "beforeMs": 1687.4938000000002,
+      "afterMs": 1601.8823000000011,
+      "sameEvidence": true,
+      "scoredTargets": 102
+    },
+    {
+      "key": "knitted-straight",
+      "round": 2,
+      "beforeMs": 1658.1785999999993,
+      "afterMs": 1639.430599999996,
+      "sameEvidence": true,
+      "scoredTargets": 102
+    },
+    {
+      "key": "supplied-four-honours",
+      "round": 0,
+      "beforeMs": 1033.445200000002,
+      "afterMs": 1022.5999999999985,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    },
+    {
+      "key": "supplied-four-honours",
+      "round": 1,
+      "beforeMs": 1005.8117999999959,
+      "afterMs": 999.9530999999988,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    },
+    {
+      "key": "supplied-four-honours",
+      "round": 2,
+      "beforeMs": 1155.1627999999982,
+      "afterMs": 1408.6514000000025,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    },
+    {
+      "key": "north-knitted",
+      "round": 0,
+      "beforeMs": 240.9896000000008,
+      "afterMs": 207.80920000000333,
+      "sameEvidence": true,
+      "scoredTargets": 21
+    },
+    {
+      "key": "north-knitted",
+      "round": 1,
+      "beforeMs": 196.97479999999632,
+      "afterMs": 204.14549999999872,
+      "sameEvidence": true,
+      "scoredTargets": 21
+    },
+    {
+      "key": "north-knitted",
+      "round": 2,
+      "beforeMs": 200.38930000000255,
+      "afterMs": 220.6791000000012,
+      "sameEvidence": true,
+      "scoredTargets": 21
+    },
+    {
+      "key": "seed-73001",
+      "round": 0,
+      "beforeMs": 725.1366000000053,
+      "afterMs": 746.4040000000023,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    },
+    {
+      "key": "seed-73001",
+      "round": 1,
+      "beforeMs": 725.9133000000002,
+      "afterMs": 734.0615000000034,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    },
+    {
+      "key": "seed-73001",
+      "round": 2,
+      "beforeMs": 714.2025999999969,
+      "afterMs": 716.6758000000045,
+      "sameEvidence": true,
+      "scoredTargets": 160
+    }
+  ]
+}

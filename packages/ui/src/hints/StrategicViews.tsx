@@ -4,8 +4,9 @@ import { tileDisplayName } from '../board/tileNames.js'
 import { TileFaceContent } from '../tiles/TileFaceContent.js'
 import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
 import { StrategicRoutes } from './StrategicAdvice.js'
+import { strategicFallback } from './strategicFallback.js'
 import {
-  compactTiles, groupScoredExamples, handCounts, interchangeableDrawCount, primaryExamples, primaryStrategy, representativePlanFinish, retainedBlocks,
+  compactTiles, groupScoredExamples, interchangeableDrawCount, primaryExamples, primaryStrategy, representativePlanFinish, retainedBlocks,
   retainedCommonTo, scoringPlanName, selectedStrategy, supportedPlans, STRATEGIC_SHAPE_LABEL, type ScoredExample, type ScoredGroup, type ScoredScenario,
 } from './strategicPresentation.js'
 
@@ -43,13 +44,13 @@ function RetainedPlanBlocks({ example }: { example: ScoredExample }) {
   </section>
 }
 
-export function StrategicHandPlan({ analysis, hand, onScoring }: { analysis: PreTenpaiAnalysis; hand?: Hand; onScoring?: () => void }) {
+export function StrategicHandPlan({ analysis, onScoring }: { analysis: PreTenpaiAnalysis; hand?: Hand; onScoring?: () => void }) {
   const selected = selectedStrategy(analysis)
   const primary = primaryStrategy(analysis)
   if (!selected || !primary) return <p className="text-sm text-neutral-300">No plan is available for this position.</p>
   const plans = supportedPlans(analysis)
   const plan = plans[0]
-  const alternatePlan = plans[1]
+  const fallback = strategicFallback(analysis)
   const representative = plan ? representativePlanFinish(plan)?.example : undefined
   const examples = primaryExamples(analysis)
   const interchangeable = interchangeableDrawCount(analysis, examples)
@@ -62,13 +63,6 @@ export function StrategicHandPlan({ analysis, hand, onScoring }: { analysis: Pre
     : primary.usefulTiles.map(tile => ({ ...tile, count: 1 }))).map(tile => [tile.type, tile])).values()]
   const concrete = representative?.missingTiles ?? examples[0]?.missingTiles ?? primary.missingTiles
   const hasBlocks = !!representative && retainedBlocks(representative).length > 0
-  const after = hand ? handCounts(hand, selected.tile) : undefined
-  const fallback = selected.routes.filter(route => route.shape !== primary.shape && route.distance !== null && route.usefulTiles.length > 0)
-    .sort((a, b) => a.distance! - b.distance!)[0]
-  const pivotTiles = fallback?.usefulTiles.filter(tile => !after?.[tile.type]).slice(0, 3) ?? []
-  const release = after && examples.length > 0 ? Object.entries(after).map(([type, count]) => ({ type,
-    count: count - Math.max(...examples.map(example => example.retainedTiles.find(tile => tile.type === type)?.count ?? 0)),
-  })).filter(tile => tile.count > 0) : []
 
   return <section className="flex flex-col gap-3 text-sm" data-testid="strategic-hand-plan">
     <DiscardContext analysis={analysis} />
@@ -95,15 +89,22 @@ export function StrategicHandPlan({ analysis, hand, onScoring }: { analysis: Pre
     <p className={(plan?.claimInvalidates ?? primary.claimInvalidates) ? 'rounded-md border border-amber-800 bg-amber-950/20 p-2 text-amber-200' : 'text-neutral-300'}>
       {(plan?.claimInvalidates ?? primary.claimInvalidates) ? 'Keep the hand closed. Calling a chow, pung or exposed kong would rule out this plan.' : 'Calling changes the shape and may remove points for keeping the hand closed. Recheck the new hand before committing to a call.'}
     </p>
-    {alternatePlan && <details className={disclosureClass}>
-      <summary className={summaryClass}>Another supported scoring plan</summary>
-      <p className="mb-2 font-medium text-neutral-100">{scoringPlanName(alternatePlan)}</p>
-      <p className="mb-2 text-neutral-300">{alternatePlan.usefulTiles.filter(tile => !plan?.usefulTiles.some(other => other.type === tile.type)).slice(0, 3).map(tile => tileDisplayName(tile.type)).join(' or ') || alternatePlan.usefulTiles.slice(0, 2).map(tile => tileDisplayName(tile.type)).join(' or ')} would support this alternative. Reassess the plans when one arrives.</p>
-    </details>}
-    {fallback && <details className={disclosureClass}>
-      <summary className={summaryClass}>If the tiles don’t come</summary>
-      <p className="mb-2 text-neutral-300">Reconsider {STRATEGIC_SHAPE_LABEL[fallback.shape]}{pivotTiles.length > 0 ? ` if ${pivotTiles.map(tile => tileDisplayName(tile.type)).join(' or ')} arrives` : ' as the hand changes'}. {fallback.distanceEvidence === 'structuralEstimate' ? 'This is a shape alternative; its score has not been verified.' : 'Check the new hand before committing to a different plan.'}</p>
-      {release.length > 0 && <p className="mb-2 text-neutral-300">For the main plan, release these surplus copies as useful replacements arrive: {release.map(tile => `${tile.count} × ${tileDisplayName(tile.type)}`).join(', ')}.</p>}
+    {fallback && <details className={disclosureClass} data-testid="strategic-fallback">
+      <summary className={summaryClass}>When to consider another plan</summary>
+      <p className="mb-2 font-medium text-neutral-100">{scoringPlanName(fallback.plan)}</p>
+      <p className="mb-2 text-xs text-neutral-400">{fallback.plan.shape === plan?.shape ? 'Another scoring combination within' : 'A different structure:'} {STRATEGIC_SHAPE_LABEL[fallback.plan.shape]}</p>
+      <p className="mb-2 text-neutral-300">If you draw {tileDisplayName(fallback.draw)}, {fallback.distance === 0
+        ? 'one checked finish completes a hand worth at least eight points by self-draw.'
+        : fallback.distance === fallback.mainDistance
+          ? `this alternative catches up with the main plan: each would still need ${fallback.distance} more tile${fallback.distance === 1 ? '' : 's'}.`
+          : `one checked finish would need ${fallback.distance} more tile${fallback.distance === 1 ? '' : 's'}, compared with ${fallback.mainDistance} for the main plan.`} That draw helps this alternative without advancing a checked main-plan finish.</p>
+      {fallback.remaining.length > 0 && <p className="mb-2 text-neutral-300">For that finish, then collect {compactTiles(fallback.remaining)}.</p>}
+      {fallback.remaining.length > 0 && fallback.commonMethods.length < 2 && <p className="mb-2 text-amber-200">{fallback.commonMethods.length === 0
+        ? 'The winning method depends on the final tile. Check the conditions in Scoring.'
+        : `${fallback.commonMethods[0] === 'selfDraw' ? 'Self-draw' : 'A discard win'} is verified for every remaining final tile. Other methods may depend on the final tile; see Scoring.`}</p>}
+      {fallback.plan.claimInvalidates ? <p className="mb-2 text-amber-200">Calling a chow, pung or exposed kong would rule out this alternative.</p>
+        : fallback.plan.requiresConcealmentPoints && <p className="mb-2 text-amber-200">This checked finish includes points for keeping the hand closed. Recheck its score before making a call.</p>}
+      <p className="mb-2 text-xs text-neutral-400">Keep the main plan until the hand changes, then recheck. These are checked examples, not guaranteed draws or an exhaustive search.</p>
     </details>}
     <details className={disclosureClass}>
       <summary className={summaryClass}>Unseen copies and a concrete example</summary>
