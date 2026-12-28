@@ -210,5 +210,18 @@
       "optionalAnalyticsErrorCount": 8
     }
   ],
-  "authentication": "Login form tested, no credential submission. Configured project hostname does not resolve here; live sign-in/cloud-save unverified."
+  "authentication": "Login form tested, no credential submission. Configured project hostname does not resolve here; live sign-in/cloud-save unverified.",
+  "printCompatibility": {
+    "initialRemoteCiRun": 52220843362,
+    "initialRemoteFailures": "Three Linux browser-project print overflow checks, 3..14px beyond A4 height; engine/UI tests passed.",
+    "correction": "Print spacing only; retain type/tile sizes, three pages and all81 fans. Preserve default-font assertions and add wider fallback-font fit/containment checks.",
+    "fullLocalRerun": {
+      "enginePassed": 731,
+      "uiPassed": 631,
+      "e2ePassed": 21,
+      "typecheck": "passed",
+      "build": "passed"
+    },
+    "scoringRecommendationCodeChanged": false
+  }
 }

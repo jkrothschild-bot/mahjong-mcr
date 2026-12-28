@@ -303,6 +303,18 @@ test('Full MCR Help teaches scoring in a compact five-page guide', async ({ page
   expect(printType.fanName).toBeGreaterThanOrEqual(11)
   expect(printType.description).toBeGreaterThanOrEqual(10)
   expect(printType.tileWidth).toBeGreaterThanOrEqual(12)
+  // Also exercise systems without Arial/Aptos Narrow. Keep the default-font
+  // checks above, then require the wider fallback to fit without clipping.
+  await page.addStyleTag({ content: '@media print { .cheat-sheet-fan-name, .cheat-sheet-fan-description { font-family: Arial, sans-serif !important; } }' })
+  expect(await printPages.evaluateAll((pages) => pages.every((sheetPage) => {
+    const pageRect = sheetPage.getBoundingClientRect()
+    const footerTop = sheetPage.querySelector('footer')!.getBoundingClientRect().top
+    return sheetPage.scrollHeight <= sheetPage.clientHeight && sheetPage.scrollWidth <= sheetPage.clientWidth
+      && [...sheetPage.querySelectorAll('.cheat-sheet-fan-row')].every((element) => {
+        const rect = element.getBoundingClientRect()
+        return rect.left >= pageRect.left - 0.5 && rect.right <= pageRect.right + 0.5 && rect.bottom <= footerTop + 0.5
+      })
+  }))).toBe(true)
   await page.emulateMedia({ media: 'screen' })
   await page.setViewportSize({ width: 1440, height: 900 })
   await cheatSheet.getByRole('button', { name: 'Close 81-Fan Cheat Sheet' }).click()

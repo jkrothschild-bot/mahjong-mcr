@@ -53,6 +53,14 @@ CI and Pages use Node24, matching the tested major version. CI installs
 Chromium **and WebKit**, as required by the existing iPad E2E projects.
 The Windows E2E setup still builds, previews and closes through Vite's API.
 
+The first remote CI run caught a Linux-font print-sheet overflow on all
+three browser projects (3–14px beyond the fixed A4 page). A spacing-only
+correction reserves room for wider font fallbacks: page/card padding and
+grid gaps are reduced, with all81 fans, three pages, type sizes and tile
+sizes retained. The existing strict overflow/footer/legibility assertions
+remain, and an additional fallback-font check strengthens the same test.
+This release fix changes printing only; no hint/scoring logic was modified.
+
 ## Publication verification
 
 The release reran:
