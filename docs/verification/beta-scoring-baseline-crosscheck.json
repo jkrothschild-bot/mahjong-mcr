@@ -1,0 +1,1456 @@
+{
+  "total": 1200,
+  "pointsMismatches": 152,
+  "fanMismatches": 126,
+  "theirBug": 152,
+  "ambiguity": 0,
+  "equivalentTies": 15,
+  "classificationDetail": [
+    {
+      "seed": 20260809,
+      "label": "targeted-4-nine-gates",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table; decision #67: Nine Gates exclusions, 2014 App.1 p.71 and Non-Repeat",
+      "ours": 94,
+      "pmgb": 92
+    },
+    {
+      "seed": 20260811,
+      "label": "targeted-8-all-terminals",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table; decision #67: 2014 All Terminals example adds Double Pung twice, p.74",
+      "ours": 136,
+      "pmgb": 129
+    },
+    {
+      "seed": 20260814,
+      "label": "targeted-11-all-honors",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 156,
+      "pmgb": 152
+    },
+    {
+      "seed": 20260815,
+      "label": "targeted-12-four-concealed-pungs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 69,
+      "pmgb": 66
+    },
+    {
+      "seed": 20260854,
+      "label": "targeted-48-two-concealed-kongs",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 14,
+      "pmgb": 12
+    },
+    {
+      "seed": 2135502863,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 679049984,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 50855358,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1640919230,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 3228467496,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 4123689343,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 3776983117,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 73,
+      "pmgb": 70
+    },
+    {
+      "seed": 3165368153,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 3108758745,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 81,
+      "pmgb": 77
+    },
+    {
+      "seed": 4187766442,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 4272890732,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2980688956,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 72,
+      "pmgb": 69
+    },
+    {
+      "seed": 531054550,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1038797486,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1956967243,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 96,
+      "pmgb": 93
+    },
+    {
+      "seed": 2124745770,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2597693561,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 19,
+      "pmgb": 18
+    },
+    {
+      "seed": 1513818132,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 25,
+      "pmgb": 24
+    },
+    {
+      "seed": 1425399373,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 11,
+      "pmgb": 10
+    },
+    {
+      "seed": 693638926,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 94,
+      "pmgb": 91
+    },
+    {
+      "seed": 3684195338,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 74,
+      "pmgb": 71
+    },
+    {
+      "seed": 3237333388,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 715299697,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 3230306811,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 73,
+      "pmgb": 70
+    },
+    {
+      "seed": 1490573149,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 3594675105,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 10,
+      "pmgb": 8
+    },
+    {
+      "seed": 2944536065,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 72,
+      "pmgb": 69
+    },
+    {
+      "seed": 2859426053,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 8,
+      "pmgb": 7
+    },
+    {
+      "seed": 2185757693,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 94,
+      "pmgb": 91
+    },
+    {
+      "seed": 1529613124,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 94,
+      "pmgb": 91
+    },
+    {
+      "seed": 2303261691,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 399864428,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 3323415645,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 18,
+      "pmgb": 17
+    },
+    {
+      "seed": 3357893604,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 2082330477,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 11,
+      "pmgb": 10
+    },
+    {
+      "seed": 3565065427,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 2443975227,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 21420244,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 923151366,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 878135632,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 10,
+      "pmgb": 9
+    },
+    {
+      "seed": 4288791190,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 9,
+      "pmgb": 8
+    },
+    {
+      "seed": 2557567987,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2701010740,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 24,
+      "pmgb": 23
+    },
+    {
+      "seed": 3156620783,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 19,
+      "pmgb": 18
+    },
+    {
+      "seed": 3167553462,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 2104443303,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 12,
+      "pmgb": 11
+    },
+    {
+      "seed": 2795759221,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2111882735,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 4000590647,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1836715991,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 1591848745,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 3533868557,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2025311502,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 1298203499,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 1777050863,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 17,
+      "pmgb": 16
+    },
+    {
+      "seed": 4055492292,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 3382925301,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 38,
+      "pmgb": 34
+    },
+    {
+      "seed": 2495767153,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 697872294,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 3675902775,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 3933468726,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 254091311,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 13,
+      "pmgb": 12
+    },
+    {
+      "seed": 2141808710,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 2451834666,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 12,
+      "pmgb": 11
+    },
+    {
+      "seed": 3369107467,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 96,
+      "pmgb": 93
+    },
+    {
+      "seed": 149087021,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 79,
+      "pmgb": 76
+    },
+    {
+      "seed": 2038295250,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 3143112814,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 18,
+      "pmgb": 17
+    },
+    {
+      "seed": 3301440793,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 794070438,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 96,
+      "pmgb": 93
+    },
+    {
+      "seed": 3488893524,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 9,
+      "pmgb": 8
+    },
+    {
+      "seed": 2049690887,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 12,
+      "pmgb": 11
+    },
+    {
+      "seed": 2947610431,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 42,
+      "pmgb": 38
+    },
+    {
+      "seed": 4010116710,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 94,
+      "pmgb": 91
+    },
+    {
+      "seed": 1082460992,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 79,
+      "pmgb": 76
+    },
+    {
+      "seed": 1427300848,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2945177602,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 8,
+      "pmgb": 7
+    },
+    {
+      "seed": 294195913,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 72,
+      "pmgb": 69
+    },
+    {
+      "seed": 4033469220,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 2606089765,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 100,
+      "pmgb": 96
+    },
+    {
+      "seed": 3965105485,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 3627552850,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2246160405,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 150859846,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 906765815,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2443552321,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 2904204882,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 3533919518,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 1288049315,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 36,
+      "pmgb": 32
+    },
+    {
+      "seed": 3987088650,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 606391644,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 22,
+      "pmgb": 21
+    },
+    {
+      "seed": 396326709,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1533267935,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 20,
+      "pmgb": 19
+    },
+    {
+      "seed": 1082729738,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 10,
+      "pmgb": 9
+    },
+    {
+      "seed": 2543851475,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 8,
+      "pmgb": 7
+    },
+    {
+      "seed": 2413788204,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 102,
+      "pmgb": 98
+    },
+    {
+      "seed": 621823200,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 17,
+      "pmgb": 16
+    },
+    {
+      "seed": 93733526,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 25,
+      "pmgb": 24
+    },
+    {
+      "seed": 2133438444,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1353612458,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1661881657,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 36,
+      "pmgb": 32
+    },
+    {
+      "seed": 494991678,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 210997772,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 14,
+      "pmgb": 12
+    },
+    {
+      "seed": 2809082691,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 27,
+      "pmgb": 25
+    },
+    {
+      "seed": 2790225577,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 3619251002,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2349651825,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2606947911,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 11,
+      "pmgb": 10
+    },
+    {
+      "seed": 1342215024,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 34,
+      "pmgb": 32
+    },
+    {
+      "seed": 2987955192,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2556558948,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table; decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 79,
+      "pmgb": 74
+    },
+    {
+      "seed": 1840291618,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1448577797,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 18,
+      "pmgb": 17
+    },
+    {
+      "seed": 4058511357,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 78,
+      "pmgb": 75
+    },
+    {
+      "seed": 1070511118,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 2462802050,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 10,
+      "pmgb": 9
+    },
+    {
+      "seed": 3664523240,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 3003751740,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1334257612,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 3932924951,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1062910261,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1408016522,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 3163988348,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 11,
+      "pmgb": 9
+    },
+    {
+      "seed": 4189643259,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 313387849,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 4205024137,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 100,
+      "pmgb": 96
+    },
+    {
+      "seed": 2227863761,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 12,
+      "pmgb": 10
+    },
+    {
+      "seed": 3777538803,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 37,
+      "pmgb": 33
+    },
+    {
+      "seed": 1917980366,
+      "label": "thirteen-orphans",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 1678064693,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 36,
+      "pmgb": 32
+    },
+    {
+      "seed": 898266709,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 23,
+      "pmgb": 22
+    },
+    {
+      "seed": 3073549088,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 76,
+      "pmgb": 73
+    },
+    {
+      "seed": 718083756,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 28,
+      "pmgb": 25
+    },
+    {
+      "seed": 1553235668,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 92,
+      "pmgb": 89
+    },
+    {
+      "seed": 2238755748,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 30,
+      "pmgb": 27
+    },
+    {
+      "seed": 96527477,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 354537477,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 86,
+      "pmgb": 82
+    },
+    {
+      "seed": 3873633550,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 34,
+      "pmgb": 31
+    },
+    {
+      "seed": 2932362092,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 41,
+      "pmgb": 40
+    },
+    {
+      "seed": 3097757812,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 12,
+      "pmgb": 11
+    },
+    {
+      "seed": 3510513323,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 37,
+      "pmgb": 33
+    },
+    {
+      "seed": 997298714,
+      "label": "seven-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 29,
+      "pmgb": 26
+    },
+    {
+      "seed": 936410042,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 14,
+      "pmgb": 12
+    },
+    {
+      "seed": 1427067230,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #21: fan 48 eight points, not six; 2014 App.1 p.100",
+      "ours": 12,
+      "pmgb": 10
+    },
+    {
+      "seed": 3788955806,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 27,
+      "pmgb": 26
+    },
+    {
+      "seed": 2710620026,
+      "label": "standard",
+      "category": "their_bug",
+      "citation": "decision #62: mixed kongs six points; 2006 App.1 p.39",
+      "ours": 16,
+      "pmgb": 15
+    },
+    {
+      "seed": 2354245841,
+      "label": "seven-shifted-pairs",
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table",
+      "ours": 102,
+      "pmgb": 98
+    },
+    {
+      "seed": 20260828,
+      "label": "targeted-27-lower-tiles",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 38,
+      "pmgb": 38
+    },
+    {
+      "seed": 1986099427,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 6,
+      "pmgb": 6
+    },
+    {
+      "seed": 2802594133,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 6,
+      "pmgb": 6
+    },
+    {
+      "seed": 907692897,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 5,
+      "pmgb": 5
+    },
+    {
+      "seed": 3998956487,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 8,
+      "pmgb": 8
+    },
+    {
+      "seed": 3062970049,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 7,
+      "pmgb": 7
+    },
+    {
+      "seed": 1589741832,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 15,
+      "pmgb": 15
+    },
+    {
+      "seed": 715732060,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 6,
+      "pmgb": 6
+    },
+    {
+      "seed": 768779158,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 34,
+      "pmgb": 34
+    },
+    {
+      "seed": 3195979638,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 3,
+      "pmgb": 3
+    },
+    {
+      "seed": 3799517845,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 3,
+      "pmgb": 3
+    },
+    {
+      "seed": 3513650395,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 6,
+      "pmgb": 6
+    },
+    {
+      "seed": 3245711108,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 4,
+      "pmgb": 4
+    },
+    {
+      "seed": 395153494,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 7,
+      "pmgb": 7
+    },
+    {
+      "seed": 2361530070,
+      "label": "standard",
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 4,
+      "pmgb": 4
+    }
+  ],
+  "qualificationDisagreements": [
+    {
+      "seed": 2859426053,
+      "label": "standard",
+      "ours": 8,
+      "pmgb": 7
+    },
+    {
+      "seed": 2945177602,
+      "label": "standard",
+      "ours": 8,
+      "pmgb": 7
+    },
+    {
+      "seed": 2543851475,
+      "label": "standard",
+      "ours": 8,
+      "pmgb": 7
+    }
+  ],
+  "ourBug": 0,
+  "ourBugBreakdown": {},
+  "unclassified": 0,
+  "fansCovered": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+  ],
+  "fansUncovered": [
+    81
+  ],
+  "unclassifiedDetail": [],
+  "ourBugDetail": []
+}

@@ -1,0 +1,148 @@
+[
+  {
+    "started": 386,
+    "finished": 5039,
+    "events": [
+      {
+        "kind": "posted",
+        "at": 2612
+      },
+      {
+        "kind": "received",
+        "at": 4633
+      }
+    ],
+    "renders": [
+      {
+        "phase": "mount",
+        "actualDuration": 85,
+        "startTime": 410,
+        "commitTime": 497
+      },
+      {
+        "phase": "nested-update",
+        "actualDuration": 19,
+        "startTime": 551,
+        "commitTime": 570
+      },
+      {
+        "phase": "update",
+        "actualDuration": 11,
+        "startTime": 1445,
+        "commitTime": 1456
+      },
+      {
+        "phase": "update",
+        "actualDuration": 27,
+        "startTime": 2576,
+        "commitTime": 2604
+      },
+      {
+        "phase": "update",
+        "actualDuration": 4,
+        "startTime": 4657,
+        "commitTime": 4661
+      }
+    ],
+    "gaps": [
+      {
+        "start": 386,
+        "end": 664,
+        "ms": 278
+      },
+      {
+        "start": 664,
+        "end": 1483,
+        "ms": 819
+      },
+      {
+        "start": 1483,
+        "end": 1960,
+        "ms": 477
+      },
+      {
+        "start": 2113,
+        "end": 2633,
+        "ms": 520
+      },
+      {
+        "start": 2633,
+        "end": 3148,
+        "ms": 515
+      }
+    ]
+  },
+  {
+    "started": 433,
+    "finished": 4452,
+    "events": [
+      {
+        "kind": "posted",
+        "at": 2032
+      },
+      {
+        "kind": "received",
+        "at": 4351
+      }
+    ],
+    "renders": [
+      {
+        "phase": "mount",
+        "actualDuration": 92,
+        "startTime": 462,
+        "commitTime": 554
+      },
+      {
+        "phase": "nested-update",
+        "actualDuration": 17,
+        "startTime": 627,
+        "commitTime": 646
+      },
+      {
+        "phase": "update",
+        "actualDuration": 10,
+        "startTime": 1348,
+        "commitTime": 1359
+      },
+      {
+        "phase": "update",
+        "actualDuration": 32,
+        "startTime": 1992,
+        "commitTime": 2024
+      },
+      {
+        "phase": "update",
+        "actualDuration": 4,
+        "startTime": 4377,
+        "commitTime": 4381
+      }
+    ],
+    "gaps": [
+      {
+        "start": 433,
+        "end": 754,
+        "ms": 321
+      },
+      {
+        "start": 754,
+        "end": 1383,
+        "ms": 629
+      },
+      {
+        "start": 1383,
+        "end": 1864,
+        "ms": 481
+      },
+      {
+        "start": 1955,
+        "end": 2051,
+        "ms": 96
+      },
+      {
+        "start": 2051,
+        "end": 2504,
+        "ms": 453
+      }
+    ]
+  }
+]

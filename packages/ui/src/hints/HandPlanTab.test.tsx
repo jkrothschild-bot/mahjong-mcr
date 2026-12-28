@@ -89,7 +89,7 @@ describe('HandPlanTab', () => {
     expect(currentShapeSummary()).not.toHaveTextContent(/8-point minimum/)
 
     const c9 = screen.getByTestId('wait-C9')
-    expect(within(c9).getAllByTestId('scenario-score')[0]).toHaveTextContent('7 pts')
+    expect(within(c9).getAllByTestId('scenario-score')[0]).toHaveTextContent('5 pts') // Decision #67, discard-completed pung.
     expect(within(c9).getAllByTestId('scenario-minimum')[0]).toHaveTextContent('Minimum to win: 8 pts')
     const dg = screen.getByTestId('wait-DG')
     expect(within(dg).queryAllByTestId('scenario-minimum')).toHaveLength(0)

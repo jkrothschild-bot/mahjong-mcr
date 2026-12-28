@@ -31,7 +31,9 @@ export const MINIMUM_POINTS_TO_WIN = 8
 // 'win' entry finalizeWin already appended).
 function wonOnKongReplacementFromLog(log: readonly Action[], fromIndexExclusive: number): boolean {
   let i = fromIndexExclusive - 1
-  while (i >= 0 && log[i]!.type === 'flowerReplacement') i--
+  // 2014 CEJ Appendix1 p100: a flower drawn after konging breaks this
+  // event; its replacement win earns Self-Drawn, not fan46.
+  if (i >= 0 && log[i]!.type === 'flowerReplacement') return false
   if (i < 0 || log[i]!.type !== 'draw') return false
   i--
   while (i >= 0 && log[i]!.type === 'pass') i--
@@ -46,14 +48,14 @@ function wonOnKongReplacementFromLog(log: readonly Action[], fromIndexExclusive:
 // prospectively or post-hoc.
 function isLastCopyOfItsKind(state: GameState, winningTile: TileInstanceId): boolean {
   const typeId = typeIdOfInstance(winningTile)
-  const visible: TileInstanceId[] = []
+  const visible = new Set<TileInstanceId>()
   for (const player of state.players) {
-    visible.push(...player.discards)
+    for (const tile of player.discards) visible.add(tile)
     for (const meld of player.hand.melds) {
-      if (meld.exposure === 'exposed') visible.push(...meld.tiles)
+      if (meld.exposure === 'exposed') for (const tile of meld.tiles) visible.add(tile)
     }
   }
-  const otherCopies = visible.filter((tile) => tile !== winningTile && typeIdOfInstance(tile) === typeId)
+  const otherCopies = [...visible].filter((tile) => tile !== winningTile && typeIdOfInstance(tile) === typeId)
   return otherCopies.length === 3
 }
 

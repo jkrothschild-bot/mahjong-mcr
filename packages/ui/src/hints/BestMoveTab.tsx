@@ -1,14 +1,24 @@
-import { computeBestMoveHint, typeIdOfInstance, type Hand, type TileTypeId, type Wind } from '@mahjong-mcr/engine'
+import { computeBestMoveHint, typeIdOfInstance, type GameState, type Hand, type PreTenpaiAnalysis, type ReadyHandAnalysis, type Seat, type TileTypeId, type Wind } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
 import { TileFaceContent } from '../tiles/TileFaceContent.js'
 import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
+import { ReadyHandAdvice } from './ReadyHandAdvice.js'
+import { StrategicBestMove } from './StrategicAdvice.js'
 
 export interface BestMoveTabProps {
   hand: Hand
   prevailingWind: Wind
   seatWind: Wind
   rulesMode?: 'mcr' | 'practice'
+  state?: GameState
+  forSeat?: Seat
+  analysis?: ReadyHandAnalysis
+  strategy?: PreTenpaiAnalysis
+  strategyPending?: boolean
+  strategyError?: string
+  onFanClick?: (fanId: number) => void
+  onHandPlan?: () => void
 }
 
 const SHAPE_LABEL: Record<'standard' | 'sevenPairs' | 'thirteenOrphans', string> = {
@@ -25,7 +35,7 @@ function shantenLabel(shanten: number): string {
 }
 
 function outsWord(n: number): string {
-  return `${n} out${n === 1 ? '' : 's'}`
+  return `${n} improving cop${n === 1 ? 'y' : 'ies'}`
 }
 
 // ux-reviewer finding (Stage 1f verification): a raw "0% confidence" chip
@@ -40,7 +50,7 @@ const LOW_CONFIDENCE_THRESHOLD = 0.15
 
 function confidenceLabel(confidence: number): string {
   if (confidence < LOW_CONFIDENCE_THRESHOLD) return 'Close call among ties'
-  return `${Math.round(confidence * 100)}% confidence`
+  return 'Structural suggestion'
 }
 
 // ux-reviewer finding: hint.alternatives is per PHYSICAL tile instance
@@ -56,17 +66,18 @@ interface DedupedAlternative {
   typeId: TileTypeId
   relativeScore: number
   count: number
+  pungPoints?: number
 }
 
-export function dedupeAlternatives(alternatives: readonly { tile: number; relativeScore: number }[]): DedupedAlternative[] {
+export function dedupeAlternatives(alternatives: readonly { tile: number; relativeScore: number; pungPoints?: number }[]): DedupedAlternative[] {
   const result: DedupedAlternative[] = []
   for (const alt of alternatives) {
     const typeId = typeIdOfInstance(alt.tile)
-    const last = result[result.length - 1]
+    const last = result.find(entry => entry.typeId === typeId)
     if (last && last.typeId === typeId) {
       last.count += 1
     } else {
-      result.push({ typeId, relativeScore: alt.relativeScore, count: 1 })
+      result.push({ typeId, relativeScore: alt.relativeScore, count: 1, ...(alt.pungPoints !== undefined ? { pungPoints: alt.pungPoints } : {}) })
     }
   }
   return result
@@ -97,15 +108,37 @@ const MAX_ALTERNATIVES_SHOWN = 6
 // same real waits/scores RouteToPointsTab's own computeRouteToPoints call
 // sees, so Best Move's recommendation and the Scoring Opportunities panel
 // are always grounded in identical wind context.
-export function BestMoveTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' }: BestMoveTabProps) {
+export function BestMoveTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr', state, forSeat, analysis, strategy, strategyPending, strategyError, onFanClick, onHandPlan }: BestMoveTabProps) {
   const { tileScale } = useSettingsContext()
+  if (rulesMode === 'mcr' && analysis && state && forSeat !== undefined) {
+    const selected = analysis.discards.find(discard => discard.tile === (analysis.recommendedDiscard ?? strategy?.recommendedDiscard))
+    if (analysis.currentWin || analysis.currentClaim || (selected && (selected.completions.length > 0 || selected.exhaustedTileTypes.length > 0)) || analysis.current.completions.length > 0) {
+      return <ReadyHandAdvice analysis={analysis} state={state} forSeat={forSeat} onFanClick={onFanClick} fallbackTile={strategy?.recommendedDiscard} />
+    }
+  }
+  if (state && forSeat !== undefined && (state.phase !== 'awaitingDiscard' || state.currentSeat !== forSeat)) {
+    const offered = state.pendingClaim?.eligibleSeats.includes(forSeat)
+    return <p className="text-sm text-neutral-300">{offered
+      ? 'Resolve the offered discard before choosing your next discard. Recheck your hand after any call.'
+      : 'Wait for your next draw before choosing a discard. Your advice will update with the new hand.'}</p>
+  }
+  if (rulesMode === 'mcr' && strategyPending) return <p role="status" className="text-sm text-neutral-300">Analysing scoring routes…</p>
+  if (rulesMode === 'mcr' && strategy) return <StrategicBestMove analysis={strategy} hand={hand} onHandPlan={onHandPlan} />
+  if (rulesMode === 'mcr' && strategyError) return <p role="alert" className="text-sm text-amber-300">Scoring route analysis failed: {strategyError}</p>
   const hint = computeBestMoveHint(hand, { prevailingWind, seatWind }, rulesMode)
+  if (rulesMode === 'mcr' && analysis && state && forSeat !== undefined) {
+    const fallback = analysis.discards.find(discard => discard.tile === hint?.recommendedDiscard)
+    if (fallback && (fallback.completions.length > 0 || fallback.exhaustedTileTypes.length > 0)) {
+      return <ReadyHandAdvice analysis={analysis} state={state} forSeat={forSeat} onFanClick={onFanClick} fallbackTile={hint?.recommendedDiscard} />
+    }
+  }
   if (!hint) return <p className="text-sm text-neutral-400">No discard decision to make right now.</p>
 
   const recommendedType = typeIdOfInstance(hint.recommendedDiscard)
 
   return (
     <div className="flex flex-col gap-3">
+      {rulesMode === 'mcr' && <p className="text-xs text-neutral-400">No immediate qualifying finish found under the stated ordinary scenarios. This structural suggestion counts improving tiles across Standard, Seven Pairs and Thirteen Orphans; it does not rank future scoring or knitted routes.</p>}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className={tileFaceCompactClassName({ scale: tileScale })}>
@@ -126,7 +159,7 @@ export function BestMoveTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' 
 
       {hint.features.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Why this is the strongest move</h4>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Why this discard</h4>
           <ol className="flex flex-col gap-1.5">
             {hint.features.map((feature, index) => (
               <li key={feature.title} className="flex gap-2 text-sm">
@@ -187,7 +220,16 @@ export function BestMoveTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr' 
                         {tileDisplayName(alt.typeId)}
                         {alt.count > 1 ? ` ×${alt.count}` : ''}
                       </span>
-                      <span className="font-mono text-neutral-500">{Math.round(alt.relativeScore * 100)}%</span>
+                      <span className="text-neutral-500">Structural alternative</span>
+                      {alt.pungPoints !== undefined && alt.pungPoints > 0 && (
+                        <span
+                          data-testid="alternative-pung-value"
+                          className="w-fit rounded bg-amber-500/15 px-1 font-mono text-[10px] text-amber-300"
+                          title="Points a pung of this tile would score (Seat/Prevalent Wind, Dragon Pung, or Pung of Terminals or Honors)"
+                        >
+                          Pung {alt.pungPoints} pt{alt.pungPoints === 1 ? '' : 's'}
+                        </span>
+                      )}
                     </span>
                   </li>
                 ))}

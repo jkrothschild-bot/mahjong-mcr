@@ -38,8 +38,8 @@ const profileService: ProfileService = {
   saveLearningProgress: vi.fn(async () => {}),
 }
 
-function renderPlay() {
-  render(<MemoryRouter initialEntries={['/play']}><AuthProvider service={authService}><LearningProgressProvider service={profileService}><Routes><Route path="/play" element={<PlayPage />} /><Route path="/game" element={<h1>Game destination</h1>} /></Routes></LearningProgressProvider></AuthProvider></MemoryRouter>)
+function renderPlay(entry = '/play') {
+  render(<MemoryRouter initialEntries={[entry]}><AuthProvider service={authService}><LearningProgressProvider service={profileService}><Routes><Route path="/play" element={<PlayPage />} /><Route path="/game" element={<h1>Game destination</h1>} /></Routes></LearningProgressProvider></AuthProvider></MemoryRouter>)
 }
 
 describe('PlayPage new-game guard', () => {
@@ -126,11 +126,37 @@ describe('PlayPage new-game guard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start Learning Game' }))
     fireEvent.click(screen.getByRole('button', { name: 'Learn MCR Mahjong' }))
     const guide = screen.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
-    expect(within(guide).getByRole('heading', { name: 'The Goal of Mahjong' })).toBeInTheDocument()
-    fireEvent.click(within(guide).getByRole('button', { name: 'Next' }))
-    expect(within(guide).getByRole('heading', { name: 'Tiles and Groups' })).toBeInTheDocument()
-    fireEvent.click(within(guide).getByRole('button', { name: 'Back' }))
-    expect(within(guide).getByRole('heading', { name: 'The Goal of Mahjong' })).toBeInTheDocument()
+    const titles = [
+      'The Goal of Mahjong', 'Meet the Tiles', 'Build Sets and a Pair',
+      'A Legal MCR Hand', 'Your Turn and Claims', 'Who Can You Claim From?',
+      'After You Claim', 'Kongs and Flowers', 'Winning and Claim Priority',
+    ]
+    expect(within(guide).getByRole('button', { name: 'Back' })).toBeDisabled()
+    for (const [index, title] of titles.entries()) {
+      expect(within(guide).getByRole('heading', { name: title })).toBeInTheDocument()
+      expect(within(guide).getByText(`Step ${index + 1} of 9`)).toBeInTheDocument()
+      if (index === 1) {
+        expect(within(guide).getAllByRole('heading', { level: 3 }).map(heading => heading.textContent)).toEqual(['Characters', 'Bamboo', 'Dots', 'Honour Tiles'])
+        expect(within(guide).queryByLabelText('Chow: 3 4 5 Bamboo')).not.toBeInTheDocument()
+      }
+      if (index === 2) {
+        expect(within(guide).getAllByRole('heading', { level: 3 }).map(heading => heading.textContent)).toEqual(['Chow — a sequence', 'Pung — three of a kind', 'Kong — four of a kind', 'Pair — two of a kind'])
+        expect(guide).toHaveTextContent('Winning hand = Set + Set + Set + Set + Pair')
+      }
+      const next = within(guide).getByRole('button', { name: index === 3 ? 'Next: Learn the Table' : 'Next' })
+      fireEvent.click(next)
+    }
+    expect(within(guide).getByRole('heading', { name: 'You’re ready for the next step!' })).toBeInTheDocument()
+    expect(window.localStorage.getItem(MAHJONG_BASICS_COMPLETED_KEY)).toBeNull()
+    fireEvent.click(within(guide).getByRole('button', { name: 'Review Previous Step' }))
+    for (let index = titles.length - 1; index >= 0; index--) {
+      expect(within(guide).getByRole('heading', { name: titles[index] })).toBeInTheDocument()
+      expect(within(guide).getByText(`Step ${index + 1} of 9`)).toBeInTheDocument()
+      if (index > 0) fireEvent.click(within(guide).getByRole('button', { name: 'Back' }))
+    }
+    fireEvent.click(within(guide).getByRole('button', { name: 'Close' }))
+    expect(window.localStorage.getItem(MAHJONG_BASICS_COMPLETED_KEY)).toBeNull()
+
   })
 
   it('teaches the hand and the engine-backed table rules', () => {
@@ -140,7 +166,7 @@ describe('PlayPage new-game guard', () => {
     const guide = screen.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
     expect(guide).toHaveTextContent('Learn the Hand')
 
-    for (let step = 0; step < 3; step++) fireEvent.click(within(guide).getByRole('button', { name: /^Next/ }))
+    for (let step = 0; step < 4; step++) fireEvent.click(within(guide).getByRole('button', { name: /^Next/ }))
     expect(guide).toHaveTextContent('Learn the Table')
     expect(guide).toHaveTextContent(/East \(Dealer\) goes first/i)
     expect(guide).toHaveTextContent(/East.*South.*West.*North.*back to East/i)
@@ -154,7 +180,7 @@ describe('PlayPage new-game guard', () => {
 
     fireEvent.click(within(guide).getByRole('button', { name: 'Next' }))
     expect(guide).toHaveTextContent(/declare a Kong.*replacement tile/i)
-    expect(guide).toHaveTextContent(/Flowers are exposed.*replaced with another tile/i)
+    expect(guide).toHaveTextContent(/Flowers are exposed.*draw a replacement tile/i)
 
     fireEvent.click(within(guide).getByRole('button', { name: 'Next' }))
     expect(guide).toHaveTextContent(/Mahjong.*priority over meld claims.*Chow, Pung or Kong/i)
@@ -167,7 +193,7 @@ describe('PlayPage new-game guard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start Learning Game' }))
     fireEvent.click(screen.getByRole('button', { name: 'Learn MCR Mahjong' }))
     const guide = screen.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
-    for (let step = 0; step < 8; step++) fireEvent.click(within(guide).getByRole('button', { name: /^Next/ }))
+    for (let step = 0; step < 9; step++) fireEvent.click(within(guide).getByRole('button', { name: /^Next/ }))
     expect(within(guide).getByRole('heading', { name: 'You’re ready for the next step!' })).toBeInTheDocument()
     expect(guide).toHaveTextContent('Practice: Make four groups and a pair — there is no 8-point minimum.')
     expect(guide).toHaveTextContent('Full MCR: Your winning hand must also be worth at least 8 points.')
@@ -183,7 +209,7 @@ describe('PlayPage new-game guard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start Learning Game' }))
     fireEvent.click(screen.getByRole('button', { name: 'Learn MCR Mahjong' }))
     const tutorial = screen.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
-    for (let step = 0; step < 8; step++) fireEvent.click(within(tutorial).getByRole('button', { name: /^Next/ }))
+    for (let step = 0; step < 9; step++) fireEvent.click(within(tutorial).getByRole('button', { name: /^Next/ }))
 
     expect(within(tutorial).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
       'Practice Mahjong',
@@ -204,10 +230,38 @@ describe('PlayPage new-game guard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start Learning Game' }))
     fireEvent.click(screen.getByRole('button', { name: 'Learn MCR Mahjong' }))
     const guide = screen.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
-    for (let step = 0; step < 8; step++) fireEvent.click(within(guide).getByRole('button', { name: /^Next/ }))
+    for (let step = 0; step < 9; step++) fireEvent.click(within(guide).getByRole('button', { name: /^Next/ }))
     fireEvent.click(within(guide).getByRole('button', { name: 'Start Practice' }))
     expect(await screen.findByRole('heading', { name: 'Game destination' })).toBeInTheDocument()
     expect(window.sessionStorage.getItem('mcr-mahjong:current-game-config:v1')).toContain('"rules":"practice"')
+  })
+
+  it('restores the learning hub with Practice complete and scoring recommended without gating either action', async () => {
+    persistenceMocks.loadActiveGame.mockResolvedValue(null)
+    saveLocalLearningProgress(null, { tutorialCompletedAt: null, practiceCompletedAt: '2026-09-20T00:00:00.000Z', scoringBasicsCompletedAt: null })
+    renderPlay('/play?learning=path')
+    const guide = screen.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
+    expect(within(guide).getByText('✓ Completed')).toBeInTheDocument()
+    expect(within(guide).getByText('Recommended next step')).toBeInTheDocument()
+    expect(within(guide).getByRole('button', { name: 'Practice Again' })).toBeEnabled()
+    expect(within(guide).getByRole('button', { name: 'Learn Scoring' })).toBeEnabled()
+    fireEvent.click(within(guide).getByRole('button', { name: 'Start Full MCR' }))
+    expect(await screen.findByRole('heading', { name: 'Game destination' })).toBeInTheDocument()
+    expect(window.localStorage.getItem(MAHJONG_BASICS_COMPLETED_KEY)).toBeNull()
+    expect(window.sessionStorage.getItem('mcr-mahjong:current-game-config:v1')).toContain('"rules":"mcr"')
+  })
+
+  it('returns from scoring to the same learning hub and keeps Practice available', () => {
+    renderPlay('/play?learning=path')
+    fireEvent.click(screen.getByRole('button', { name: 'Learn Scoring' }))
+    const scoring = screen.getByRole('dialog', { name: 'MCR Scoring Basics' })
+    for (let page = 1; page < 5; page++) fireEvent.click(within(scoring).getByRole('button', { name: 'Next' }))
+    fireEvent.click(within(scoring).getByRole('button', { name: 'Close' }))
+    const guide = screen.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
+    expect(within(guide).getByRole('button', { name: 'Start Practice' })).toBeEnabled()
+    expect(within(guide).getByRole('button', { name: 'Start Full MCR' })).toBeEnabled()
+    expect(within(guide).queryByText('Recommended next step')).not.toBeInTheDocument()
+    expect(window.localStorage.getItem(MAHJONG_BASICS_COMPLETED_KEY)).toBeNull()
   })
 
   it('does not force a returning player through the completed guide', () => {

@@ -122,6 +122,7 @@ export interface RouteAssessment {
   shape: ShantenResult['shape']
   shanten: number
   ukeireCount: number
+  usefulTileTypes: TileTypeId[]
 }
 
 // Measured, not assumed (KICKOFF-phase10-strategy-coach.md's own explicit
@@ -143,11 +144,11 @@ export function routeTableFor(
   meldCount: number,
   cache: Map<string, number>,
 ): RouteAssessment[] {
-  return ALL_SHANTEN_SHAPES.map((shape) => ({
-    shape,
-    shanten: shantenForShape(counts, meldCount, shape, cache),
-    ukeireCount: usefulTilesForShape(counts, meldCount, shape, cache).totalCount,
-  }))
+  return ALL_SHANTEN_SHAPES.map((shape) => {
+    const useful = usefulTilesForShape(counts, meldCount, shape, cache)
+    return { shape, shanten: shantenForShape(counts, meldCount, shape, cache),
+      ukeireCount: useful.totalCount, usefulTileTypes: useful.tileTypes }
+  })
 }
 
 export interface DiscardEvaluation {

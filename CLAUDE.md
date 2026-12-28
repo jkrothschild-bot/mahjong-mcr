@@ -14,6 +14,11 @@ from that intent.
 ## Non-negotiable rules
 - Rules ground truth is docs/rules/mcr_EN.pdf ONLY. Never implement a scoring
   rule from memory; cite the rulebook section in code comments for every fan.
+  **Limited owner-authorized clarification (2026-12-28):** beta preparation
+  explicitly authorizes the 2014 CEJ edition's Chinese text/worked examples
+  for the unresolved scoring review. See decisions.md #67 and
+  docs/rules/README.md. This does not authorize copying other calculators'
+  rules or an unreviewed wholesale edition migration.
 - Suit numerals and wind/dragon letters are baked directly into tile face
   artwork (per docs/Mockups/mahjong-visual-design-spec-v6.md), never a
   separate corner badge or HTML overlay, and never toggleable off.
@@ -23,8 +28,8 @@ from that intent.
   clear physical separation — never similar enough to require guessing.
 - The Strategy Coach (hint system) is hidden by default and only appears when
   the player taps Hint — never automatic, never shown for bots. See SPEC.md
-  §6 for how its tabs (Best move / Hand plan / Tile safety) map onto the
-  original nudge/options/tutor depth levels.
+  §6 for its four focused views (Advice / Hand plan / Scoring / Safety),
+  with deeper explanation available on demand.
 - Any new or changed UI must be checked against SPEC.md §5a (information
   clarity) AND §5c (tactile/physical feel) before it's considered done — these
   are two separate bars. Visually polished but hard to read fails 5a; clear
@@ -42,6 +47,8 @@ from that intent.
   validation/README.md for the exact command; validation/allowlist.py's module
   docstring for what `their_bug`/`ambiguity`/`our_bug`/UNCLASSIFIED mean). The
   harness exists and has been run for real, most recently 2026-08-06
+  (historical results below; **current beta evidence supersedes those
+  tallies in docs/verification/Beta-Readiness-Report.md and decision #67**)
   (docs/rules/decisions.md #34, superseding #19/#31/#32/#33: 1200 hands,
   seed 20260805, 80/81 fans covered). **Current tally, read as HAND
   counts, not distinct-cause counts: their_bug 110, ambiguity 195,

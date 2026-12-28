@@ -2,6 +2,7 @@ import { typeIdOfInstance, type TileTypeId } from '../tiles.js'
 import type { FanMatch, HandContext } from './types.js'
 import {
   allSets,
+  concealedPungCount,
   isDragonTypeId,
   isHonorTypeId,
   isTerminalTypeId,
@@ -56,7 +57,8 @@ function detectSeatWind(ctx: HandContext): FanMatch[] {
 // discard win from Concealed Hand either.
 function detectConcealedHand(ctx: HandContext): FanMatch[] {
   const noExposedMelds = ctx.melds.every((m) => m.exposure === 'concealed')
-  return noExposedMelds && ctx.winMethod === 'discard' ? [{ fanId: 62, count: 1 }] : []
+  // §3.7.2(3)(2), p.13 classes Robbing the Kong as a win by discard.
+  return noExposedMelds && (ctx.winMethod === 'discard' || ctx.winMethod === 'robKong') ? [{ fanId: 62, count: 1 }] : []
 }
 
 // 63. All Chows — 2 pts. §3.8.1 p.16 / App.1 p.39: "A hand composed
@@ -66,12 +68,13 @@ function detectConcealedHand(ctx: HandContext): FanMatch[] {
 function detectAllChows(ctx: HandContext): FanMatch[] {
   if (!ctx.decomposition) return []
   const sets = allSets(ctx.melds, ctx.decomposition)
-  // A knittedStraight candidate's decomposition only covers the non-knitted
-  // remainder (0-1 real sets) — allSets() can't see the other 3 (knitted)
-  // sets, so `sets.every(...)` below would otherwise pass vacuously on an
-  // empty/near-empty list. Every OTHER candidate always has sets.length===4
-  // already, so this guard is a no-op for them (docs/rules/decisions.md #20).
-  if (sets.length !== 4) return []
+  // App.1 p.34, fan35 example2 explicitly says "Combined with All Chows":
+  // nine knitted tiles + one ordinary chow + a suited pair. This is a
+  // documented exception to the ordinary four-chow shape. The remainder
+  // must contain exactly ONE real set, never an empty list whose every()
+  // would pass vacuously (decisions.md #62 revisits #20's blanket guard).
+  const setsNeeded = ctx.specialShape === 'knittedStraight' ? 1 : 4
+  if (sets.length !== setsNeeded) return []
   if (!sets.every((s) => s.kind === 'chow')) return []
   if (isHonorTypeId(ctx.decomposition.pair)) return []
   return [{ fanId: 63, count: 1 }]
@@ -162,9 +165,7 @@ function detectDoublePung(ctx: HandContext): FanMatch[] {
 // Concealed Pungs).
 function detectTwoConcealedPungs(ctx: HandContext): FanMatch[] {
   if (!ctx.decomposition) return []
-  const sets = allSets(ctx.melds, ctx.decomposition)
-  const count = sets.filter((s) => s.kind !== 'chow' && s.concealed).length
-  return count === 2 ? [{ fanId: 66, count: 1 }] : []
+  return concealedPungCount(ctx) === 2 ? [{ fanId: 66, count: 1 }] : []
 }
 
 // 67. Concealed Kong — 2 pts, PER QUALIFYING KONG. §3.8.1 p.16 / App.1 p.40:

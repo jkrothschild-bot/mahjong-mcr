@@ -46,20 +46,10 @@ def load_fan_map() -> tuple[dict[int, str], dict[str, int], dict[int, int]]:
 
 ID_TO_PMGB_NAME, PMGB_NAME_TO_ID, ID_TO_POINTS = load_fan_map()
 
-# PyMahjongGB 1.3.0 optionally compiles in an 82nd fan, "Concealed Kong and
-# Melded Kong" (明暗杠, gated behind its own SUPPORT_CONCEALED_KONG_AND_MELDED_KONG
-# #if in fan_calculator.h), that has no counterpart anywhere in the official
-# 81-fan MCR table docs/rules/mcr_EN.pdf defines and this engine's
-# FAN_REGISTRY implements. Confirmed via fan_calculator.cpp's calculate_kongs:
-# whenever a hand has exactly 1 concealed kong + 1 melded kong, this fan
-# REPLACES (not adds to) what would otherwise be separate "Concealed Kong"
-# (67, 2pts) + "Melded Kong" (74, 1pt) credit. So it can't just be dropped —
-# doing that silently loses 3 points of legitimate, official-table credit
-# every time it fires and produces a false "unexplained" mismatch (this
-# engine correctly scores both real fans independently, since it has no
-# notion of this combo fan at all). Instead it's translated back into the
-# two official fans it stands in for, at their official point values, before
-# any comparison happens — see translate_pmgb_result below.
+# §3.8.1 p.17 and App.1 p.39 give one melded plus one concealed kong six
+# points. Our scorer records this as fan 57's mixedKongs variant while the
+# official registry retains 81 IDs. Compare PyMahjongGB's named combination
+# directly, without the prior normalization that hid the three-point gap.
 PYMAHJONGGB_COMBO_KONG_FAN_NAME = "Concealed Kong and Melded Kong"
 
 
@@ -85,7 +75,7 @@ class CaseResult:
 def our_fans_as_names(fan_matches: list[dict[str, Any]]) -> Counter:
     counter: Counter = Counter()
     for m in fan_matches:
-        name = ID_TO_PMGB_NAME.get(m["fanId"])
+        name = PYMAHJONGGB_COMBO_KONG_FAN_NAME if m.get("variant") == "mixedKongs" else ID_TO_PMGB_NAME.get(m["fanId"])
         if name is None:
             raise SystemExit(f"our fanId {m['fanId']} is not in fan-map.json — map is not total")
         counter[name] += m["count"]
@@ -93,16 +83,9 @@ def our_fans_as_names(fan_matches: list[dict[str, Any]]) -> Counter:
 
 
 def translate_pmgb_result(result: tuple) -> list[tuple[int, int, str]]:
-    """Normalizes PyMahjongGB's raw (fan_point, cnt, name_zh, name_en) tuples
-    to the official 81-fan table: expands the combo kong fan back into its
-    two official components (see PYMAHJONGGB_COMBO_KONG_FAN_NAME's comment).
-    Returns (points, count, name_en) triples."""
+    """Returns PyMahjongGB fan triples with its mixed-pair value intact."""
     out: list[tuple[int, int, str]] = []
     for fan_point, cnt, _name_zh, name_en in result:
-        if name_en == PYMAHJONGGB_COMBO_KONG_FAN_NAME:
-            out.append((ID_TO_POINTS[PMGB_NAME_TO_ID["Concealed Kong"]], cnt, "Concealed Kong"))
-            out.append((ID_TO_POINTS[PMGB_NAME_TO_ID["Melded Kong"]], cnt, "Melded Kong"))
-            continue
         out.append((fan_point, cnt, name_en))
     return out
 
@@ -110,7 +93,7 @@ def translate_pmgb_result(result: tuple) -> list[tuple[int, int, str]]:
 def pmgb_fans_as_names(normalized: list[tuple[int, int, str]]) -> Counter:
     counter: Counter = Counter()
     for _fan_point, cnt, name_en in normalized:
-        if name_en not in PMGB_NAME_TO_ID:
+        if name_en not in PMGB_NAME_TO_ID and name_en != PYMAHJONGGB_COMBO_KONG_FAN_NAME:
             raise SystemExit(
                 f"PyMahjongGB returned fan name {name_en!r} which is not in fan-map.json's 81 entries — "
                 "map is not total (KICKOFF-validation-harness.md 1c)"
@@ -171,10 +154,11 @@ def main() -> int:
     fan_mismatches = [r for r in results if not r.fans_match]
     any_mismatch = [r for r in results if not (r.points_match and r.fans_match)]
 
-    by_category: dict[str, list[tuple[CaseResult, Classification]]] = {"their_bug": [], "ambiguity": [], "our_bug": []}
+    by_category: dict[str, list[tuple[CaseResult, Classification]]] = {"their_bug": [], "ambiguity": [], "our_bug": [], "equivalent": []}
+    inputs = {(c["seed"], c["label"]): c for c in cases}
     unexplained: list[CaseResult] = []
     for r in any_mismatch:
-        entry = classify_mismatch(r.our_fans, r.pmgb_fans)
+        entry = classify_mismatch(r.our_fans, r.pmgb_fans, r.our_points, r.pmgb_points, inputs[(r.seed, r.label)])
         if entry is not None:
             by_category[entry.category].append((r, entry))
         else:
@@ -183,7 +167,7 @@ def main() -> int:
     fans_covered = set()
     for r in results:
         fans_covered.update(r.our_fans.keys())
-    fan_ids_covered = sorted(PMGB_NAME_TO_ID[n] for n in fans_covered)
+    fan_ids_covered = sorted(set(57 if n == PYMAHJONGGB_COMBO_KONG_FAN_NAME else PMGB_NAME_TO_ID[n] for n in fans_covered))
     all_ids = set(range(1, 82))
     uncovered = sorted(all_ids - set(fan_ids_covered))
 
@@ -193,6 +177,7 @@ def main() -> int:
     print(f"fan-multiset mismatches: {len(fan_mismatches)} ({len(fan_mismatches) / total:.1%})")
     print(f"  - their_bug (PyMahjongGB-specific, allowlisted): {len(by_category['their_bug'])}")
     print(f"  - ambiguity (docs/rules/decisions.md provisional ruling): {len(by_category['ambiguity'])}")
+    print(f"  - equivalent (verified equal-point winning-tile allocation): {len(by_category['equivalent'])}")
     print(f"  - our_bug (confirmed, fixture committed, fix pending — see citations): {len(by_category['our_bug'])}")
     print(f"  - UNCLASSIFIED (needs triage): {len(unexplained)}")
     print(f"fans exercised (>=1 hand): {len(fan_ids_covered)}/81")
@@ -222,6 +207,16 @@ def main() -> int:
             "fanMismatches": len(fan_mismatches),
             "theirBug": len(by_category["their_bug"]),
             "ambiguity": len(by_category["ambiguity"]),
+            "equivalentTies": len(by_category["equivalent"]),
+            "classificationDetail": [
+                {"seed": r.seed, "label": r.label, "category": c.category, "citation": c.citation,
+                 "ours": r.our_points, "pmgb": r.pmgb_points}
+                for entries in by_category.values() for r, c in entries
+            ],
+            "qualificationDisagreements": [
+                {"seed": r.seed, "label": r.label, "ours": r.our_points, "pmgb": r.pmgb_points}
+                for r in results if r.error is None and (r.our_points >= 8) != (r.pmgb_points >= 8)
+            ],
             "ourBug": len(by_category["our_bug"]),
             "ourBugBreakdown": dict(our_bug_citations),
             "unclassified": len(unexplained),
@@ -253,7 +248,7 @@ def main() -> int:
         }
         Path(args.json_report).write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    return 1 if unexplained else 0
+    return 1 if unexplained or by_category["our_bug"] else 0
 
 
 if __name__ == "__main__":

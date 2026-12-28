@@ -1,0 +1,24 @@
+[
+  {
+    "browser": "chromium",
+    "status": "passed",
+    "allNetworkOffline": true,
+    "requestsDuringCalculation": 0,
+    "responseMs": 614.6999999880791,
+    "scoredTargets": 160,
+    "recommendation": 124,
+    "held": true,
+    "qualifyingPlans": 14
+  },
+  {
+    "browser": "webkit",
+    "status": "passed",
+    "allNetworkOffline": true,
+    "requestsDuringCalculation": 0,
+    "responseMs": 797,
+    "scoredTargets": 160,
+    "recommendation": 124,
+    "held": true,
+    "qualifyingPlans": 14
+  }
+]

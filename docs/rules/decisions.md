@@ -177,6 +177,8 @@ corrected to match. See each item's status.
     `decomposeHand`'s concealed-tile decomposition (which includes the appended winning tile)
     and for a concealed kong; false only for an exposed meld (a pung/chow/kong actually
     claimed from a discard, or a promoted kong).
+    **Superseded 2026-12-28 by #67:** a discard-completed pung is not concealed;
+    a concealed hand remains a separate concept. The following is historical.
     Status: **provisional** — this is the common interpretation across most mahjong rulesets,
     but not a statement I found explicitly in the available MCR text. Revisit if a rulebook
     passage addressing this specific nuance turns up (e.g. while implementing fan #56/#62,
@@ -210,6 +212,8 @@ corrected to match. See each item's status.
     Implemented literally: both fans fire together whenever a discard win happens to be the
     literal last discard of the game (scoring 8+8=16 for that specific rare event), per
     `scoring/fans-8.ts`'s `detectLastTileClaim`/`detectOutWithReplacementTile`.
+    **Superseded 2026-12-28 by #67:** the authorized 2014 Chinese text limits
+    fan46 to a kong replacement draw. The following is historical.
     Status: **provisional** — this reads as a genuine rulebook redundancy (or an intentional
     double-award for a specific rare event) rather than a translation artifact, but no
     corroborating source was checked. Revisit if this combination ever looks wrong in practice
@@ -629,13 +633,17 @@ corrected to match. See each item's status.
       ("Combined with... Pung of Terminals or Honors") is correctly implemented.
       `targeted-34` (Lesser Honors) does NOT match — see the next two `ambiguity`/`their_bug`
       findings below, both new.
-    - **New `their_bug` finding**: PyMahjongGB's `calculate_honors_and_knitted_tiles`
+    - **Historical finding, reversed by item #62 (2026-12-26):** PyMahjongGB's `calculate_honors_and_knitted_tiles`
       additionally sets `KNITTED_STRAIGHT` whenever `LESSER_HONORS_AND_KNITTED_TILES` fires AND
       the hand's suited-tile count is exactly 9 (`if (numbered_cnt == 9) { fan_table[
       KNITTED_STRAIGHT] = 1; }`) — i.e. it stacks fan 35 onto ANY 5-honor/9-suit Lesser Honors
       hand, even though that hand has no pair and no extra set at all (the no-pair 14-singles
       shape, not fan 35's shape). Not supported by §3.8.1/App.1 p.34's text (see above) — filed
-      `their_bug` in `validation/allowlist.py`, not implemented.
+      `their_bug` in `validation/allowlist.py`, not implemented at the time. Direct reinspection
+      of Appendix 1 p.34, fan 34's third worked example explicitly lists Knitted Straight
+      together with Lesser Honors and Knitted Tiles for the nine-suited/five-honor shape.
+      That worked example controls this case; the pair-plus-set inference here was too broad.
+      The engine now awards the combination and the obsolete allowlist entry is removed (#62).
     - **New evidence for the already-provisional item #13**: the same `targeted-34` case's win
       circumstance happened to land on a plain last-discard win, and our engine's fan 46 (Out
       with Replacement Tile) fired alongside fan 45 (Last Tile Claim) per item #13's reading —
@@ -3383,7 +3391,8 @@ corrected to match. See each item's status.
     tracked by git, but corrected in place since it's the actual source others might read this
     claim from again); this file had no literal instance of the phrase (Section 3's own commit
     message made the three-vs-five correction but never promoted it into a permanent entry —
-    this item is that promotion). Tracked as an open coverage gap, not fixed here — see `OPEN-WORK.md`.
+    this item is that promotion). The later Coach coverage is recorded in item #63;
+    `shanten.ts` itself still contains the original three-shape API.
 
 60. **Pre-tenpai discard tie-break now weighs pung value — East no longer ranked a better
     discard than North (2026-09-21).** Non-rulebook calibration ruling, same class as #39:
@@ -3471,7 +3480,7 @@ corrected to match. See each item's status.
     (Two Concealed Pungs still applies for 2 of its 4 kongs being concealed). `hints.test.ts`
     gets the parallel fixture for `lockedInFansFromMelds` (3 melded kongs).
 
-    **NOT changed — recorded as open follow-up, not silently assumed away.** `mcr_EN.pdf`
+    **Historical status at item #61; resolved in item #62.** `mcr_EN.pdf`
     p.17 (fan 57's own row) and its p.39 worked example both separately state "One Melded
     Kong and one Concealed Kong are 6 points" for the exact 1-melded+1-concealed (2 total
     kongs) composition — literally 6, not the 1+2=3 you'd get from adding Melded Kong (74,
@@ -3485,30 +3494,280 @@ corrected to match. See each item's status.
     a registry-fixed per-fan point value — this composition doesn't fit the current 81-fan
     architecture without a design decision (e.g. a points-override affordance on `FanMatch`,
     or accepting the 3-point additive reading as the project's own ruling despite the literal
-    text). Left unimplemented pending a maintainer decision — see `Open follow-up work` below.
+    text). It was left unimplemented in that session; item #62 documents the later
+    rulebook-grounded implementation and its point-value representation.
+
+62. **Scoring and ready-hand audit for the Red Dragon examples (2026-12-26).**
+    The rulebook is `docs/rules/mcr_EN.pdf`; PyMahjongGB was used only as a diagnostic.
+    Permanent fixtures: `scoring/ready-hand-regressions.test.ts`,
+    `scoring/mixed-kongs-rule.test.ts`, `scoring-coach-parity.test.ts`,
+    `ready-hand.test.ts`. No Practice scoring gate was changed.
+
+    - **Mixed kongs:** §3.8.1 p.17 fan 57's row and Appendix 1 p.39's worked
+      example both state that one melded and one concealed kong score **6** together.
+      The old 74+67 sum gave 3. A `mixedKongs` variant of fan 57 now carries the
+      six-point value; 74 and 67 are excluded for that same pair. The 81-ID registry
+      remains intact, and UI and validation use the variant's displayed name and
+      points. PyMahjongGB names the same combination but gives 5, so its point-only
+      difference is reported with this citation rather than silently normalized.
+    - **Knitted hands:** Appendix 1 p.34 fan 35 example 2 lists All Chows with a
+      Knitted Straight, ordinary chow and suited pair. A blanket four-set guard
+      incorrectly denied it. The detector now requires that actual remainder;
+      pung, honor-pair and no-remainder controls remain negative. Appendix 1 p.34
+      fan 34 example 3 explicitly combines Lesser Honors and Knitted Tiles with
+      Knitted Straight when the nine suit singles form the knitted pattern.
+      This corrects item #20's overbroad shape inference. Fan 63 absorbs No Honors.
+    - **Robbing a kong:** §3.7.2(3)(2) p.13 calls it a discard win. Whole-hand
+      Concealed Hand/Melded Hand tests now follow that method, independently of
+      whether the tile completes an individual pung. Decision #11 remains
+      provisional: §3.4.10 p.6 and fans 12/33/66 worked examples pp.27/33/40
+      do not state whether a pung completed by the winning discard counts as
+      concealed. The current ruling stays in place. Fixture F is 9/10 versus
+      PyMahjongGB's 7/10; the difference can change whether Hu is legal.
+    - **Preview and adjudication:** The ready-hand path checks all 34 tile types,
+      scores ordinary discard and self-draw scenarios through `scoreHand`, and
+      counts physical copies visible to the player. The A–H parity fixture
+      compares each preview with `legalMoves`, `applyMove`, and post-win fan
+      multisets. `derive-context.ts` now deduplicates public tile IDs when
+      checking Last Tile, so a legacy river reference to a claimed meld tile
+      cannot erase that four-point fan; the regression failed 6/7 before the
+      fix and passes 10/11 after it. Flower points remain outside the
+      eight-point gate (§3.11.6.6 p.22). The same 1,200 seeded cases had 44 changed scores, eight crossings
+      into legal range, 80/81 fans covered (flower excluded), and zero new
+      unclassified seeds; the unchanged 17 residuals are documented in the
+      verification report.
+
+63. **Phase 2 pre-tenpai Coach covers all five winning structures (2026-12-26).**
+    The official `mcr_EN.pdf` §3.7.2.2 p.13 permits four ordinary sets and a
+    pair, Seven Pairs, Thirteen Orphans, and fourteen singles for Lesser/Greater
+    Honors and Knitted Tiles. Appendix 1 fans 20/34/35 (pp.29/34) establishes
+    the knitted families, with fan 35's knitted straight plus a remainder as
+    already resolved in items #20/#62. No new fan or exclusion rule is inferred
+    from this strategic policy.
+
+    The Coach now enumerates completed hands across those five structures,
+    checks physical availability from the player's own tiles and public
+    evidence, and scores a bounded set of actual completed examples through
+    `scoreHand`. The existing `analyzeReadyHand` immediate qualifying advice
+    takes priority; Practice retains its four-sets-and-pair teaching path.
+    The full target/scoring experiment was reviewed, but its inaccurate
+    single-search adaptive shortcut and multi-second depth-four/five scoring
+    were not merged. Target generation alone was adapted with separate shape
+    labels; ordinary special-shape distance is exhaustive, scoring is limited
+    to forty targets within five incoming tiles, and the UI runs the work in
+    an offline Web Worker. Bounded scoring is described as examples, never a
+    guaranteed score or proof that a farther route is impossible.
+
+    The North-seat regression has exactly 21 five-tile Honors/Knitted target
+    hands; all 21 score at least eight in an ordinary modeled scenario. Both
+    2 Characters and 6 Bamboo preserve all 21. 6 Bamboo additionally keeps
+    the nearer Standard structure (7 versus 8 incoming tiles) and the
+    Thirteen Orphans route; the general route comparator chooses it. See
+    `docs/verification/pre-tenpai-phase2-2026-12-26.md` for the corpus,
+    performance, and unresolved validation limits.
+
+64. **Engine-wide scored-plan audit and physical set usage (2026-12-27).**
+    `mcr_EN.pdf` §3.9.1(5), p.19 (Non-Separation, Non-Identical and
+    Account-Once), Appendix1 Mixed Straight p.36 example2 and Concealed Hand
+    p.40 require tracking actual sets. Aggregated fan-name exclusions alone
+    awarded both extra bonuses using the same fourth chow in the supplied
+    Mixed Straight hand (14/16 instead of13/15), and existence-only counting
+    missed independent Short Straight units. `scoring/set-usage.ts` enumerates
+    legal physical-set combinations within each scored decomposition and
+    retains the highest legal result. Independent set bonuses remain allowed;
+    three overbroad global pairs were removed with citation/test guards.
+    Permanent regression fixtures precede the fix in `set-usage.test.ts`.
+    The72-case targeted independent comparison has zero points or fan
+    mismatches. The1200-case before/after comparison exercises80 non-flower
+    fans with no new mismatches;17 pre-existing unclassified cases remain.
+
+    Pre-tenpai planning now derives common scoring ideas from actual fan
+    combinations, shares scored targets across discards, balances coverage,
+    fully scores affordable families and refines unresolved comparisons.
+    Counts of generated examples no longer decide discard ranking. Known
+    public last-copy evidence includes the proposed discard; cache context
+    distinguishes that fact from a hypothetical event. The ordinary ready
+    and legal-Hu paths retain priority. See the engine-wide verification
+    report and runnable seeded audit for evidence and limits.
+
+65. **Hand Coach Phase 3: bounded coverage and plan-method attribution (2026-12-27).**
+    This changes search scheduling and explanations, not fan definitions,
+    exclusions, scoring totals or legal-win rules. Estimate distinct final-tile
+    and method work before deciding whether a reachable family can be fully
+    scored. Larger but inexpensive families now complete within a fixed
+    scenario-work estimate; expensive families retain the
+    40-target first pass and at most24 focused refinement targets. Refinement
+    balances shapes and tile-distribution profiles among close contenders.
+    Higher-budget diagnostics retain production evidence before adding work.
+
+    Plan-specific method support now requires the same awarded combination.
+    A finish qualifying through Melded Hand on a discard and another pattern
+    on self-draw must not advertise both methods as support for Melded Hand.
+    Both actual scores remain visible. Permanent engine/UI regressions cover
+    this distinction. Immutable knitted templates are reused, with distances
+    and returned count objects recalculated per hand.
+
+    The generated scoring audit exercises all81 fans, including flowers in
+    settlement separately; baseline equality covers4800 scoring scenarios.
+    This is coverage and preservation evidence, not exhaustive correctness
+    of all combinations. See [Phase3 verification](../verification/phase3-report.md)
+    for paired coverage, performance, diverse-hand checks and remaining gaps.
+    Phase4 remains paused for review.
+
+66. **Hand Coach Phase 4: shared scoring work and bounded refinement (2026-12-27).**
+    Owner authorized Phase4 following the Phase3 report. Profiling identified the
+    same34-type wait uniqueness scan repeated for fans77/78/79. Their existing
+    rulebook condition (§3.8.1 / Appendix1, each fan's "not valid if waiting
+    for more than one tile") permits one shared scan and returning as soon
+    as a second completing type is found. This is an equivalent computation,
+    not a new rule interpretation. Individual detectors, fan ordering and
+    highest-score/decomposition tie behavior remain. The new equivalence
+    regression includes physical instance0 and reuses mutable test contexts
+    to protect against stale caches.4800 scoring scenarios match the frozen
+    Phase3 scorer, all81 paths run including flower settlement, and the
+    independent1200-hand comparison retains exactly the prior discrepancies.
+
+    Complete searches skip unused preliminary plan construction. Partial
+    refinement uses distance/copy evidence without building unused plan cards;
+    fan identities are reused only within a call. Measured scoring savings
+    allow unresolved comparisons to retain their40+24 evidence and add
+    balanced targets within an estimated2048 scenario-work allowance and
+    a160-target partial cap. The larger diagnostics retain that evidence.
+    The saved925839 late position now agrees with its larger comparison;
+    this does not eliminate bounded-search uncertainty on other hands.
+
+    Additional held-out seeds found two recommendation early-stopping cases:
+    a clear scored five-tile leader suppressed refinement while unscored
+    four-tile structures remained. Both were permanent failing fixtures
+    before the general trigger was fixed. Unverified closer structures now
+    trigger and receive refinement priority; remaining gaps explicitly mark
+    Advice as uncertain. The repeatable audit now fails on missed closer
+    qualifying finishes as well as invalid evidence, rather than only
+    printing those quality failures in its summary.
+
+    [Phase4 report](../verification/phase4-report.md) is the current source
+    for release audits, timing, browser profiling and remaining limitations.
+    No scores, discard choices or plan names are selected by fixture identity.
+
+67. **Beta scoring clarification and release preparation (2026-12-28).**
+
+    The owner explicitly authorized the [2014 CEJ rulebook](https://ooyamaneko.net/download/mahjong/mcr/MCR_20141120_CEJ.pdf),
+    particularly its Chinese text and worked examples, for this review. The
+    2006 rulebook remains the base; this is a limited documented clarification,
+    not a wholesale edition migration or adoption of calculator conventions.
+    Page references below are **printed pages**; add12 for the PDF page.
+    The relevant diagrams were rendered and inspected, not inferred solely
+    from extracted text or agreement with PyMahjongGB.
+
+    - **#11 resolved:** 2014 App.1 fan12 pp76–77 shows a discard completing
+      the **pair**, or a self-draw completing the fourth pung. Fan33 p91
+      shows a discard completing a **fourth pung**, and explicitly combines
+      Three Concealed Pungs with Concealed Hand. Thus a discard/robbed-kong
+      completion does not conceal that individual pung. Whole-hand declared
+      exposure remains a separate test. The shared concealed-pung counter
+      applies to fans12/33/66, without changing tile/meld identities. If the
+      winning copy can instead complete a chow, pair or knitted block in a
+      legal parse, Freedom to Choose the Highest Points still applies.
+    - **#13 resolved:** 2014 §3.8.1 and App.1 fan46 p100, Chinese text
+      referring to a tile supplemented when declaring a kong, has no
+      last-discard clause. Fan45 p99 covers the last discard separately.
+      A flower followed by its replacement after konging does not earn46;
+      the draw can still earn ordinary Self-Drawn. Both prospective legality
+      and post-win derivation use the same corrected event interpretation.
+    - **Nine Gates:** p71 explicitly excludes terminal-pung points. Its
+      obligatory single suit also implies No Honors under §3.9.1.5 Non-Repeat,
+      just as Full Flush does. Add `[4,76]`; retain Fully Concealed Hand on
+      self-draw. This resolves the old targeted-4 residual without copying
+      the independent calculator's extra terminal-pung point.
+    - **All Terminals:** p74 explicitly adds **Double Pung twice** in its
+      example. Retain our physical-set counting; the independent calculator's
+      suppression is not grounds for removing these points.
+    - Removing the broad concealment ambiguity classification exposed two
+      more redundant combinations: **Four Kongs implies All Pungs** (fan5
+      pp71–72 and fan49 definition, four pung-or-kong sets); **Two Concealed
+      Kongs implies Two Concealed Pungs** (fans48/66 Chinese definitions,
+      concealed pungs include concealed kongs). Apply Non-Repeat with
+      `[5,49]` and `[48,66]`. Three Kongs does not imply All Pungs; two
+      concealed kongs do not imply Three Concealed Pungs. Keep those
+      combinations possible. Fan48 remains eight points, as p100 confirms.
+    - New scoring seeds exposed **Big Three Winds suppressing an independent
+      terminal pung**. Fan38 pp94–95 requires only three wind pungs; fan73
+      (2006 App.1 p41) awards each qualifying terminal/wind pung. Non-Repeat
+      suppresses the three implied wind units, not the unrelated fourth set.
+      Replace whole-fan `[38,73]` with per-set suppression, following the
+      already-correct Seat/Prevalent Wind approach. The rendered p95 examples
+      corroborate suppression of the wind units; they do **not** themselves
+      depict this fourth-terminal-pung case. A failing fixture preceded the
+      correction.
+
+    Permanent tests in `beta-release-rules.test.ts` cover all23 prior false
+    eight-point qualifications, legal move rejection at the threshold,
+    discard/self-draw/robbed-kong distinctions, alternate tile allocations,
+    replacement events and the additional exclusion fixes. Older provisional
+    score assertions were updated with citations while retaining their
+    score/legality/UI protections. The threshold fixture F now scores7 on
+    discard,10 on self-draw and15 when robbing a kong, rather than9/10/17.
+
+    All17 old unexplained comparisons are individually retained in the beta
+    evidence. Fifteen are equal-point legal winning-tile allocations; two
+    of those first required the fan46 correction. Nine Gates and All
+    Terminals retain specific, cited independent-calculator differences.
+    The classifier now checks complete point deltas, known fan transformations
+    and actual alternative decompositions/winning-tile allocations; equal
+    totals alone and broad fan-name families cannot hide unknown differences.
+    The fresh sample also verifies Greater/Lesser Honors and Knitted Tiles may add
+    Fully Concealed Hand: fans20/34's Chinese/English table explicitly says so.
+
+    Current results and reproduction commands are in
+    [Beta readiness](../verification/Beta-Readiness-Report.md). Positive paths
+    for all81 fans and generated comparisons are evidence, not exhaustive
+    proof of all combinations. Future kong forecasting and win-rate strategy
+    remain deferred.
 
 ## Open follow-up work
 
-- **Melded Kong + Concealed Kong (1 of each, 2 kongs total) — `mcr_EN.pdf` states 6 points;
-  engine scores 3 (item #61, 2026-09-21).** `mcr_EN.pdf` p.17/p.39 both explicitly state this
-  exact composition is worth 6 points; the engine currently scores it as plain additive
-  Melded Kong (74, 1pt) + Concealed Kong (67, 2pts) = 3, matching a leading reference
-  implementation's own DEFAULT (non-strict) behavior but not the rulebook's literal text. No
-  existing fanId can represent a flat "6" under the current `FanMatch`/`FAN_REGISTRY`
-  architecture (fan 57 is fixed at 4pts/match; `count` only multiplies a registry-fixed
-  per-fan value) — implementing it needs a maintainer decision on how to represent it (e.g. a
-  points-override affordance on `FanMatch`) before writing code, not a unilateral pick. See
-  item #61's own "NOT changed" note for the full citation and reasoning.
-- **TOP POST-TRIAL COACH ITEM (item #59, 2026-09-08): add shanten for Knitted Straight and
-  Honors and Knitted Tiles.** `shanten.ts` supports only 3 of the 5 shapes `win-detection.ts`/
-  `score-hand.ts` can already win-detect and score — Hand Plan silently has nothing to say
-  about distance for a hand genuinely working toward either knitted shape, even though a
-  completed one scores correctly today. Deliberately NOT started now (explicit instruction) —
-  do not add knitted shanten before the trial. Likely cheaper to port than derive:
-  `ChineseOfficialMahjongHelper`'s `mahjong-algorithm/shanten.h` reportedly implements shanten
-  for both shapes already, license reportedly MIT — **verify the license and the actual
-  algorithm before porting or citing it further**, per this project's own "verify before
-  vendoring" discipline; this note only records where to look first, not a confirmed source.
+- **Engine-wide audit limits (items #64/#65/#66).** The five-incoming-tile horizon
+  and partial target scoring still leave unknown plans; higher-budget
+  disagreements are diagnostic rather than proof of optimal play. Retain
+  saved public-position cases and expand separate evaluation seeds before
+  claims about gameplay win rates. ~~The17 existing unclassified scorer
+  cross-check cases are not resolved by this work.~~ Resolved by #67's
+  rulebook review and verified tie classification. Performance measurements
+  are from desktop hardware and browser emulation, not a physical iPad.
+  Authoritative current results: [Phase4 report](../verification/phase4-report.md);
+  [earlier engine-wide report](../verification/engine-wide-coach-report.md) retains
+  the prior baseline. All81 positive paths are exercised, but exhaustive
+  exclusions/overlaps and future-kong planning are not proved by that coverage.
+  The inexpensive-family work estimate is not a hardware deadline; physical
+  iPad latency and gameplay-strength trials remain required before stronger
+  performance or optimal-play claims. Desktop WebKit's Phase3 run measured
+  6–7.5s responses and timer gaps up to450ms. Phase4 profiles and reduces
+  scoring latency; the remaining WebKit board-presentation pause still
+  needs physical-device paint/input validation. Additional search coverage
+  remains bounded, not a universal optimal-play or scoring-correctness proof.
+
+- ~~**Melded Kong + Concealed Kong (1 of each, 2 kongs total) scored 3 against the
+  rulebook's 6.**~~ Closed 2026-12-26 by item #62's cited fan variant and regression.
+- ~~**Discard-completed pung concealment (item #11) remains provisional.**~~
+  Resolved 2026-12-28 by #67's authorized 2014 worked examples. Historical:
+  The
+  official text and worked examples checked in item #62 do not settle whether
+  the winning discard exposes that particular pung. Fixture F and the 8-point
+  consequence remain pinned under the current ruling; revisit only with new
+  official-rulebook evidence.
+- ~~**Coach lacked knitted distances (item #59).**~~ Closed for Full MCR Coach
+  by item #63's five-structure analyzer. The general `shanten.ts` API and bots
+  still use three structures; bringing the strategic core into bot policy
+  needs outcome and latency validation before changing live opponent behavior.
+- **Phase 2 bounded-search limitations (item #63, updated by #64/#65).**
+  ~~Only forty completed targets are fan-scored per hint~~ — superseded by
+  affordable complete evaluation and focused bounded refinement. The
+  five-incoming-tile horizon remains; absence of a
+  verified example is not evidence that no legal finish exists. Standard,
+  Seven Pairs and Thirteen Orphans distances beyond that horizon use existing
+  structural shanten and may not account for exhausted combinations. Run
+  gameplay-outcome trials and broaden fan-score coverage before calling this
+  policy generally stronger than the previous bot/Coach ranking.
 - **Hand Coach v1's own trial-scoped remaining work (item #58, 2026-09-06):**
   - *Deferred, per explicit instruction, not forgotten:* broad scorer fuzzing beyond
     `tenpai-completions.test.ts`'s targeted fixtures, and extending full-context completion
@@ -3614,15 +3873,22 @@ corrected to match. See each item's status.
 - ~~Re-triage the unclassified residual against the current run~~ — **done, item #34: 5 more bugs
   found and fixed ([25,36], [27,37], [29,70], the PureShiftedPungs/Chows exact-count bug and its
   [15,24]/[16,30] follow-on), 15 of 23 confirmed benign ties, 3 genuinely still open (below).**
-- **`classify_mismatch`'s `FULLY_CONCEALED_COMBINES_SHAPE_NAMES` check (item #32's their_bug) is
-  a strict all-or-nothing pre-check, not a peelable pattern like the rest of `ALL_PATTERNS`** —
+- ~~**`classify_mismatch`'s `FULLY_CONCEALED_COMBINES_SHAPE_NAMES` check (item #32's their_bug) is
+  a strict all-or-nothing pre-check**~~ — closed by #67's point-checked
+  composable classifier and negative tests, 2026-12-28. Historical:
+  It was a strict pre-check, not a peelable pattern like the rest of `ALL_PATTERNS` —
   found during item #34's re-triage: `targeted-4-nine-gates` and `targeted-8-all-terminals` both
   have this already-known cause as PART of their diff, but it doesn't get peeled off because
   something else is also present, so the whole hand falls through to unclassified instead of
   showing as "already explained + genuinely new residual." Low risk, well-scoped fix (make it a
   peelable entry with the same shape-name gate, not a strict subset check) — deliberately not
   done in item #34's pass to keep that session's own scope bounded.
-- **Two genuinely open rules questions from item #34(d), not yet resolved:**
+- ~~**Two genuinely open rules questions from item #34(d), not yet resolved:**~~
+  Both rules questions resolved by #67, 2026-12-28 (Nine Gates excludes
+  No Honors; All Terminals explicitly permits Double Pung twice).
+  The separate legacy generator-artifact seed below remains a low-priority
+  reproducibility question, not an unexplained result in current audits.
+  Historical questions:
   - Does Nine Gates (4) structurally exclude No Honors (76) (missing `[4,76]`, matching the
     many other `[X,76]` entries)? And separately: does PyMahjongGB stack regular per-unit fans
     (like Pung of Terminals or Honors) onto a special-shape hand from an alternate standard
@@ -3654,8 +3920,10 @@ corrected to match. See each item's status.
   examples is a substantially larger task, tracked here rather than folded into M5.
 - Phase 10's 2000-seed self-play regression question (item #18's "State of play" note) — still
   parked; see item #33's own session for whether it was picked up as time-permitting work.
-- **Short Straight (71) and Two Terminal Chows (72) are existence checks, so a hand containing
-  TWO disjoint qualifying pairs of chows scores 1 where the rules give 2** (found 2026-08-09,
+- ~~**Short Straight (71) and Two Terminal Chows (72) are existence checks, so a hand containing
+  TWO disjoint qualifying pairs of chows scores 1 where the rules give 2**~~ — closed
+  2026-12-27 by item #64's physical-set allocation and permanent regressions.
+  Historical finding (2026-08-09,
   same review as item #36; deliberately not fixed in that pass to keep its scope to the
   instance-0 bug). Both detectors in `fans-1.ts` `return [{ fanId, count: 1 }]` on the first
   match, with the trade-off stated in fan 71's own comment ("counting disjoint pairs would need

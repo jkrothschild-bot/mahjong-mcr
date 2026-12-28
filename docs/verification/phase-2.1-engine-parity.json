@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-27",
+  "purpose": "Phase 2.1 additive metadata preserves every original Phase 2 analysis field across the 30-position corpus",
+  "positions": 30,
+  "unchanged": 30,
+  "verdict": "PASS",
+  "baselineSha256": "1c0504028ead21601ca427f02766c5ef35c3b22ca2dde03534f03975755270e4",
+  "afterOriginalFieldsSha256": "1c0504028ead21601ca427f02766c5ef35c3b22ca2dde03534f03975755270e4",
+  "excludedAdditiveFields": [
+    "scoredExamples",
+    "generationBounded"
+  ],
+  "checks": [
+    {
+      "key": "seed-73001",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73038",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73075",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73112",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73149",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73186",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73223",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73260",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73297",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73334",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73371",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73408",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73445",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73482",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73519",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73556",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73593",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73630",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73667",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73704",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73741",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73778",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73815",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73852",
+      "unchanged": true
+    },
+    {
+      "key": "seed-73889",
+      "unchanged": true
+    },
+    {
+      "key": "phase1-A",
+      "unchanged": true
+    },
+    {
+      "key": "phase1-B",
+      "unchanged": true
+    },
+    {
+      "key": "phase1-C",
+      "unchanged": true
+    },
+    {
+      "key": "phase1-D",
+      "unchanged": true
+    },
+    {
+      "key": "phase2-north-knitted",
+      "unchanged": true
+    }
+  ]
+}

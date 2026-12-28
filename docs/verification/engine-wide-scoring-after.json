@@ -1,0 +1,307 @@
+{
+  "total": 1200,
+  "pointsMismatches": 319,
+  "fanMismatches": 305,
+  "theirBug": 136,
+  "ambiguity": 179,
+  "ourBug": 0,
+  "ourBugBreakdown": {},
+  "unclassified": 17,
+  "fansCovered": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+  ],
+  "fansUncovered": [
+    81
+  ],
+  "unclassifiedDetail": [
+    {
+      "seed": 20260809,
+      "label": "targeted-4-nine-gates",
+      "ours": 95,
+      "pmgb": 92,
+      "oursOnly": {
+        "Fully Concealed Hand": 1,
+        "No Honors": 1
+      },
+      "pmgbOnly": {
+        "Pung of Terminals or Honors": 1,
+        "Self-Drawn": 1
+      }
+    },
+    {
+      "seed": 20260811,
+      "label": "targeted-8-all-terminals",
+      "ours": 136,
+      "pmgb": 129,
+      "oursOnly": {
+        "Fully Concealed Hand": 1,
+        "Double Pung": 2
+      },
+      "pmgbOnly": {
+        "Self-Drawn": 1
+      }
+    },
+    {
+      "seed": 20260828,
+      "label": "targeted-27-lower-tiles",
+      "ours": 38,
+      "pmgb": 38,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 1986099427,
+      "label": "standard",
+      "ours": 6,
+      "pmgb": 6,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 2802594133,
+      "label": "standard",
+      "ours": 6,
+      "pmgb": 6,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 907692897,
+      "label": "standard",
+      "ours": 5,
+      "pmgb": 5,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 3998956487,
+      "label": "standard",
+      "ours": 8,
+      "pmgb": 8,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 3062970049,
+      "label": "standard",
+      "ours": 7,
+      "pmgb": 7,
+      "oursOnly": {
+        "Closed Wait": 1
+      },
+      "pmgbOnly": {
+        "Edge Wait": 1
+      }
+    },
+    {
+      "seed": 1589741832,
+      "label": "standard",
+      "ours": 23,
+      "pmgb": 15,
+      "oursOnly": {
+        "Out with Replacement Tile": 1,
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 715732060,
+      "label": "standard",
+      "ours": 6,
+      "pmgb": 6,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 768779158,
+      "label": "standard",
+      "ours": 42,
+      "pmgb": 34,
+      "oursOnly": {
+        "Out with Replacement Tile": 1,
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 3195979638,
+      "label": "standard",
+      "ours": 3,
+      "pmgb": 3,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 3799517845,
+      "label": "standard",
+      "ours": 3,
+      "pmgb": 3,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 3513650395,
+      "label": "standard",
+      "ours": 6,
+      "pmgb": 6,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Edge Wait": 1
+      }
+    },
+    {
+      "seed": 3245711108,
+      "label": "standard",
+      "ours": 4,
+      "pmgb": 4,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 395153494,
+      "label": "standard",
+      "ours": 7,
+      "pmgb": 7,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    },
+    {
+      "seed": 2361530070,
+      "label": "standard",
+      "ours": 4,
+      "pmgb": 4,
+      "oursOnly": {
+        "Single Wait": 1
+      },
+      "pmgbOnly": {
+        "Closed Wait": 1
+      }
+    }
+  ],
+  "ourBugDetail": []
+}

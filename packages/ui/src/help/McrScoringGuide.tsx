@@ -41,7 +41,7 @@ function PageOne() {
 function PageTwo() {
   const triple = MCR_SCORING_EXAMPLES.mixedTripleChow
   const straight = MCR_SCORING_EXAMPLES.mixedStraight
-  return <div className="grid gap-3 lg:grid-cols-2"><PatternCard name={fan(41).name} fanId={41} explanation="Make the same Chow in all three suits."><GroupRow groups={triple.groups.slice(0, 3)} label="Mixed Triple Chow pattern: 2 3 4 in Bamboo, Characters and Dots" /><p className="mt-2 text-center text-sm font-semibold text-emerald-800">The same number sequence repeats in every suit.</p></PatternCard><PatternCard name={fan(39).name} fanId={39} explanation="Make 1–9 using three Chows, with each Chow in a different suit."><GroupRow groups={straight.groups.slice(0, 3)} label="Mixed Straight pattern: 1 2 3 Bamboo, 4 5 6 Characters, 7 8 9 Dots" /><p className="mt-2 text-center text-sm text-stone-600">The suits can be arranged differently; together the Chows must make 1 through 9.</p></PatternCard></div>
+  return <div className="space-y-3"><p>These are just a few common examples. In MCR, many different fan combinations can add up to the 8-point minimum.</p><div className="grid gap-3 lg:grid-cols-2"><PatternCard name={fan(41).name} fanId={41} explanation="Make the same Chow in all three suits. This pattern reaches the 8-point minimum on its own."><GroupRow groups={triple.groups.slice(0, 3)} label="Mixed Triple Chow pattern: 2 3 4 in Bamboo, Characters and Dots" /><p className="mt-2 text-center text-sm font-semibold text-emerald-800">The same number sequence repeats in every suit.</p></PatternCard><PatternCard name={fan(39).name} fanId={39} explanation="Make 1–9 using three Chows, with each Chow in a different suit. This pattern reaches the 8-point minimum on its own."><GroupRow groups={straight.groups.slice(0, 3)} label="Mixed Straight pattern: 1 2 3 Bamboo, 4 5 6 Characters, 7 8 9 Dots" /><p className="mt-2 text-center text-sm text-stone-600">The suits can be arranged differently; together the Chows must make 1 through 9.</p></PatternCard></div></div>
 }
 
 function PageThree() {
@@ -73,7 +73,7 @@ function PageFive({ onShowHint, onViewAllPatterns, onOpenCheatSheet }: Pick<McrS
 
 const PAGES = [
   { title: 'Getting to 8 Points', render: () => <PageOne /> },
-  { title: 'Patterns That Get You to 8', render: () => <PageTwo /> },
+  { title: 'Examples of Patterns That Can Get You to 8', render: () => <PageTwo /> },
   { title: 'Get Close With 6 Points', render: () => <PageThree /> },
   { title: 'Add Smaller Points', render: () => <PageFour /> },
 ] as const

@@ -233,14 +233,24 @@ The guide answers: *"I know how to make a Mahjong hand. How do I start getting t
 
 Every learning stage is **optional**. Experienced players can go straight to Full
 MCR; beginners can follow the recommended order and revisit any earlier stage.
-Tutorial, first Practice win, and viewing the final MCR Scoring Basics page are
-lightweight completion milestones, not locks or course requirements.
+Tutorial, the first completed Practice hand (win or draw, whoever wins), and
+viewing the final MCR Scoring Basics page are lightweight completion milestones,
+not locks or course requirements. Leaving a Practice hand early does not complete
+that milestone.
 
 A Practice hand scoring 8 or more is a natural teaching moment:
 
 > "This hand would also have qualified in full MCR."
 
-The game may then offer **Try Full MCR** or **Keep Practising**.
+Practice results offer **Continue Learning** (the existing three-card Learning
+Path) and **Practice Another Hand**. The in-game Learning Path control also returns
+to that hub while preserving the current game. After Practice is completed, its
+card remains available as **Practice Again**, and Learn MCR Scoring is recommended
+until that stage is complete. Full MCR remains available throughout.
+
+The Learning Path is addressable at `/play?learning=path`; closing the standalone
+scoring guide returns there. Progress uses the existing local/cloud learning
+timestamps, with no separate storage or forced unlocking.
 
 > Do not introduce XP, levels, or forced unlocking unless specifically requested.
 
@@ -287,7 +297,7 @@ Re-verify rather than trusting this table if it is stale.
 | Practice win = four groups + a pair only | **Implemented correctly.** `hasWinningStructure()` uses `decomposeHand()` in Practice vs `isWinningHand()` in MCR — and `isWinningHand` is the one that also accepts Seven Pairs / Thirteen Orphans / Honors-and-Knitted / knitted straights. The exclusion falls out of that split. |
 | Practice waives the 8-point minimum | **Implemented.** `canDeclareWin()` short-circuits `wouldMeetMinimumToWin` in Practice. |
 | Informational MCR score on a Practice win | **Implemented.** `ScoreScreen.tsx` shows "You completed four groups and a pair… scores N points under MCR", with the ≥8 "would also qualify" variant. |
-| Try Full MCR / Keep Practising | **Implemented** in `ScoreScreen.tsx`. |
+| Practice results → Learning Path / another hand | **Implemented.** Continue Learning returns to the existing three-card hub; Practice Another Hand stays in Practice. Practice completion uses the shared timestamp after any finished hand, never an early exit. |
 | Hint differs by mode | **Implemented.** `computeBestMoveHint(hand, context, rulesMode)` branches on Practice. |
 | MCR Scoring Basics hidden in Practice | **Implemented.** Full MCR Help and the standalone Learning Mode entry reuse `McrScoringGuide`; Practice Help omits it. |
 | Four-stage optional learning journey | **Implemented.** The Learning Mode page presents Learn Mahjong, Practice Mahjong, Learn MCR Scoring, and Play MCR without gating. |

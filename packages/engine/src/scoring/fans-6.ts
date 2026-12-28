@@ -118,7 +118,8 @@ function detectMeldedHand(ctx: HandContext): FanMatch[] {
   if (ctx.decomposition.sets.length !== 0) return []
   if (ctx.melds.length !== 4) return []
   if (!ctx.melds.every((m) => m.exposure === 'exposed')) return []
-  if (ctx.winMethod !== 'discard') return []
+  // §3.7.2(3)(2), p.13: Robbing the Kong is also a win by discard.
+  if (ctx.winMethod !== 'discard' && ctx.winMethod !== 'robKong') return []
   return [{ fanId: 53, count: 1 }]
 }
 

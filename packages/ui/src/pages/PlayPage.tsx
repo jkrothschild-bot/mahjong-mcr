@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader.js'
 import { SiteFooter } from '../components/SiteFooter.js'
 import { loadPreferredAssistance, storeCurrentGameConfig } from '../app/gameConfigStorage.js'
@@ -17,6 +17,12 @@ import { milestoneCompleted } from '../learning/learningProgress.js'
 
 export function PlayPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const learningView = searchParams.get('learning')
+  const guideOpen = learningView === 'tutorial' || learningView === 'path'
+  const scoringGuideOpen = learningView === 'scoring'
+  const setGuideOpen = (open: boolean) => setSearchParams(open ? { learning: 'tutorial' } : {}, { replace: !open })
+  const setScoringGuideOpen = (open: boolean) => setSearchParams({ learning: open ? 'scoring' : 'path' }, { replace: !open })
   const auth = useAuth()
   const analytics = useAnalytics()
   const { progress, complete } = useLearningProgress()
@@ -25,8 +31,6 @@ export function PlayPage() {
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
   const [learningChoice, setLearningChoice] = useState(false)
-  const [guideOpen, setGuideOpen] = useState(false)
-  const [scoringGuideOpen, setScoringGuideOpen] = useState(false)
   const [pendingRulesMode, setPendingRulesMode] = useState<'mcr' | 'practice'>('mcr')
   const launch = (rules: 'mcr' | 'practice') => {
     const config: GameConfig = { variant: 'mcr', rules, mode: 'solo', assistance }
@@ -47,13 +51,13 @@ export function PlayPage() {
     void startGame()
   }
   const finishGuideAndStart = (rules: 'mcr' | 'practice' = 'mcr') => {
-    complete('tutorial')
-    setGuideOpen(false)
+    if (learningView === 'tutorial') complete('tutorial')
+    setSearchParams({ learning: 'path' }, { replace: true })
     void startGame(rules)
   }
   const finishGuideAndLearnScoring = () => {
-    complete('tutorial')
-    setGuideOpen(false)
+    if (learningView === 'tutorial') complete('tutorial')
+    setSearchParams({ learning: 'path' }, { replace: true })
     setScoringGuideOpen(true)
   }
   const replaceAndStart = async () => {
@@ -71,7 +75,7 @@ export function PlayPage() {
   }
   return (
     <>
-    <div className="flex min-h-svh flex-col bg-[#fbfaf5] text-stone-900"><AppHeader />
+    <div aria-hidden={(guideOpen && !confirmNewGame) || scoringGuideOpen || undefined} className="flex min-h-svh flex-col bg-[#fbfaf5] text-stone-900"><AppHeader />
       <main className={`mx-auto flex w-full flex-1 flex-col justify-center px-5 py-12 sm:px-8 ${learningChoice ? 'max-w-7xl' : 'max-w-4xl'}`}>
         {learningChoice ? <>
         <p className="text-center text-sm font-bold uppercase tracking-[0.2em] text-emerald-800">Learning Mode</p>
@@ -95,7 +99,7 @@ export function PlayPage() {
         <button type="button" onClick={continueFromModeChoice} className="mx-auto mt-8 min-h-12 min-w-48 rounded-xl bg-amber-400 px-7 py-3 font-bold text-emerald-950 shadow-lg shadow-amber-700/15 hover:bg-amber-300">{assistance === 'learning' ? 'Start Learning Game' : 'Start Game'}</button>
         </>}
       </main><SiteFooter /><StartNewGameDialog open={confirmNewGame} busy={starting} error={startError} onConfirm={() => void replaceAndStart()} onCancel={() => { setConfirmNewGame(false); setStartError(null) }} /></div>
-      {guideOpen && <BeginnerGuide finishLabel="Start Playing and Learn the Game" onFinish={() => finishGuideAndStart('mcr')} onStartPractice={() => finishGuideAndStart('practice')} onLearnScoring={finishGuideAndLearnScoring} onStartMcr={() => finishGuideAndStart('mcr')} onClose={() => setGuideOpen(false)} />}
+      {guideOpen && !confirmNewGame && <BeginnerGuide key={learningView} startAtLearningPath={learningView === 'path'} practiceCompleted={milestoneCompleted(progress, 'practice')} scoringCompleted={milestoneCompleted(progress, 'scoringBasics')} finishLabel="Start Playing and Learn the Game" onFinish={() => finishGuideAndStart('mcr')} onStartPractice={() => finishGuideAndStart('practice')} onLearnScoring={finishGuideAndLearnScoring} onStartMcr={() => finishGuideAndStart('mcr')} onClose={() => setGuideOpen(false)} />}
       {scoringGuideOpen && <McrScoringGuide onBack={() => setScoringGuideOpen(false)} onClose={() => setScoringGuideOpen(false)} onFinalPageViewed={() => complete('scoringBasics')} />}
     </>
   )

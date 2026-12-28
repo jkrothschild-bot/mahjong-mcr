@@ -1,0 +1,354 @@
+{
+  "originalResiduals": [
+    {
+      "seed": 20260809,
+      "label": "targeted-4-nine-gates",
+      "before": 95,
+      "independent": 92,
+      "after": 94,
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table; decision #67: Nine Gates exclusions, 2014 App.1 p.71 and Non-Repeat",
+      "ours": 94,
+      "pmgb": 92
+    },
+    {
+      "seed": 20260811,
+      "label": "targeted-8-all-terminals",
+      "before": 136,
+      "independent": 129,
+      "after": 136,
+      "category": "their_bug",
+      "citation": "decisions #32/#67: explicit Fully Concealed Hand combination in fan table; decision #67: 2014 All Terminals example adds Double Pung twice, p.74",
+      "ours": 136,
+      "pmgb": 129
+    },
+    {
+      "seed": 20260828,
+      "label": "targeted-27-lower-tiles",
+      "before": 38,
+      "independent": 38,
+      "after": 38,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 38,
+      "pmgb": 38
+    },
+    {
+      "seed": 1986099427,
+      "label": "standard",
+      "before": 6,
+      "independent": 6,
+      "after": 6,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 6,
+      "pmgb": 6
+    },
+    {
+      "seed": 2802594133,
+      "label": "standard",
+      "before": 6,
+      "independent": 6,
+      "after": 6,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 6,
+      "pmgb": 6
+    },
+    {
+      "seed": 907692897,
+      "label": "standard",
+      "before": 5,
+      "independent": 5,
+      "after": 5,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 5,
+      "pmgb": 5
+    },
+    {
+      "seed": 3998956487,
+      "label": "standard",
+      "before": 8,
+      "independent": 8,
+      "after": 8,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 8,
+      "pmgb": 8
+    },
+    {
+      "seed": 3062970049,
+      "label": "standard",
+      "before": 7,
+      "independent": 7,
+      "after": 7,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 7,
+      "pmgb": 7
+    },
+    {
+      "seed": 1589741832,
+      "label": "standard",
+      "before": 23,
+      "independent": 15,
+      "after": 15,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 15,
+      "pmgb": 15
+    },
+    {
+      "seed": 715732060,
+      "label": "standard",
+      "before": 6,
+      "independent": 6,
+      "after": 6,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 6,
+      "pmgb": 6
+    },
+    {
+      "seed": 768779158,
+      "label": "standard",
+      "before": 42,
+      "independent": 34,
+      "after": 34,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 34,
+      "pmgb": 34
+    },
+    {
+      "seed": 3195979638,
+      "label": "standard",
+      "before": 3,
+      "independent": 3,
+      "after": 3,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 3,
+      "pmgb": 3
+    },
+    {
+      "seed": 3799517845,
+      "label": "standard",
+      "before": 3,
+      "independent": 3,
+      "after": 3,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 3,
+      "pmgb": 3
+    },
+    {
+      "seed": 3513650395,
+      "label": "standard",
+      "before": 6,
+      "independent": 6,
+      "after": 6,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 6,
+      "pmgb": 6
+    },
+    {
+      "seed": 3245711108,
+      "label": "standard",
+      "before": 4,
+      "independent": 4,
+      "after": 4,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 4,
+      "pmgb": 4
+    },
+    {
+      "seed": 395153494,
+      "label": "standard",
+      "before": 7,
+      "independent": 7,
+      "after": 7,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 7,
+      "pmgb": 7
+    },
+    {
+      "seed": 2361530070,
+      "label": "standard",
+      "before": 4,
+      "independent": 4,
+      "after": 4,
+      "category": "equivalent",
+      "citation": "decision #67: equal-point legal winning-tile allocation; 2014 \u00a73.9.1.5 Freedom to Choose the Highest Points",
+      "ours": 4,
+      "pmgb": 4
+    }
+  ],
+  "originalFalseQualifications": [
+    {
+      "seed": 582182545,
+      "before": 21,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 1558013506,
+      "before": 9,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 2056143683,
+      "before": 20,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 773873011,
+      "before": 8,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 1062956897,
+      "before": 19,
+      "independent": 5,
+      "after": 5,
+      "corrected": true
+    },
+    {
+      "seed": 3749473910,
+      "before": 8,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 4130262501,
+      "before": 21,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 3911725384,
+      "before": 20,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 4106378254,
+      "before": 21,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 793713786,
+      "before": 20,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 3817008281,
+      "before": 20,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 3330346695,
+      "before": 19,
+      "independent": 5,
+      "after": 5,
+      "corrected": true
+    },
+    {
+      "seed": 2166017189,
+      "before": 8,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 2298191214,
+      "before": 8,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 2068114285,
+      "before": 21,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 1596123496,
+      "before": 21,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 2053913430,
+      "before": 8,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 1012777130,
+      "before": 20,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 611331572,
+      "before": 21,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 3116459868,
+      "before": 9,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 2813822837,
+      "before": 8,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    },
+    {
+      "seed": 2041877127,
+      "before": 21,
+      "independent": 7,
+      "after": 7,
+      "corrected": true
+    },
+    {
+      "seed": 1382775004,
+      "before": 8,
+      "independent": 6,
+      "after": 6,
+      "corrected": true
+    }
+  ]
+}

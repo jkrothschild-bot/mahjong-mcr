@@ -1,0 +1,861 @@
+{
+  "created": "2026-12-27T11:39:39.838Z",
+  "profile": "quick",
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz",
+    "logicalCpus": 8,
+    "node": "v24.14.0"
+  },
+  "note": "Higher-budget disagreement is coverage evidence, not proof of optimal play. Hidden invariance and score reconstruction are independent checks; scorer rule correctness is checked separately against rulebook fixtures and MahjongGB.",
+  "positions": 11,
+  "errors": 0,
+  "medianMs": 997.1255999999994,
+  "p95Ms": 2334.7296999999962,
+  "partialResults": 5,
+  "changedRecommendations": 0,
+  "ties": 0,
+  "missedCloser": 0,
+  "rows": [
+    {
+      "key": "mixed-chows-replay",
+      "stage": "targeted",
+      "source": "regression",
+      "seed": 20261226,
+      "elapsedMs": 1397.1596000000002,
+      "higherMs": 0.001299999999901047,
+      "recommendation": "DR",
+      "authoritativeReadyRecommendation": null,
+      "legalWinPriority": false,
+      "scored": 186,
+      "reachable": 186,
+      "partial": false,
+      "higherPartial": false,
+      "higherRecommendation": "DR",
+      "scoredScenarioWork": 1780,
+      "higherScored": 186,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 162,
+      "scenariosRescored": 1552,
+      "exhaustedCheck": true,
+      "contextContrasts": 1,
+      "plans": [
+        {
+          "name": "Mixed Shifted Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Mixed Straight + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Two Terminal Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Two Terminal Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Two Terminal Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Short Straight + Two Terminal Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Short Straight + Two Terminal Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "Dragon Pung + Mixed Double Chow + Two Terminal Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "Mixed Double Chow + Two Terminal Chows + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Dragon Pung + Two Terminal Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Dragon Pung + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "seven-pairs",
+      "stage": "targeted",
+      "source": "targeted",
+      "seed": 20261226,
+      "elapsedMs": 1555.738300000001,
+      "higherMs": 1868.914499999999,
+      "recommendation": "DR",
+      "authoritativeReadyRecommendation": "DR",
+      "legalWinPriority": false,
+      "scored": 160,
+      "reachable": 12896,
+      "partial": true,
+      "higherPartial": true,
+      "higherRecommendation": "DR",
+      "scoredScenarioWork": 1920,
+      "higherScored": 256,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 158,
+      "scenariosRescored": 994,
+      "exhaustedCheck": true,
+      "contextContrasts": 1,
+      "plans": [
+        {
+          "name": "Seven Pairs",
+          "shape": "sevenPairs",
+          "distance": 1,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Seven Pairs + All Types",
+          "shape": "sevenPairs",
+          "distance": 3,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Four Concealed Pungs",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Four Concealed Pungs + Mixed Shifted Pungs",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Three Concealed Pungs",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Three Concealed Pungs + Mixed Shifted Pungs + Pung of Terminals or Honors + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "thirteen-orphans",
+      "stage": "targeted",
+      "source": "targeted",
+      "seed": 20261226,
+      "elapsedMs": 268.83970000000045,
+      "higherMs": 0.0010999999976775143,
+      "recommendation": "C5",
+      "authoritativeReadyRecommendation": null,
+      "legalWinPriority": false,
+      "scored": 97,
+      "reachable": 97,
+      "partial": false,
+      "higherPartial": false,
+      "higherRecommendation": "C5",
+      "scoredScenarioWork": 1178,
+      "higherScored": 97,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 55,
+      "scenariosRescored": 470,
+      "exhaustedCheck": true,
+      "contextContrasts": 1,
+      "plans": [
+        {
+          "name": "Thirteen Orphans",
+          "shape": "thirteenOrphans",
+          "distance": 2,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Greater Honors and Knitted Tiles",
+          "shape": "honorsAndKnittedTiles",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Lesser Honors and Knitted Tiles",
+          "shape": "honorsAndKnittedTiles",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "honors-knitted",
+      "stage": "targeted",
+      "source": "regression",
+      "seed": 20261226,
+      "elapsedMs": 211.16359999999986,
+      "higherMs": 0.0014999999984866008,
+      "recommendation": "B6",
+      "authoritativeReadyRecommendation": null,
+      "legalWinPriority": false,
+      "scored": 21,
+      "reachable": 21,
+      "partial": false,
+      "higherPartial": false,
+      "higherRecommendation": "B6",
+      "scoredScenarioWork": 210,
+      "higherScored": 21,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 21,
+      "scenariosRescored": 210,
+      "exhaustedCheck": true,
+      "contextContrasts": 2,
+      "plans": [
+        {
+          "name": "Lesser Honors and Knitted Tiles",
+          "shape": "honorsAndKnittedTiles",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Lesser Honors and Knitted Tiles + Knitted Straight",
+          "shape": "honorsAndKnittedTiles",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Greater Honors and Knitted Tiles",
+          "shape": "honorsAndKnittedTiles",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "knitted-straight",
+      "stage": "targeted",
+      "source": "targeted",
+      "seed": 20261226,
+      "elapsedMs": 1771.8352000000014,
+      "higherMs": 3513.0057000000015,
+      "recommendation": "C6",
+      "authoritativeReadyRecommendation": null,
+      "legalWinPriority": false,
+      "scored": 102,
+      "reachable": 2608,
+      "partial": true,
+      "higherPartial": true,
+      "higherRecommendation": "C6",
+      "scoredScenarioWork": 2048,
+      "higherScored": 256,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 86,
+      "scenariosRescored": 672,
+      "exhaustedCheck": true,
+      "contextContrasts": 2,
+      "plans": [
+        {
+          "name": "Knitted Straight + All Chows",
+          "shape": "knittedStraight",
+          "distance": 2,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Mixed Shifted Chows + All Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Pure Straight + All Chows + One Voided Suit",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Chows + Short Straight + One Voided Suit",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Chows + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Two Terminal Chows + One Voided Suit",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Chows + Two Terminal Chows",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + One Voided Suit",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Short Straight + One Voided Suit + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "small-fans",
+      "stage": "targeted",
+      "source": "targeted",
+      "seed": 20261226,
+      "elapsedMs": 2334.7296999999962,
+      "higherMs": 5170.217300000004,
+      "recommendation": "B9",
+      "authoritativeReadyRecommendation": "B9",
+      "legalWinPriority": false,
+      "scored": 40,
+      "reachable": 17396,
+      "partial": true,
+      "higherPartial": true,
+      "higherRecommendation": "B9",
+      "scoredScenarioWork": 926,
+      "higherScored": 256,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 34,
+      "scenariosRescored": 168,
+      "exhaustedCheck": false,
+      "contextContrasts": 2,
+      "plans": [
+        {
+          "name": "Mixed Shifted Chows",
+          "shape": "standard",
+          "distance": 1,
+          "methodSupport": "bothMethods"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "ready-B",
+      "stage": "ready",
+      "source": "regression",
+      "seed": 20261226,
+      "elapsedMs": 29.186900000000605,
+      "higherMs": 0.0011000000013154931,
+      "recommendation": "D4",
+      "authoritativeReadyRecommendation": "D4",
+      "legalWinPriority": false,
+      "scored": 32,
+      "reachable": 32,
+      "partial": false,
+      "higherPartial": false,
+      "higherRecommendation": "D4",
+      "scoredScenarioWork": 64,
+      "higherScored": 32,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 32,
+      "scenariosRescored": 64,
+      "exhaustedCheck": false,
+      "contextContrasts": 1,
+      "plans": [
+        {
+          "name": "Melded Hand + Mixed Double Chow + No Honors",
+          "shape": "standard",
+          "distance": 1,
+          "methodSupport": "discardOnly"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "ready-E",
+      "stage": "ready",
+      "source": "regression",
+      "seed": 20261226,
+      "elapsedMs": 0.023600000000442378,
+      "higherMs": 0.011800000000221189,
+      "recommendation": null,
+      "authoritativeReadyRecommendation": null,
+      "legalWinPriority": false,
+      "scored": 0,
+      "reachable": 0,
+      "partial": false,
+      "higherPartial": false,
+      "higherRecommendation": null,
+      "higherScored": 0,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 0,
+      "scenariosRescored": 0,
+      "exhaustedCheck": false,
+      "contextContrasts": 2,
+      "plans": [],
+      "problems": []
+    },
+    {
+      "key": "evaluation-play-1710019-early",
+      "stage": "early",
+      "source": "seeded-play",
+      "seed": 1710019,
+      "elapsedMs": 938.4148999999961,
+      "higherMs": 2138.8127999999997,
+      "recommendation": "WS",
+      "authoritativeReadyRecommendation": null,
+      "legalWinPriority": false,
+      "scored": 40,
+      "reachable": 5932,
+      "partial": true,
+      "higherPartial": true,
+      "higherRecommendation": "WS",
+      "scoredScenarioWork": 626,
+      "higherScored": 256,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 36,
+      "scenariosRescored": 308,
+      "exhaustedCheck": false,
+      "contextContrasts": 0,
+      "plans": [
+        {
+          "name": "Knitted Straight + All Chows",
+          "shape": "knittedStraight",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Mixed Shifted Chows + All Chows",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Seven Pairs",
+          "shape": "sevenPairs",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + All Simples + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Mixed Triple Chow + All Chows + All Simples",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "conditional"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "evaluation-play-1710019-middle",
+      "stage": "middle",
+      "source": "seeded-play",
+      "seed": 1710019,
+      "elapsedMs": 997.1255999999994,
+      "higherMs": 1236.5400999999983,
+      "recommendation": "C1",
+      "authoritativeReadyRecommendation": null,
+      "legalWinPriority": false,
+      "scored": 160,
+      "reachable": 2885,
+      "partial": true,
+      "higherPartial": true,
+      "higherRecommendation": "C1",
+      "scoredScenarioWork": 1888,
+      "higherScored": 256,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 130,
+      "scenariosRescored": 1108,
+      "exhaustedCheck": false,
+      "contextContrasts": 0,
+      "plans": [
+        {
+          "name": "Seven Pairs",
+          "shape": "sevenPairs",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Mixed Shifted Chows + All Chows",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows",
+          "shape": "standard",
+          "distance": 4,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Knitted Straight",
+          "shape": "knittedStraight",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Mixed Triple Chow + All Chows + All Simples",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + All Simples + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + All Simples + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + All Simples + Pure Double Chow + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Simples + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Two Concealed Pungs + All Simples",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "All Chows + Pure Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "Two Concealed Pungs + All Simples + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + All Simples + Pure Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Simples + Mixed Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Simples + Pure Double Chow",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        }
+      ],
+      "problems": []
+    },
+    {
+      "key": "evaluation-play-1710019-late",
+      "stage": "late",
+      "source": "seeded-play",
+      "seed": 1710019,
+      "elapsedMs": 1047.117000000013,
+      "higherMs": 0.0016999999934341758,
+      "recommendation": "C9",
+      "authoritativeReadyRecommendation": null,
+      "legalWinPriority": false,
+      "scored": 209,
+      "reachable": 209,
+      "partial": false,
+      "higherPartial": false,
+      "higherRecommendation": "C9",
+      "scoredScenarioWork": 1968,
+      "higherScored": 209,
+      "disagreement": "same",
+      "missedCloser": false,
+      "examplesChecked": 194,
+      "scenariosRescored": 1818,
+      "exhaustedCheck": false,
+      "contextContrasts": 0,
+      "plans": [
+        {
+          "name": "Mixed Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Seven Pairs",
+          "shape": "sevenPairs",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Seven Pairs + All Types",
+          "shape": "sevenPairs",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "Knitted Straight + No Honors",
+          "shape": "knittedStraight",
+          "distance": 5,
+          "methodSupport": "bothMethods"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Two Concealed Pungs + All Simples",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Dragon Pung + Two Concealed Pungs",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Two Concealed Pungs + Pung of Terminals or Honors + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Mixed Double Chow + Short Straight + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Dragon Pung + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "Tile Hog + Mixed Double Chow + Short Straight + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Mixed Double Chow + Short Straight + Pung of Terminals or Honors + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "selfDrawOnly"
+        },
+        {
+          "name": "Two Concealed Pungs + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Pure Double Chow + Mixed Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Tile Hog + Short Straight + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Chows + Pure Double Chow + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Simples + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Dragon Pung + Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Short Straight + Pung of Terminals or Honors + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Two Concealed Pungs",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "All Simples",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Short Straight",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "Short Straight + No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        },
+        {
+          "name": "No Honors",
+          "shape": "standard",
+          "distance": 5,
+          "methodSupport": "conditional"
+        }
+      ],
+      "problems": []
+    }
+  ]
+}

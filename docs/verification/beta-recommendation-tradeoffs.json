@@ -1,0 +1,2898 @@
+{
+  "note": "These remain bounded comparisons, not optimal-play or win-rate claims. Every displayed example was independently reconstructed by the main audit.",
+  "rows": [
+    {
+      "key": "evaluation-play-29238786-middle",
+      "normal": {
+        "tile": 123,
+        "tileType": "WN",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 2,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "D1",
+                "unseen": 4
+              },
+              {
+                "type": "D4",
+                "unseen": 3
+              },
+              {
+                "type": "D5",
+                "unseen": 3
+              },
+              {
+                "type": "D8",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "D2",
+              "D3",
+              "D6",
+              "D7",
+              "B1"
+            ],
+            "missingTiles": [
+              {
+                "type": "D1",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "D5",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 0,
+            "pointsRange": [
+              4,
+              6
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          }
+        ],
+        "nearestQualifyingDistance": 4,
+        "nearestQualifyingExamples": 9,
+        "nearestQualifyingUsefulCopies": 28,
+        "flexibility": 70.13,
+        "quality": {
+          "robustCopies": 23,
+          "qualifyingCopies": 28,
+          "bottleneck": 0.3333333333333333,
+          "planDiversity": 5
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "standard:51:1:",
+          "standard:41:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:|75:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:",
+          "standard:59:1:|66:1:|73:1:|75:1:"
+        ]
+      },
+      "deeper": {
+        "tile": 41,
+        "tileType": "D2",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 3,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B1",
+                "unseen": 2
+              },
+              {
+                "type": "D1",
+                "unseen": 4
+              },
+              {
+                "type": "D2",
+                "unseen": 2
+              },
+              {
+                "type": "D3",
+                "unseen": 2
+              },
+              {
+                "type": "D4",
+                "unseen": 3
+              },
+              {
+                "type": "D5",
+                "unseen": 3
+              },
+              {
+                "type": "D8",
+                "unseen": 3
+              },
+              {
+                "type": "DG",
+                "unseen": 3
+              },
+              {
+                "type": "WN",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "D3",
+              "D6",
+              "D7",
+              "B1"
+            ],
+            "missingTiles": [
+              {
+                "type": "D3",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "D5",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "B1",
+                "count": 1,
+                "unseen": 2
+              }
+            ],
+            "completedExamples": 0,
+            "pointsRange": [
+              3,
+              7
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          }
+        ],
+        "nearestQualifyingDistance": 4,
+        "nearestQualifyingExamples": 20,
+        "nearestQualifyingUsefulCopies": 50,
+        "flexibility": 60.25,
+        "quality": {
+          "robustCopies": 44,
+          "qualifyingCopies": 50,
+          "bottleneck": 0.3333333333333333,
+          "planDiversity": 6
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "standard:51:1:",
+          "standard:30:1:",
+          "standard:41:1:",
+          "standard:50:1:",
+          "standard:59:1:|66:1:|73:1:|75:1:",
+          "standard:63:1:|69:1:|70:1:|75:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:|75:1:",
+          "standard:63:1:|68:1:|70:1:|75:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:",
+          "standard:63:1:|69:1:|75:1:"
+        ]
+      },
+      "normalChoiceAtDeeper": {
+        "tile": 123,
+        "tileType": "WN",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 2,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "D1",
+                "unseen": 4
+              },
+              {
+                "type": "D4",
+                "unseen": 3
+              },
+              {
+                "type": "D5",
+                "unseen": 3
+              },
+              {
+                "type": "D8",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "D2",
+              "D3",
+              "D6",
+              "D7",
+              "B1"
+            ],
+            "missingTiles": [
+              {
+                "type": "D1",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "D5",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 0,
+            "pointsRange": [
+              4,
+              6
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          }
+        ],
+        "nearestQualifyingDistance": 4,
+        "nearestQualifyingExamples": 39,
+        "nearestQualifyingUsefulCopies": 58,
+        "flexibility": 70.13,
+        "quality": {
+          "robustCopies": 43,
+          "qualifyingCopies": 58,
+          "bottleneck": 0.3333333333333333,
+          "planDiversity": 9
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "standard:30:1:",
+          "standard:51:1:",
+          "standard:41:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:|75:1:",
+          "standard:63:1:|68:1:|70:1:|75:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:",
+          "standard:59:1:|66:1:|73:1:|75:1:",
+          "standard:63:1:|69:1:|70:1:|75:1:",
+          "standard:63:1:|69:1:|75:1:",
+          "standard:50:1:"
+        ]
+      },
+      "partial": true,
+      "deeperPartial": true,
+      "closeCallCommunicated": true,
+      "comparisonReasons": [
+        "Compares incoming tiles including the winner, distinct useful unseen copies, winning-method flexibility and the scarce copies required by a complete finish.",
+        "Unscored finishes remain unknown; the recommendation is a bounded comparison, not proof of optimal play."
+      ],
+      "normalPlans": [
+        {
+          "key": "standard:51:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:41:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:1:|71:1:|75:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:1:|71:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:59:1:|66:1:|73:1:|75:1:",
+          "distance": 4,
+          "support": "conditional"
+        }
+      ],
+      "deeperPlans": [
+        {
+          "key": "standard:51:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:30:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:41:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:50:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:59:1:|66:1:|73:1:|75:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|69:1:|70:1:|75:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:1:|71:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:1:|71:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|69:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        }
+      ]
+    },
+    {
+      "key": "evaluation-play-29286300-late",
+      "normal": {
+        "tile": 43,
+        "tileType": "D2",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 5,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B3",
+                "unseen": 1
+              },
+              {
+                "type": "B4",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 1
+              },
+              {
+                "type": "B6",
+                "unseen": 2
+              },
+              {
+                "type": "B8",
+                "unseen": 1
+              },
+              {
+                "type": "B9",
+                "unseen": 2
+              },
+              {
+                "type": "C1",
+                "unseen": 2
+              },
+              {
+                "type": "C3",
+                "unseen": 1
+              },
+              {
+                "type": "C4",
+                "unseen": 2
+              },
+              {
+                "type": "C5",
+                "unseen": 3
+              },
+              {
+                "type": "C6",
+                "unseen": 1
+              },
+              {
+                "type": "C7",
+                "unseen": 2
+              },
+              {
+                "type": "C8",
+                "unseen": 1
+              },
+              {
+                "type": "D4",
+                "unseen": 1
+              },
+              {
+                "type": "D5",
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "D7",
+                "unseen": 2
+              },
+              {
+                "type": "D8",
+                "unseen": 1
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              },
+              {
+                "type": "DR",
+                "unseen": 1
+              }
+            ],
+            "supportingTiles": [
+              "C1",
+              "C6",
+              "D6"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "C4",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "C5",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "count": 2,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 47,
+            "pointsRange": [
+              1,
+              20
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          }
+        ],
+        "nearestQualifyingDistance": 5,
+        "nearestQualifyingExamples": 47,
+        "nearestQualifyingUsefulCopies": 23,
+        "flexibility": 40.36,
+        "quality": {
+          "robustCopies": 18,
+          "qualifyingCopies": 23,
+          "bottleneck": 1,
+          "planDiversity": 20
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "standard:50:1:",
+          "standard:49:1:",
+          "standard:36:1:",
+          "standard:49:1:|50:1:",
+          "standard:64:1:|70:1:|73:1:|75:1:|76:1:",
+          "standard:64:1:|73:2:|75:1:|76:1:",
+          "standard:64:1:|73:1:|75:1:",
+          "standard:73:1:|75:1:|76:1:",
+          "standard:73:2:|75:1:|76:1:",
+          "standard:59:1:|73:1:",
+          "standard:59:1:|73:1:|75:1:",
+          "standard:64:1:|70:1:|73:1:|75:1:",
+          "standard:64:1:|70:1:|73:1:|76:1:",
+          "standard:64:1:|73:1:|75:1:|76:1:",
+          "standard:64:1:|73:1:|76:1:",
+          "standard:73:2:|75:1:",
+          "standard:73:2:|76:1:",
+          "standard:70:1:|73:1:|75:1:",
+          "standard:70:1:|73:1:|75:1:|76:1:",
+          "standard:70:1:|73:1:|76:1:"
+        ]
+      },
+      "deeper": {
+        "tile": 127,
+        "tileType": "DR",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 5,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B3",
+                "unseen": 1
+              },
+              {
+                "type": "B4",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 1
+              },
+              {
+                "type": "B6",
+                "unseen": 2
+              },
+              {
+                "type": "B8",
+                "unseen": 1
+              },
+              {
+                "type": "B9",
+                "unseen": 2
+              },
+              {
+                "type": "C1",
+                "unseen": 2
+              },
+              {
+                "type": "C3",
+                "unseen": 1
+              },
+              {
+                "type": "C4",
+                "unseen": 2
+              },
+              {
+                "type": "C5",
+                "unseen": 3
+              },
+              {
+                "type": "C6",
+                "unseen": 1
+              },
+              {
+                "type": "C7",
+                "unseen": 2
+              },
+              {
+                "type": "C8",
+                "unseen": 1
+              },
+              {
+                "type": "D1",
+                "unseen": 3
+              },
+              {
+                "type": "D2",
+                "unseen": 1
+              },
+              {
+                "type": "D3",
+                "unseen": 2
+              },
+              {
+                "type": "D4",
+                "unseen": 1
+              },
+              {
+                "type": "D5",
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "D7",
+                "unseen": 2
+              },
+              {
+                "type": "D8",
+                "unseen": 1
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              }
+            ],
+            "supportingTiles": [
+              "C1",
+              "D6",
+              "DG"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "D6",
+                "count": 2,
+                "unseen": 3
+              },
+              {
+                "type": "DG",
+                "count": 2,
+                "unseen": 2
+              }
+            ],
+            "completedExamples": 145,
+            "pointsRange": [
+              1,
+              21
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          }
+        ],
+        "nearestQualifyingDistance": 5,
+        "nearestQualifyingExamples": 145,
+        "nearestQualifyingUsefulCopies": 24,
+        "flexibility": 40.4,
+        "quality": {
+          "robustCopies": 22,
+          "qualifyingCopies": 24,
+          "bottleneck": 1,
+          "planDiversity": 24
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "standard:50:1:",
+          "standard:49:1:",
+          "standard:36:1:",
+          "standard:49:1:|50:1:",
+          "standard:59:1:|64:1:|73:1:|75:1:",
+          "standard:64:1:|70:1:|73:1:|75:1:|76:1:",
+          "standard:64:1:|73:2:|75:1:|76:1:",
+          "standard:59:1:|73:1:",
+          "standard:59:1:|73:1:|75:1:",
+          "standard:64:1:|73:1:|75:1:",
+          "standard:64:1:|73:1:|75:1:|76:1:",
+          "standard:64:1:|73:1:|76:1:",
+          "standard:73:1:|75:1:|76:1:",
+          "standard:73:2:|75:1:",
+          "standard:73:2:|75:1:|76:1:",
+          "standard:73:2:|76:1:",
+          "standard:64:1:|70:1:|73:1:|75:1:",
+          "standard:64:1:|70:1:|73:1:|76:1:",
+          "standard:70:1:|73:1:|75:1:",
+          "standard:70:1:|73:1:|75:1:|76:1:",
+          "standard:70:1:|73:1:|76:1:",
+          "standard:71:1:|73:1:|75:1:",
+          "standard:71:1:|73:1:|75:1:|76:1:",
+          "standard:71:1:|73:1:|76:1:"
+        ]
+      },
+      "normalChoiceAtDeeper": {
+        "tile": 43,
+        "tileType": "D2",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 5,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B3",
+                "unseen": 1
+              },
+              {
+                "type": "B4",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 1
+              },
+              {
+                "type": "B6",
+                "unseen": 2
+              },
+              {
+                "type": "B8",
+                "unseen": 1
+              },
+              {
+                "type": "B9",
+                "unseen": 2
+              },
+              {
+                "type": "C1",
+                "unseen": 2
+              },
+              {
+                "type": "C3",
+                "unseen": 1
+              },
+              {
+                "type": "C4",
+                "unseen": 2
+              },
+              {
+                "type": "C5",
+                "unseen": 3
+              },
+              {
+                "type": "C6",
+                "unseen": 1
+              },
+              {
+                "type": "C7",
+                "unseen": 2
+              },
+              {
+                "type": "C8",
+                "unseen": 1
+              },
+              {
+                "type": "D4",
+                "unseen": 1
+              },
+              {
+                "type": "D5",
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "D7",
+                "unseen": 2
+              },
+              {
+                "type": "D8",
+                "unseen": 1
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              },
+              {
+                "type": "DR",
+                "unseen": 1
+              }
+            ],
+            "supportingTiles": [
+              "C1",
+              "D6",
+              "DG"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "D6",
+                "count": 2,
+                "unseen": 3
+              },
+              {
+                "type": "DG",
+                "count": 2,
+                "unseen": 2
+              }
+            ],
+            "completedExamples": 105,
+            "pointsRange": [
+              1,
+              21
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": null,
+            "distanceEvidence": "unavailable",
+            "usefulTiles": [],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          }
+        ],
+        "nearestQualifyingDistance": 5,
+        "nearestQualifyingExamples": 105,
+        "nearestQualifyingUsefulCopies": 24,
+        "flexibility": 40.36,
+        "quality": {
+          "robustCopies": 22,
+          "qualifyingCopies": 24,
+          "bottleneck": 1,
+          "planDiversity": 21
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "standard:50:1:",
+          "standard:49:1:",
+          "standard:36:1:",
+          "standard:49:1:|50:1:",
+          "standard:59:1:|64:1:|73:1:|75:1:",
+          "standard:64:1:|70:1:|73:1:|75:1:|76:1:",
+          "standard:64:1:|73:2:|75:1:|76:1:",
+          "standard:59:1:|73:1:",
+          "standard:59:1:|73:1:|75:1:",
+          "standard:64:1:|73:1:|75:1:",
+          "standard:64:1:|73:1:|75:1:|76:1:",
+          "standard:64:1:|73:1:|76:1:",
+          "standard:73:1:|75:1:|76:1:",
+          "standard:73:2:|75:1:",
+          "standard:73:2:|75:1:|76:1:",
+          "standard:73:2:|76:1:",
+          "standard:64:1:|70:1:|73:1:|75:1:",
+          "standard:64:1:|70:1:|73:1:|76:1:",
+          "standard:70:1:|73:1:|75:1:",
+          "standard:70:1:|73:1:|75:1:|76:1:",
+          "standard:70:1:|73:1:|76:1:"
+        ]
+      },
+      "partial": true,
+      "deeperPartial": true,
+      "closeCallCommunicated": true,
+      "comparisonReasons": [
+        "Compares incoming tiles including the winner, distinct useful unseen copies, winning-method flexibility and the scarce copies required by a complete finish.",
+        "Unscored finishes remain unknown; the recommendation is a bounded comparison, not proof of optimal play."
+      ],
+      "normalPlans": [
+        {
+          "key": "standard:50:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:49:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:36:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:49:1:|50:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:64:1:|70:1:|73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|73:2:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:73:2:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:59:1:|73:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:59:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|70:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|70:1:|73:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|73:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:73:2:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:73:2:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:70:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:70:1:|73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:70:1:|73:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        }
+      ],
+      "deeperPlans": [
+        {
+          "key": "standard:50:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:49:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:36:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:49:1:|50:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:59:1:|64:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|70:1:|73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|73:2:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:59:1:|73:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:59:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|73:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:73:2:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:73:2:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:73:2:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|70:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|70:1:|73:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:70:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:70:1:|73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:70:1:|73:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:71:1:|73:1:|75:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:71:1:|73:1:|75:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:71:1:|73:1:|76:1:",
+          "distance": 5,
+          "support": "conditional"
+        }
+      ]
+    },
+    {
+      "key": "evaluation-play-29365490-middle",
+      "normal": {
+        "tile": 131,
+        "tileType": "DG",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 4,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C2",
+                "unseen": 2
+              },
+              {
+                "type": "C3",
+                "unseen": 4
+              },
+              {
+                "type": "C4",
+                "unseen": 3
+              },
+              {
+                "type": "C5",
+                "unseen": 1
+              },
+              {
+                "type": "C6",
+                "unseen": 3
+              },
+              {
+                "type": "C7",
+                "unseen": 1
+              },
+              {
+                "type": "D1",
+                "unseen": 3
+              },
+              {
+                "type": "D2",
+                "unseen": 2
+              },
+              {
+                "type": "D3",
+                "unseen": 3
+              },
+              {
+                "type": "D4",
+                "unseen": 3
+              },
+              {
+                "type": "D5",
+                "unseen": 4
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "D7",
+                "unseen": 3
+              },
+              {
+                "type": "D8",
+                "unseen": 4
+              },
+              {
+                "type": "WW",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "B7",
+              "B8",
+              "B9"
+            ],
+            "missingTiles": [
+              {
+                "type": "C3",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "C5",
+                "count": 1,
+                "unseen": 1
+              },
+              {
+                "type": "C7",
+                "count": 1,
+                "unseen": 1
+              },
+              {
+                "type": "D2",
+                "count": 1,
+                "unseen": 2
+              }
+            ],
+            "completedExamples": 26,
+            "pointsRange": [
+              3,
+              23
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": 4,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B7",
+                "unseen": 3
+              },
+              {
+                "type": "B8",
+                "unseen": 2
+              },
+              {
+                "type": "B9",
+                "unseen": 3
+              },
+              {
+                "type": "C4",
+                "unseen": 3
+              },
+              {
+                "type": "D3",
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "WW",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "D3",
+              "D6",
+              "B7"
+            ],
+            "missingTiles": [
+              {
+                "type": "C4",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "D3",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "B7",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 29,
+            "pointsRange": [
+              24,
+              30
+            ],
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": 12,
+            "distanceEvidence": "structuralEstimate",
+            "usefulTiles": [
+              {
+                "type": "B1",
+                "unseen": 4
+              },
+              {
+                "type": "B9",
+                "unseen": 3
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C9",
+                "unseen": 4
+              },
+              {
+                "type": "D1",
+                "unseen": 3
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              },
+              {
+                "type": "DR",
+                "unseen": 2
+              },
+              {
+                "type": "DW",
+                "unseen": 4
+              },
+              {
+                "type": "WE",
+                "unseen": 4
+              },
+              {
+                "type": "WN",
+                "unseen": 3
+              },
+              {
+                "type": "WS",
+                "unseen": 3
+              },
+              {
+                "type": "WW",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": 8,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B2",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 3
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              },
+              {
+                "type": "DR",
+                "unseen": 2
+              },
+              {
+                "type": "DW",
+                "unseen": 4
+              },
+              {
+                "type": "WE",
+                "unseen": 4
+              },
+              {
+                "type": "WN",
+                "unseen": 3
+              },
+              {
+                "type": "WS",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "C4",
+              "C7",
+              "D3",
+              "D6",
+              "B8",
+              "WW"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "D9",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "B2",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "WE",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "WS",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "WN",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "DR",
+                "count": 1,
+                "unseen": 2
+              }
+            ],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": 5,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B2",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 3
+              },
+              {
+                "type": "B8",
+                "unseen": 2
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C2",
+                "unseen": 2
+              },
+              {
+                "type": "D2",
+                "unseen": 2
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "D3",
+              "D6",
+              "B8"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "D2",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "D9",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "B2",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 4,
+            "pointsRange": [
+              15,
+              19
+            ],
+            "claimInvalidates": false
+          }
+        ],
+        "nearestQualifyingDistance": 4,
+        "nearestQualifyingExamples": 55,
+        "nearestQualifyingUsefulCopies": 50,
+        "flexibility": 151.5,
+        "quality": {
+          "robustCopies": 28,
+          "qualifyingCopies": 50,
+          "bottleneck": 0.3333333333333333,
+          "planDiversity": 12
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "sevenPairs:19:1:",
+          "standard:39:1:",
+          "standard:65:1:|66:1:|76:1:",
+          "standard:63:1:|70:1:",
+          "standard:63:1:|70:1:|71:1:",
+          "standard:63:1:|69:1:|70:1:",
+          "standard:33:1:",
+          "standard:66:1:|76:1:",
+          "standard:63:1:|71:1:",
+          "standard:63:1:|69:1:",
+          "standard:66:1:|73:1:",
+          "standard:76:1:",
+          "knittedStraight:35:1:",
+          "sevenPairs:19:1:|52:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:",
+          "standard:63:1:|68:1:|70:2:"
+        ]
+      },
+      "deeper": {
+        "tile": 116,
+        "tileType": "WW",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 4,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C2",
+                "unseen": 2
+              },
+              {
+                "type": "C3",
+                "unseen": 4
+              },
+              {
+                "type": "C4",
+                "unseen": 3
+              },
+              {
+                "type": "C5",
+                "unseen": 1
+              },
+              {
+                "type": "C6",
+                "unseen": 3
+              },
+              {
+                "type": "C7",
+                "unseen": 1
+              },
+              {
+                "type": "D1",
+                "unseen": 3
+              },
+              {
+                "type": "D2",
+                "unseen": 2
+              },
+              {
+                "type": "D3",
+                "unseen": 3
+              },
+              {
+                "type": "D4",
+                "unseen": 3
+              },
+              {
+                "type": "D5",
+                "unseen": 4
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "D7",
+                "unseen": 3
+              },
+              {
+                "type": "D8",
+                "unseen": 4
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "B7",
+              "B8",
+              "B9"
+            ],
+            "missingTiles": [
+              {
+                "type": "C4",
+                "count": 2,
+                "unseen": 3
+              },
+              {
+                "type": "C7",
+                "count": 1,
+                "unseen": 1
+              },
+              {
+                "type": "D2",
+                "count": 1,
+                "unseen": 2
+              }
+            ],
+            "completedExamples": 77,
+            "pointsRange": [
+              2,
+              24
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": 4,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B7",
+                "unseen": 3
+              },
+              {
+                "type": "B8",
+                "unseen": 2
+              },
+              {
+                "type": "B9",
+                "unseen": 3
+              },
+              {
+                "type": "C4",
+                "unseen": 3
+              },
+              {
+                "type": "D3",
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "D3",
+              "D6",
+              "B7"
+            ],
+            "missingTiles": [
+              {
+                "type": "C4",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "D3",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "B7",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 35,
+            "pointsRange": [
+              24,
+              30
+            ],
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": 12,
+            "distanceEvidence": "structuralEstimate",
+            "usefulTiles": [
+              {
+                "type": "B1",
+                "unseen": 4
+              },
+              {
+                "type": "B9",
+                "unseen": 3
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C9",
+                "unseen": 4
+              },
+              {
+                "type": "D1",
+                "unseen": 3
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              },
+              {
+                "type": "DR",
+                "unseen": 2
+              },
+              {
+                "type": "DW",
+                "unseen": 4
+              },
+              {
+                "type": "WE",
+                "unseen": 4
+              },
+              {
+                "type": "WN",
+                "unseen": 3
+              },
+              {
+                "type": "WS",
+                "unseen": 3
+              },
+              {
+                "type": "WW",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": 8,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B2",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 3
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              },
+              {
+                "type": "DR",
+                "unseen": 2
+              },
+              {
+                "type": "DW",
+                "unseen": 4
+              },
+              {
+                "type": "WE",
+                "unseen": 4
+              },
+              {
+                "type": "WN",
+                "unseen": 3
+              },
+              {
+                "type": "WS",
+                "unseen": 3
+              },
+              {
+                "type": "WW",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "C4",
+              "C7",
+              "D3",
+              "D6",
+              "B8",
+              "DG"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "D9",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "B2",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "WE",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "WS",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "WW",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "WN",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": 5,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B2",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 3
+              },
+              {
+                "type": "B8",
+                "unseen": 2
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C2",
+                "unseen": 2
+              },
+              {
+                "type": "D2",
+                "unseen": 2
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "D3",
+              "D6",
+              "B8"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "D2",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "D9",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "B2",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 4,
+            "pointsRange": [
+              15,
+              19
+            ],
+            "claimInvalidates": false
+          }
+        ],
+        "nearestQualifyingDistance": 4,
+        "nearestQualifyingExamples": 112,
+        "nearestQualifyingUsefulCopies": 49,
+        "flexibility": 151.5,
+        "quality": {
+          "robustCopies": 31,
+          "qualifyingCopies": 49,
+          "bottleneck": 0.3333333333333333,
+          "planDiversity": 18
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "sevenPairs:19:1:",
+          "standard:39:1:",
+          "standard:65:1:|66:1:|76:1:",
+          "standard:66:1:|76:1:",
+          "standard:59:1:|66:1:",
+          "standard:33:1:",
+          "standard:64:1:|66:1:|76:1:",
+          "standard:63:1:|70:1:",
+          "standard:63:1:|70:1:|71:1:",
+          "standard:64:1:|65:1:|66:1:|76:1:",
+          "standard:63:1:|69:1:|70:1:",
+          "standard:64:1:|70:1:|76:1:",
+          "standard:63:1:|71:1:",
+          "standard:63:1:|69:1:",
+          "standard:59:1:|65:1:|66:1:",
+          "standard:59:1:|70:1:",
+          "standard:64:1:|76:1:",
+          "standard:76:1:",
+          "sevenPairs:19:1:|52:1:",
+          "knittedStraight:35:1:",
+          "standard:41:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:",
+          "standard:63:1:|68:1:|70:2:",
+          "standard:63:1:|68:1:|69:1:|70:1:",
+          "standard:65:1:|66:1:|68:1:",
+          "standard:68:1:|70:1:",
+          "standard:66:1:|73:1:"
+        ]
+      },
+      "normalChoiceAtDeeper": {
+        "tile": 131,
+        "tileType": "DG",
+        "routes": [
+          {
+            "shape": "standard",
+            "distance": 4,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C2",
+                "unseen": 2
+              },
+              {
+                "type": "C3",
+                "unseen": 4
+              },
+              {
+                "type": "C4",
+                "unseen": 3
+              },
+              {
+                "type": "C5",
+                "unseen": 1
+              },
+              {
+                "type": "C6",
+                "unseen": 3
+              },
+              {
+                "type": "C7",
+                "unseen": 1
+              },
+              {
+                "type": "D1",
+                "unseen": 3
+              },
+              {
+                "type": "D2",
+                "unseen": 2
+              },
+              {
+                "type": "D3",
+                "unseen": 3
+              },
+              {
+                "type": "D4",
+                "unseen": 3
+              },
+              {
+                "type": "D5",
+                "unseen": 4
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "D7",
+                "unseen": 3
+              },
+              {
+                "type": "D8",
+                "unseen": 4
+              },
+              {
+                "type": "WW",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "B7",
+              "B8",
+              "B9"
+            ],
+            "missingTiles": [
+              {
+                "type": "C4",
+                "count": 2,
+                "unseen": 3
+              },
+              {
+                "type": "C7",
+                "count": 1,
+                "unseen": 1
+              },
+              {
+                "type": "D2",
+                "count": 1,
+                "unseen": 2
+              }
+            ],
+            "completedExamples": 72,
+            "pointsRange": [
+              2,
+              24
+            ],
+            "claimInvalidates": false
+          },
+          {
+            "shape": "sevenPairs",
+            "distance": 4,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B7",
+                "unseen": 3
+              },
+              {
+                "type": "B8",
+                "unseen": 2
+              },
+              {
+                "type": "B9",
+                "unseen": 3
+              },
+              {
+                "type": "C4",
+                "unseen": 3
+              },
+              {
+                "type": "D3",
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "unseen": 3
+              },
+              {
+                "type": "WW",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "D3",
+              "D6",
+              "B7"
+            ],
+            "missingTiles": [
+              {
+                "type": "C4",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "D3",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "D6",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "B7",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 35,
+            "pointsRange": [
+              24,
+              30
+            ],
+            "claimInvalidates": true
+          },
+          {
+            "shape": "thirteenOrphans",
+            "distance": 12,
+            "distanceEvidence": "structuralEstimate",
+            "usefulTiles": [
+              {
+                "type": "B1",
+                "unseen": 4
+              },
+              {
+                "type": "B9",
+                "unseen": 3
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C9",
+                "unseen": 4
+              },
+              {
+                "type": "D1",
+                "unseen": 3
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              },
+              {
+                "type": "DR",
+                "unseen": 2
+              },
+              {
+                "type": "DW",
+                "unseen": 4
+              },
+              {
+                "type": "WE",
+                "unseen": 4
+              },
+              {
+                "type": "WN",
+                "unseen": 3
+              },
+              {
+                "type": "WS",
+                "unseen": 3
+              },
+              {
+                "type": "WW",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [],
+            "missingTiles": [],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "honorsAndKnittedTiles",
+            "distance": 8,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B2",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 3
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              },
+              {
+                "type": "DG",
+                "unseen": 2
+              },
+              {
+                "type": "DR",
+                "unseen": 2
+              },
+              {
+                "type": "DW",
+                "unseen": 4
+              },
+              {
+                "type": "WE",
+                "unseen": 4
+              },
+              {
+                "type": "WN",
+                "unseen": 3
+              },
+              {
+                "type": "WS",
+                "unseen": 3
+              }
+            ],
+            "supportingTiles": [
+              "C4",
+              "C7",
+              "D3",
+              "D6",
+              "B8",
+              "WW"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "D9",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "B2",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "WE",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "WS",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "WN",
+                "count": 1,
+                "unseen": 3
+              },
+              {
+                "type": "DR",
+                "count": 1,
+                "unseen": 2
+              }
+            ],
+            "completedExamples": 0,
+            "claimInvalidates": true
+          },
+          {
+            "shape": "knittedStraight",
+            "distance": 5,
+            "distanceEvidence": "completedHand",
+            "usefulTiles": [
+              {
+                "type": "B2",
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "unseen": 3
+              },
+              {
+                "type": "B8",
+                "unseen": 2
+              },
+              {
+                "type": "C1",
+                "unseen": 4
+              },
+              {
+                "type": "C2",
+                "unseen": 2
+              },
+              {
+                "type": "D2",
+                "unseen": 2
+              },
+              {
+                "type": "D9",
+                "unseen": 2
+              }
+            ],
+            "supportingTiles": [
+              "C2",
+              "C4",
+              "C7",
+              "D2",
+              "D3",
+              "D6",
+              "B8"
+            ],
+            "missingTiles": [
+              {
+                "type": "C1",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "D2",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "D9",
+                "count": 1,
+                "unseen": 2
+              },
+              {
+                "type": "B2",
+                "count": 1,
+                "unseen": 4
+              },
+              {
+                "type": "B5",
+                "count": 1,
+                "unseen": 3
+              }
+            ],
+            "completedExamples": 4,
+            "pointsRange": [
+              15,
+              19
+            ],
+            "claimInvalidates": false
+          }
+        ],
+        "nearestQualifyingDistance": 4,
+        "nearestQualifyingExamples": 107,
+        "nearestQualifyingUsefulCopies": 50,
+        "flexibility": 151.5,
+        "quality": {
+          "robustCopies": 30,
+          "qualifyingCopies": 50,
+          "bottleneck": 0.3333333333333333,
+          "planDiversity": 16
+        },
+        "methodSupport": "bothMethods",
+        "planKeys": [
+          "sevenPairs:19:1:",
+          "standard:39:1:",
+          "standard:65:1:|66:1:|76:1:",
+          "standard:66:1:|76:1:",
+          "standard:33:1:",
+          "standard:64:1:|66:1:|76:1:",
+          "standard:63:1:|70:1:",
+          "standard:63:1:|70:1:|71:1:",
+          "standard:64:1:|65:1:|66:1:|76:1:",
+          "standard:63:1:|69:1:|70:1:",
+          "standard:64:1:|70:1:|76:1:",
+          "standard:63:1:|71:1:",
+          "standard:63:1:|69:1:",
+          "standard:66:1:|73:1:",
+          "standard:64:1:|76:1:",
+          "standard:76:1:",
+          "sevenPairs:19:1:|52:1:",
+          "knittedStraight:35:1:",
+          "standard:41:1:",
+          "standard:63:1:|68:1:|70:1:|71:1:",
+          "standard:63:1:|68:1:|70:2:",
+          "standard:63:1:|68:1:|69:1:|70:1:",
+          "standard:65:1:|66:1:|68:1:",
+          "standard:68:1:|70:1:"
+        ]
+      },
+      "partial": true,
+      "deeperPartial": true,
+      "closeCallCommunicated": true,
+      "comparisonReasons": [
+        "Compares incoming tiles including the winner, distinct useful unseen copies, winning-method flexibility and the scarce copies required by a complete finish.",
+        "Unscored finishes remain unknown; the recommendation is a bounded comparison, not proof of optimal play."
+      ],
+      "normalPlans": [
+        {
+          "key": "sevenPairs:19:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:39:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:65:1:|66:1:|76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|70:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|70:1:|71:1:",
+          "distance": 4,
+          "support": "selfDrawOnly"
+        },
+        {
+          "key": "standard:63:1:|69:1:|70:1:",
+          "distance": 4,
+          "support": "selfDrawOnly"
+        },
+        {
+          "key": "standard:33:1:",
+          "distance": 4,
+          "support": "selfDrawOnly"
+        },
+        {
+          "key": "standard:66:1:|76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|71:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|69:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:66:1:|73:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "knittedStraight:35:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "sevenPairs:19:1:|52:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:1:|71:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:2:",
+          "distance": 5,
+          "support": "bothMethods"
+        }
+      ],
+      "deeperPlans": [
+        {
+          "key": "sevenPairs:19:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:39:1:",
+          "distance": 4,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:65:1:|66:1:|76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:66:1:|76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:59:1:|66:1:",
+          "distance": 4,
+          "support": "selfDrawOnly"
+        },
+        {
+          "key": "standard:33:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|66:1:|76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|70:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|70:1:|71:1:",
+          "distance": 4,
+          "support": "selfDrawOnly"
+        },
+        {
+          "key": "standard:64:1:|65:1:|66:1:|76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|69:1:|70:1:",
+          "distance": 4,
+          "support": "selfDrawOnly"
+        },
+        {
+          "key": "standard:64:1:|70:1:|76:1:",
+          "distance": 4,
+          "support": "selfDrawOnly"
+        },
+        {
+          "key": "standard:63:1:|71:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:63:1:|69:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:59:1:|65:1:|66:1:",
+          "distance": 4,
+          "support": "discardOnly"
+        },
+        {
+          "key": "standard:59:1:|70:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:64:1:|76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:76:1:",
+          "distance": 4,
+          "support": "conditional"
+        },
+        {
+          "key": "sevenPairs:19:1:|52:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "knittedStraight:35:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:41:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:1:|71:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:63:1:|68:1:|70:2:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:63:1:|68:1:|69:1:|70:1:",
+          "distance": 5,
+          "support": "bothMethods"
+        },
+        {
+          "key": "standard:65:1:|66:1:|68:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:68:1:|70:1:",
+          "distance": 5,
+          "support": "conditional"
+        },
+        {
+          "key": "standard:66:1:|73:1:",
+          "distance": 5,
+          "support": "conditional"
+        }
+      ]
+    }
+  ]
+}

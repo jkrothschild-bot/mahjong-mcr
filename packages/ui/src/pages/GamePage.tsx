@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import App from '../App.js'
-import { isGameConfig, type GameConfig } from '../app/gameConfig.js'
+import { isGameConfig, rulesModeFor, type GameConfig } from '../app/gameConfig.js'
 import { storeCurrentGameConfig } from '../app/gameConfigStorage.js'
 import type { LoopState } from '../game/useGameLoop.js'
 import { createSessionId, isMatchComplete, type SavedGame } from '../persistence/savedGameTypes.js'
@@ -87,7 +87,12 @@ export function GamePage() {
     }
   }, [analytics, auth.user, complete, config, persistence, restored])
   const onSnapshotChange = useCallback((snapshot: LoopState) => { void saveSnapshot(snapshot) }, [saveSnapshot])
-  const onHome = useCallback(async (snapshot: LoopState) => { await saveSnapshot(snapshot); navigate('/') }, [navigate, saveSnapshot])
+  const onHome = useCallback(async (snapshot: LoopState) => {
+    await saveSnapshot(snapshot)
+    const practice = config != null && rulesModeFor(config) === 'practice'
+    // Replace the game entry so browser Back does not reopen the result just left.
+    navigate(practice ? '/play?learning=path' : '/', { replace: practice })
+  }, [config, navigate, saveSnapshot])
   const onLogout = useCallback(async (snapshot: LoopState) => {
     await saveSnapshot(snapshot)
     navigate('/')

@@ -1,0 +1,26 @@
+{
+  "note": "Desktop WebKit controls, one sample each, not physical iPad. CSS changes are diagnostic only; visibility/containment are not shipped fixes.",
+  "rows": [
+    {
+      "mode": "normal",
+      "responseMs": 4465,
+      "timerMaxGapMs": 513,
+      "reactMaxUpdateMs": 40,
+      "updateCount": 3
+    },
+    {
+      "mode": "containment-control",
+      "responseMs": 2876,
+      "timerMaxGapMs": 518,
+      "reactMaxUpdateMs": 26,
+      "updateCount": 2
+    },
+    {
+      "mode": "hidden-board-control",
+      "responseMs": 2182,
+      "timerMaxGapMs": 59,
+      "reactMaxUpdateMs": 26,
+      "updateCount": 2
+    }
+  ]
+}

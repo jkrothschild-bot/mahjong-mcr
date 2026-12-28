@@ -6,11 +6,11 @@ const PRACTICE = { variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 
 const MCR = { ...PRACTICE, rules: 'mcr' } as const
 
 describe('Practice learning milestone', () => {
-  it('requires an ended Practice hand won by the human', () => {
+  it('requires a finished Practice hand, including a draw or bot win', () => {
     const playing = initLoopState(42, 'practice').gameState
     expect(isCompletedPracticeHand(PRACTICE, playing)).toBe(false)
-    expect(isCompletedPracticeHand(PRACTICE, { ...playing, phase: 'handEnded', result: { outcome: 'exhaustiveDraw' } })).toBe(false)
-    expect(isCompletedPracticeHand(PRACTICE, { ...playing, phase: 'handEnded', result: { outcome: 'win', winnerSeats: [1] } })).toBe(false)
+    expect(isCompletedPracticeHand(PRACTICE, { ...playing, phase: 'handEnded', result: { outcome: 'exhaustiveDraw' } })).toBe(true)
+    expect(isCompletedPracticeHand(PRACTICE, { ...playing, phase: 'handEnded', result: { outcome: 'win', winnerSeats: [1] } })).toBe(true)
     expect(isCompletedPracticeHand(MCR, { ...playing, phase: 'handEnded', result: { outcome: 'win', winnerSeats: [0] } })).toBe(false)
     expect(isCompletedPracticeHand(PRACTICE, { ...playing, phase: 'handEnded', result: { outcome: 'win', winnerSeats: [0] } })).toBe(true)
   })

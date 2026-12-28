@@ -2,7 +2,7 @@ import { decomposeHand, isHonorsAndKnittedTiles, isSevenPairs, isThirteenOrphans
 import type { Meld } from '../meld.js'
 import type { TileInstanceId, Wind } from '../tiles.js'
 import { areExclusive } from './exclusions.js'
-import { FANS_1_DETECTORS } from './fans-1.js'
+import { detectWaitFan, FANS_1_DETECTORS } from './fans-1.js'
 import { FANS_2_DETECTORS } from './fans-2.js'
 import { FANS_4_DETECTORS } from './fans-4.js'
 import { FANS_6_DETECTORS } from './fans-6.js'
@@ -14,8 +14,9 @@ import { FANS_32_DETECTORS } from './fans-32.js'
 import { FANS_48_DETECTORS } from './fans-48.js'
 import { FANS_64_DETECTORS } from './fans-64.js'
 import { FANS_88_DETECTORS } from './fans-88.js'
-import { FAN_REGISTRY } from './registry.js'
+import { FAN_REGISTRY, pointsForFanMatch } from './registry.js'
 import type { DetailedScoreResult, FanMatch, HandContext, ScoreResult } from './types.js'
+import { resolveSetUsage } from './set-usage.js'
 
 const CHICKEN_HAND_FAN_ID = 43
 
@@ -39,8 +40,13 @@ const ALL_DETECTORS: Readonly<Record<number, (ctx: HandContext) => FanMatch[]>> 
   ...FANS_1_DETECTORS,
 }
 
+//77/78/79 share a uniqueness scan. Its single awarded match occupies the
+// same place in the fan sequence; all other detector/tie order is intact.
+const SCORING_DETECTORS = Object.entries(ALL_DETECTORS).flatMap(([id, detect]) =>
+  id === '77' ? [detectWaitFan] : id === '78' || id === '79' ? [] : [detect])
+
 function pointsOf(match: FanMatch): number {
-  return FAN_REGISTRY[match.fanId]!.points * match.count
+  return pointsForFanMatch(match)
 }
 
 // §3.9.1.5's "Freedom to Choose the Highest Points" principle: when two
@@ -71,8 +77,8 @@ export function resolveFanConflicts(matches: readonly FanMatch[]): FanMatch[] {
 }
 
 function scoreOneCandidate(ctx: HandContext): ScoreResult {
-  const rawMatches = Object.values(ALL_DETECTORS).flatMap((detect) => detect(ctx))
-  const fanMatches = resolveFanConflicts(rawMatches)
+  const rawMatches = SCORING_DETECTORS.flatMap((detect) => detect(ctx))
+  const fanMatches = resolveSetUsage(ctx, rawMatches, resolveFanConflicts)
   if (fanMatches.length === 0) {
     // Chicken Hand (fan 43), §3.8.1 p.16: "A hand that would otherwise earn
     // 0 points" falls back to this — guarantees every structurally valid
@@ -117,7 +123,7 @@ export interface ScoreHandParams {
 // unchanged, so no hand's score can move as a result of exposing it. See
 // scoreHand below for why this is a second entry point rather than a wider
 // return type on the existing one.
-export function scoreHandDetailed(params: ScoreHandParams): DetailedScoreResult {
+function scoringCandidates(params: ScoreHandParams): HandContext[] {
   const {
     concealedTiles,
     melds,
@@ -157,6 +163,19 @@ export function scoreHandDetailed(params: ScoreHandParams): DetailedScoreResult 
   for (const { decomposition } of knittedStraightRemainders(concealedTiles, melds)) {
     candidates.push({ concealedTiles, melds, decomposition, specialShape: 'knittedStraight', ...winCircumstance })
   }
+  return candidates
+}
+
+// Audit evidence for equally scoring decompositions. Uses the exact same
+// contexts and fan resolver as the production winner; not another scorer.
+export function scoreHandCandidates(params: ScoreHandParams): DetailedScoreResult[] {
+  return scoringCandidates(params).map(candidate => ({ ...scoreOneCandidate(candidate),
+    winningShape: { decomposition: candidate.decomposition, specialShape: candidate.specialShape },
+  }))
+}
+
+export function scoreHandDetailed(params: ScoreHandParams): DetailedScoreResult {
+  const candidates = scoringCandidates(params)
 
   if (candidates.length === 0) return { fanMatches: [], basicPoints: 0, winningShape: null }
 

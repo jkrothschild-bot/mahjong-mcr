@@ -1,0 +1,915 @@
+{
+  "positions": 150,
+  "positionsWithWaits": 11,
+  "scenarios": 80,
+  "winningStructures": [
+    "honorsAndKnittedTiles",
+    "knittedStraight",
+    "sevenPairs",
+    "standard",
+    "thirteenOrphans"
+  ],
+  "errors": [],
+  "rows": [
+    {
+      "key": "development-play-28120001-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "development-play-28120001-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "development-play-28120001-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "development-play-28127920-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "development-play-28127920-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "development-play-28127920-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "development-play-28135839-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "development-play-28135839-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "development-play-28135839-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29120001-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29120001-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29120001-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29127920-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29127920-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29127920-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29135839-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29135839-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29135839-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29143758-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29143758-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29143758-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29151677-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29151677-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29151677-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29159596-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29159596-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29159596-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29167515-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29167515-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29167515-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29175434-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29175434-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29175434-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29183353-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29183353-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29183353-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29191272-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29191272-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29191272-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29199191-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29199191-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29199191-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29207110-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29207110-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29207110-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29215029-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29215029-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29215029-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29222948-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29222948-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29222948-late",
+      "waits": 2,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29230867-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29230867-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29230867-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29238786-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29238786-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29238786-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29246705-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29246705-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29246705-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29254624-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29254624-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29254624-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29262543-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29262543-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29262543-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29270462-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29270462-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29270462-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29278381-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29278381-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29278381-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29286300-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29286300-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29286300-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29294219-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29294219-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29294219-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29302138-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29302138-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29302138-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29310057-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29310057-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29310057-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29317976-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29317976-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29317976-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29325895-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29325895-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29325895-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29333814-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29333814-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29333814-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29341733-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29341733-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29341733-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29349652-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29349652-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29349652-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29357571-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29357571-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29357571-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29365490-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29365490-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29365490-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29373409-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29373409-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29373409-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29381328-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29381328-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29381328-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29389247-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29389247-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29389247-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29397166-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29397166-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29397166-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29405085-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29405085-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29405085-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29413004-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29413004-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29413004-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29420923-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29420923-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29420923-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29428842-early",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29428842-middle",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "evaluation-play-29428842-late",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-standard-30120001",
+      "waits": 2,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 4
+    },
+    {
+      "key": "fresh-standard-30120002",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-standard-30120003",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-sevenPairs-30120102",
+      "waits": 1,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 3
+    },
+    {
+      "key": "fresh-sevenPairs-30120103",
+      "waits": 2,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-sevenPairs-30120104",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-thirteenOrphans-30120203",
+      "waits": 1,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 4
+    },
+    {
+      "key": "fresh-thirteenOrphans-30120204",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-thirteenOrphans-30120205",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-honorsAndKnittedTiles-30120304",
+      "waits": 3,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 12
+    },
+    {
+      "key": "fresh-honorsAndKnittedTiles-30120305",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-honorsAndKnittedTiles-30120306",
+      "waits": 3,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-knittedStraight-30120405",
+      "waits": 2,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 4
+    },
+    {
+      "key": "fresh-knittedStraight-30120406",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-knittedStraight-30120407",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-threshold-31120004",
+      "waits": 1,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-threshold-31120015",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-threshold-31120017",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-threshold-31120018",
+      "waits": 1,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 3
+    },
+    {
+      "key": "fresh-threshold-31120033",
+      "waits": 2,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    },
+    {
+      "key": "fresh-threshold-31120041",
+      "waits": 0,
+      "currentWin": false,
+      "ordinaryQualifyingCopies": 0
+    }
+  ]
+}

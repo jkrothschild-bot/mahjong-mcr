@@ -14,8 +14,8 @@ export function GamePreview() {
       </div>
       <div className="mt-4 ml-auto max-w-lg rounded-2xl border border-amber-300/40 bg-[#fffaf0] p-4 text-stone-800 shadow-xl">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">Hand Coach</p>
-        <h3 className="mt-1 font-serif text-xl font-semibold">Build the hand you can finish</h3>
-        <p className="mt-2 text-sm leading-6 text-stone-600">Compare useful tiles, hand shape and scoring routes when you ask for help—then make the decision yourself.</p>
+        <h3 className="mt-1 font-serif text-xl font-semibold">Get help with your next move</h3>
+        <p className="mt-2 text-sm leading-6 text-stone-600">See useful tiles, discard safety, hand shape and possible scoring routes — then make the decision yourself.</p>
       </div>
     </div>
   )

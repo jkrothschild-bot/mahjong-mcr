@@ -1,0 +1,302 @@
+{
+  "row": {
+    "key": "development-play-925839-late",
+    "stage": "late",
+    "source": "seeded-play",
+    "seed": 925839,
+    "elapsedMs": 2311.558799999999,
+    "higherMs": 4546.454099999974,
+    "recommendation": "D8",
+    "authoritativeReadyRecommendation": null,
+    "before": {
+      "elapsedMs": 2420.8270000000484,
+      "partial": true,
+      "scored": 64,
+      "recommendation": "D8"
+    },
+    "legalWinPriority": false,
+    "scored": 64,
+    "reachable": 1200,
+    "partial": true,
+    "higherPartial": true,
+    "higherRecommendation": "B9",
+    "disagreement": "different-supported-tradeoff",
+    "missedCloser": false,
+    "examplesChecked": 47,
+    "scenariosRescored": 398,
+    "exhaustedCheck": false,
+    "contextContrasts": 0,
+    "plans": [
+      {
+        "name": "Knitted Straight",
+        "shape": "knittedStraight",
+        "distance": 4,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Pure Straight + All Chows + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Mixed Shifted Chows + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Short Straight",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow + Short Straight",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Mixed Double Chow + Short Straight",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Mixed Double Chow + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Pung of Terminals or Honors + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Mixed Double Chow",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      }
+    ],
+    "problems": []
+  },
+  "publicPosition": {
+    "key": "development-play-925839-late",
+    "seed": 925839,
+    "phase": "awaitingDiscard",
+    "currentSeat": 0,
+    "prevailingWind": "east",
+    "dealerSeat": 0,
+    "wallRemaining": 32,
+    "players": [
+      {
+        "seat": 0,
+        "wind": "east",
+        "concealed": [
+          65,
+          96,
+          28,
+          70,
+          8,
+          12,
+          58,
+          99,
+          17,
+          72,
+          112,
+          104,
+          86,
+          95
+        ],
+        "melds": [],
+        "discards": [
+          22,
+          2,
+          133,
+          31,
+          107,
+          82,
+          61,
+          46,
+          39,
+          134,
+          111,
+          81,
+          33
+        ],
+        "flowers": [
+          139
+        ]
+      },
+      {
+        "seat": 1,
+        "wind": "south",
+        "melds": [
+          {
+            "id": "1-0",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              42,
+              41,
+              43
+            ],
+            "ownerSeat": 1,
+            "claimedFrom": {
+              "seat": 2,
+              "discardTile": 43
+            }
+          },
+          {
+            "id": "1-1",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              75,
+              77,
+              80
+            ],
+            "ownerSeat": 1,
+            "claimedFrom": {
+              "seat": 0,
+              "discardTile": 77
+            }
+          }
+        ],
+        "discards": [
+          123,
+          7,
+          97,
+          92,
+          128,
+          88,
+          131,
+          56,
+          90,
+          62,
+          27,
+          127,
+          67,
+          36
+        ],
+        "flowers": [
+          140
+        ]
+      },
+      {
+        "seat": 2,
+        "wind": "west",
+        "melds": [
+          {
+            "id": "2-0",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              50,
+              55,
+              59
+            ],
+            "ownerSeat": 2,
+            "claimedFrom": {
+              "seat": 1,
+              "discardTile": 55
+            }
+          }
+        ],
+        "discards": [
+          19,
+          93,
+          34,
+          69,
+          125,
+          66,
+          117,
+          45,
+          13,
+          135,
+          68,
+          60,
+          48
+        ],
+        "flowers": [
+          136,
+          141,
+          137
+        ]
+      },
+      {
+        "seat": 3,
+        "wind": "north",
+        "melds": [
+          {
+            "id": "3-0",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              44,
+              49,
+              54
+            ],
+            "ownerSeat": 3,
+            "claimedFrom": {
+              "seat": 2,
+              "discardTile": 54
+            }
+          }
+        ],
+        "discards": [
+          122,
+          108,
+          124,
+          6,
+          29,
+          89,
+          1,
+          102,
+          52,
+          32,
+          71,
+          85,
+          18,
+          101
+        ],
+        "flowers": []
+      }
+    ]
+  },
+  "reproduce": "npm run coach:audit --workspace=@mahjong-mcr/validation -- --release --games=6 --case=development-play-925839-late"
+}

@@ -123,10 +123,10 @@ describe('Two Melded Kongs (fan 57)', () => {
     expect(FANS_4_DETECTORS[57]!(ctx)).toEqual([])
   })
 
-  it('rejects 2 kongs when one is concealed', () => {
+  it('uses the rulebook six-point mixed variant when one of two kongs is concealed', () => {
     const melds = [kongMeld('0-0', idsFor('WE', 4), 'exposed'), kongMeld('0-1', idsFor('C1', 4), 'concealed')]
     const ctx = ctxWith({ melds })
-    expect(FANS_4_DETECTORS[57]!(ctx)).toEqual([])
+    expect(FANS_4_DETECTORS[57]!(ctx)).toEqual([{ fanId: 57, count: 1, variant: 'mixedKongs' }])
   })
 })
 

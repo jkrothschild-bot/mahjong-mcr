@@ -1,0 +1,349 @@
+{
+  "cpu": "Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz",
+  "node": "v24.14.0",
+  "note": "Six varied positions, three paired repetitions with alternating order, without concurrent automated test/audit jobs. Not a representative gameplay distribution or physical iPad benchmark.",
+  "rows": [
+    {
+      "key": "seed-73001",
+      "repeat": 0,
+      "before": {
+        "ms": 916.3705,
+        "scored": 64,
+        "reachable": 1616,
+        "partial": true,
+        "discard": "B6"
+      },
+      "after": {
+        "ms": 892.8714,
+        "scored": 160,
+        "reachable": 1616,
+        "partial": true,
+        "discard": "B4",
+        "scenarioWork": 1846
+      }
+    },
+    {
+      "key": "seed-73149",
+      "repeat": 0,
+      "before": {
+        "ms": 2892.393,
+        "scored": 170,
+        "reachable": 170,
+        "partial": false,
+        "discard": "WW"
+      },
+      "after": {
+        "ms": 1175.8388999999997,
+        "scored": 170,
+        "reachable": 170,
+        "partial": false,
+        "discard": "WW",
+        "scenarioWork": 1564
+      }
+    },
+    {
+      "key": "phase1-B",
+      "repeat": 0,
+      "before": {
+        "ms": 48.63349999999991,
+        "scored": 32,
+        "reachable": 32,
+        "partial": false,
+        "discard": "D4"
+      },
+      "after": {
+        "ms": 30.73990000000049,
+        "scored": 32,
+        "reachable": 32,
+        "partial": false,
+        "discard": "D4",
+        "scenarioWork": 64
+      }
+    },
+    {
+      "key": "mixed-chows-replay",
+      "repeat": 0,
+      "before": {
+        "ms": 3308.8909000000003,
+        "scored": 186,
+        "reachable": 186,
+        "partial": false,
+        "discard": "DR"
+      },
+      "after": {
+        "ms": 1161.9292000000005,
+        "scored": 186,
+        "reachable": 186,
+        "partial": false,
+        "discard": "DR",
+        "scenarioWork": 1780
+      }
+    },
+    {
+      "key": "seven-pairs",
+      "repeat": 0,
+      "before": {
+        "ms": 1468.8694999999989,
+        "scored": 64,
+        "reachable": 12896,
+        "partial": true,
+        "discard": "DR"
+      },
+      "after": {
+        "ms": 1412.6893999999993,
+        "scored": 160,
+        "reachable": 12896,
+        "partial": true,
+        "discard": "DR",
+        "scenarioWork": 1920
+      }
+    },
+    {
+      "key": "knitted-straight",
+      "repeat": 0,
+      "before": {
+        "ms": 2661.7255000000005,
+        "scored": 64,
+        "reachable": 2608,
+        "partial": true,
+        "discard": "C6"
+      },
+      "after": {
+        "ms": 1678.7178000000004,
+        "scored": 102,
+        "reachable": 2608,
+        "partial": true,
+        "discard": "C6",
+        "scenarioWork": 2048
+      }
+    },
+    {
+      "key": "seed-73001",
+      "repeat": 1,
+      "after": {
+        "ms": 756.1144999999997,
+        "scored": 160,
+        "reachable": 1616,
+        "partial": true,
+        "discard": "B4",
+        "scenarioWork": 1846
+      },
+      "before": {
+        "ms": 739.2678999999989,
+        "scored": 64,
+        "reachable": 1616,
+        "partial": true,
+        "discard": "B6"
+      }
+    },
+    {
+      "key": "seed-73149",
+      "repeat": 1,
+      "after": {
+        "ms": 1100.063399999999,
+        "scored": 170,
+        "reachable": 170,
+        "partial": false,
+        "discard": "WW",
+        "scenarioWork": 1564
+      },
+      "before": {
+        "ms": 2815.265800000001,
+        "scored": 170,
+        "reachable": 170,
+        "partial": false,
+        "discard": "WW"
+      }
+    },
+    {
+      "key": "phase1-B",
+      "repeat": 1,
+      "after": {
+        "ms": 27.382699999998295,
+        "scored": 32,
+        "reachable": 32,
+        "partial": false,
+        "discard": "D4",
+        "scenarioWork": 64
+      },
+      "before": {
+        "ms": 42.67389999999796,
+        "scored": 32,
+        "reachable": 32,
+        "partial": false,
+        "discard": "D4"
+      }
+    },
+    {
+      "key": "mixed-chows-replay",
+      "repeat": 1,
+      "after": {
+        "ms": 1148.2726000000002,
+        "scored": 186,
+        "reachable": 186,
+        "partial": false,
+        "discard": "DR",
+        "scenarioWork": 1780
+      },
+      "before": {
+        "ms": 3252.2382,
+        "scored": 186,
+        "reachable": 186,
+        "partial": false,
+        "discard": "DR"
+      }
+    },
+    {
+      "key": "seven-pairs",
+      "repeat": 1,
+      "after": {
+        "ms": 1378.598399999999,
+        "scored": 160,
+        "reachable": 12896,
+        "partial": true,
+        "discard": "DR",
+        "scenarioWork": 1920
+      },
+      "before": {
+        "ms": 1426.7815999999984,
+        "scored": 64,
+        "reachable": 12896,
+        "partial": true,
+        "discard": "DR"
+      }
+    },
+    {
+      "key": "knitted-straight",
+      "repeat": 1,
+      "after": {
+        "ms": 1686.8922999999995,
+        "scored": 102,
+        "reachable": 2608,
+        "partial": true,
+        "discard": "C6",
+        "scenarioWork": 2048
+      },
+      "before": {
+        "ms": 2627.2678000000014,
+        "scored": 64,
+        "reachable": 2608,
+        "partial": true,
+        "discard": "C6"
+      }
+    },
+    {
+      "key": "seed-73001",
+      "repeat": 2,
+      "before": {
+        "ms": 736.4760000000024,
+        "scored": 64,
+        "reachable": 1616,
+        "partial": true,
+        "discard": "B6"
+      },
+      "after": {
+        "ms": 741.397100000002,
+        "scored": 160,
+        "reachable": 1616,
+        "partial": true,
+        "discard": "B4",
+        "scenarioWork": 1846
+      }
+    },
+    {
+      "key": "seed-73149",
+      "repeat": 2,
+      "before": {
+        "ms": 2839.669099999999,
+        "scored": 170,
+        "reachable": 170,
+        "partial": false,
+        "discard": "WW"
+      },
+      "after": {
+        "ms": 1077.6079000000027,
+        "scored": 170,
+        "reachable": 170,
+        "partial": false,
+        "discard": "WW",
+        "scenarioWork": 1564
+      }
+    },
+    {
+      "key": "phase1-B",
+      "repeat": 2,
+      "before": {
+        "ms": 39.99289999999746,
+        "scored": 32,
+        "reachable": 32,
+        "partial": false,
+        "discard": "D4"
+      },
+      "after": {
+        "ms": 24.648000000001048,
+        "scored": 32,
+        "reachable": 32,
+        "partial": false,
+        "discard": "D4",
+        "scenarioWork": 64
+      }
+    },
+    {
+      "key": "mixed-chows-replay",
+      "repeat": 2,
+      "before": {
+        "ms": 3256.163499999995,
+        "scored": 186,
+        "reachable": 186,
+        "partial": false,
+        "discard": "DR"
+      },
+      "after": {
+        "ms": 1100.5324000000037,
+        "scored": 186,
+        "reachable": 186,
+        "partial": false,
+        "discard": "DR",
+        "scenarioWork": 1780
+      }
+    },
+    {
+      "key": "seven-pairs",
+      "repeat": 2,
+      "before": {
+        "ms": 1428.9544999999998,
+        "scored": 64,
+        "reachable": 12896,
+        "partial": true,
+        "discard": "DR"
+      },
+      "after": {
+        "ms": 1391.0818,
+        "scored": 160,
+        "reachable": 12896,
+        "partial": true,
+        "discard": "DR",
+        "scenarioWork": 1920
+      }
+    },
+    {
+      "key": "knitted-straight",
+      "repeat": 2,
+      "before": {
+        "ms": 2635.5216,
+        "scored": 64,
+        "reachable": 2608,
+        "partial": true,
+        "discard": "C6"
+      },
+      "after": {
+        "ms": 1683.2828000000009,
+        "scored": 102,
+        "reachable": 2608,
+        "partial": true,
+        "discard": "C6",
+        "scenarioWork": 2048
+      }
+    }
+  ]
+}

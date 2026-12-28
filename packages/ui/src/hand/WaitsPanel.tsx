@@ -1,4 +1,4 @@
-import { computeTenpaiCompletions, MINIMUM_POINTS_TO_WIN, type CompletionScenario, type GameState, type Seat } from '@mahjong-mcr/engine'
+import { computeTenpaiCompletions, MINIMUM_POINTS_TO_WIN, type CompletionScenario, type GameState, type ReadyHandWaits, type Seat, type TileTypeId } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
 import { TileFaceContent } from '../tiles/TileFaceContent.js'
@@ -7,6 +7,8 @@ import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
 export interface WaitsPanelProps {
   state: GameState
   forSeat: Seat
+  analysis?: ReadyHandWaits
+  afterDiscard?: TileTypeId
 }
 
 // The beginner trap this exists for: a hand can be genuinely tenpai on a
@@ -47,10 +49,10 @@ function ScoreFacts({ scenario }: { scenario: CompletionScenario }) {
 // happened yet, so whether it turns out to be a kong's replacement is
 // still open; any wait could in principle be claimed by robbing a kong).
 // Renders nothing outside tenpai (computeTenpaiCompletions' own contract).
-export function WaitsPanel({ state, forSeat }: WaitsPanelProps) {
+export function WaitsPanel({ state, forSeat, analysis, afterDiscard }: WaitsPanelProps) {
   const { tileScale } = useSettingsContext()
-  const completions = computeTenpaiCompletions(state, forSeat)
-  if (completions.length === 0) return null
+  const completions = analysis?.completions ?? computeTenpaiCompletions(state, forSeat)
+  if (completions.length === 0 && !analysis?.exhaustedTileTypes.length) return null
 
   return (
     <div
@@ -59,7 +61,8 @@ export function WaitsPanel({ state, forSeat }: WaitsPanelProps) {
       aria-label="Ready hand — waits"
       className="flex flex-col gap-2 rounded-lg border border-sky-700 bg-sky-950/30 p-3 text-sm"
     >
-      <h3 className="font-semibold text-sky-300">Ready hand — waiting on</h3>
+      <h3 className="font-semibold text-sky-300">{afterDiscard ? `After discarding ${tileDisplayName(afterDiscard)} — ready hand` : 'Current hand — ready hand'} — waiting on</h3>
+      <p className="text-xs text-neutral-400">These scores assume ordinary future turns. A special event may score differently.</p>
       <div className="flex flex-wrap gap-3">
         {completions.map(({ tileType, primary, additional }) => {
           const [discard, selfDraw] = primary
@@ -70,6 +73,7 @@ export function WaitsPanel({ state, forSeat }: WaitsPanelProps) {
               </div>
               <div className="flex flex-col gap-0.5 text-xs leading-tight text-neutral-300">
                 <span className="font-medium text-neutral-100">{tileDisplayName(tileType)}</span>
+                <span>{analysis ? `${completions.find(c => c.tileType === tileType)?.unseenCopies ?? 0} unseen copies` : ''}</span>
                 <span>
                   <ScoreFacts scenario={discard} /> if claimed
                 </span>
@@ -91,6 +95,7 @@ export function WaitsPanel({ state, forSeat }: WaitsPanelProps) {
           )
         })}
       </div>
+      {analysis && analysis.exhaustedTileTypes.length > 0 && <p className="text-xs text-amber-200">Exhausted structural wait: {analysis.exhaustedTileTypes.map(tileDisplayName).join(', ')}. All physical copies are accounted for.</p>}
     </div>
   )
 }

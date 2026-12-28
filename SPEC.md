@@ -131,11 +131,14 @@ Clarity (§5a) and physical believability are tracked as two separate, both-requ
 
 **On-demand only, hidden by default** — the coach panel does not appear until the player taps Hint, and is never shown for bots. This was an explicit decision: an always-visible co-pilot (as v6's mockup shows it by default) risks becoming a crutch the player never weans off; gating it behind a deliberate action forces the player to commit to a read of the hand first.
 
-Content is organized as v6's tabbed panel (Best move / Hand plan / Tile safety), which maps onto the original three depth levels rather than replacing them:
+The movable **Hand Coach** window has four focused views, per the owner's Phase 2.1 brief (`docs/experiments/Codex-Hand-Coach-Tabs.md`, 2026-12-27). These preserve progressive disclosure without repeating the same analysis in each view:
 
-- **Best move tab ≈ Nudge + Options:** the recommended discard with a one-line reason is the shallow read; the numbered "why this is the strongest move" reasoning and "other reasonable choices" below it are the deeper options-level detail, both available as soon as the tab is open — no extra click needed to go from nudge to reasoning once the player has chosen to ask.
-- **Hand plan tab ≈ Tutor:** current hand shape, primary route, shanten-equivalent structure, and what would change the plan — full analysis, including whether the hand can reach the 8-point minimum (a critical MCR-specific trap for learners).
-- **Tile safety tab:** visible-copy evidence and defensive reasoning for the selected tile (reuses the tile-inspector counts from §5, and doubles as the defense/danger indicator from §9).
+- **Advice:** the recommended discard, its tile face and a concrete reason; one supported comparison and a link to the plan. An available legal Hu takes priority. Preserve the verified winning-tile table for ready hands.
+- **Hand plan:** what to retain, collect and pursue, with grouped tiles, claim restrictions and a useful pivot. Other structures, unseen-copy evidence and search methodology stay under disclosures.
+- **Scoring:** actual completed-hand scoring examples grouped by fan breakdown and outcome, with discard wins and self-draw side by side. Expanded finishes show required tile multiplicities, final-tile conditions and fan contributions. Below-minimum outcomes and partial search coverage remain explicit; independent estimates never imply a verified legal win.
+- **Safety:** visible-copy evidence and defensive reasoning for the selected tile, defaulting to the proposed discard if no tile is selected. It reuses the tile inspector and defense assessment from §5/§9.
+
+All views share the same proposed discard and position. Recommendations remain offline. Practice retains its separate four-groups-and-a-pair objective and omits Scoring and Full MCR's eight-point requirement.
 
 Additional learning aids:
 

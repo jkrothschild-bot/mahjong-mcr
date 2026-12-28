@@ -85,6 +85,15 @@ function dummyMelds(count: number): Meld[] {
 // decomposeHand directly (melds.length can only be 0 or 1 for this to fit
 // within 4 total sets).
 function detectKnittedStraight(ctx: HandContext): FanMatch[] {
+  // App.1 p.34 fan34 example3 consists of the full nine knitted singles
+  // and five Honor singles, explicitly captioned "Combined with Knitted
+  // Straight". It has no pair or ordinary set; #20's contrary ruling was
+  // based on fan35's separate examples rather than this direct example.
+  if (ctx.specialShape === 'honorsAndKnittedTiles' &&
+      ctx.concealedTiles.filter(t => !isHonorTypeId(typeIdOfInstance(t))).length === 9 &&
+      detectLesserHonorsAndKnittedTiles(ctx).length > 0) {
+    return [{ fanId: 35, count: 1 }]
+  }
   const additionalSetsNeeded = 4 - ctx.melds.length - 3
   if (additionalSetsNeeded < 0 || additionalSetsNeeded > 1) return []
 

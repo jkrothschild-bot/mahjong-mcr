@@ -56,6 +56,10 @@ export interface HandContext {
 export interface FanMatch {
   fanId: number
   count: number // >1 for fans that can apply multiple times (later batches; always 1 for this batch's fans)
+  // §3.8.1 p.17 / App.1 p.39: one melded plus one concealed kong is
+  // explicitly six points, although fan 57's ordinary two-melded value is
+  // four. Preserve the 81-fan registry while representing this named case.
+  variant?: 'mixedKongs'
 }
 
 export interface ScoreResult {

@@ -24,7 +24,7 @@ describe('RouteToPointsPanel', () => {
     const measured = screen.getByTestId('route-candidate-exact') // Seven Pairs
     const developing = screen.getAllByTestId('route-candidate-rough') // Half Flush, All Simples
     expect(measured).toHaveTextContent('◆ Exact')
-    expect(measured).toHaveTextContent('6 tile types still needed') // sevenPairsCandidate's own 6-tile tilesNeeded
+    expect(measured).toHaveTextContent('6 structural steps remaining; 6 helpful tile types')
     expect(measured).toHaveClass('border-sky-700')
     for (const row of developing) {
       expect(row).toHaveTextContent('◇ Rough estimate')

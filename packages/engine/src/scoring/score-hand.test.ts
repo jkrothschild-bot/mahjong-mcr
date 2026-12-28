@@ -536,16 +536,9 @@ describe('Three Kongs / Four Kongs supersede the kong-count fans (docs/rules/dec
     expect(fanIds).not.toContain(74)
   })
 
-  // NOT part of the fix: with only 2 total kongs (1 melded + 1 concealed),
-  // Three/Four Kongs never fires, so this pair is untouched by the new
-  // exclusions — Melded Kong (74) and Concealed Kong (67) simply add, 1+2=3.
-  // mcr_EN.pdf p.17/p.39 separately state this exact composition is worth 6
-  // points, not 3 — left unimplemented, recorded as open follow-up in
-  // decisions.md #61 rather than guessed at here (no existing fanId can
-  // represent a flat 6 under the current FanMatch/registry architecture).
-  // This test pins CURRENT (unchanged) behavior so a future fix to that gap
-  // is a deliberate, visible change to this assertion, not a silent one.
-  it('2 kongs only (1 melded + 1 concealed) stay additive at 3, unaffected by this fix', () => {
+  // Fan 57's rulebook row (p.17) and worked example (p.39) assign the mixed
+  // pair 6 points. It remains distinct from the 3-/4-kong supersession rule.
+  it('2 kongs only (1 melded + 1 concealed) score the six-point mixed pair', () => {
     const pair = idsFor('C3', 2)
     const melds = [
       meldedKongMeld('m0', idsFor('C2', 4)),
@@ -555,8 +548,9 @@ describe('Three Kongs / Four Kongs supersede the kong-count fans (docs/rules/dec
     ]
     const result = scoreHand({ concealedTiles: pair, melds, winMethod: 'discard', winningTile: pair[1] })
     const fanIds = result.fanMatches.map((m) => m.fanId)
-    expect(fanIds).toContain(74) // Melded Kong, 1pt
-    expect(fanIds).toContain(67) // Concealed Kong, 2pts
+    expect(result.fanMatches).toContainEqual(expect.objectContaining({ fanId: 57, variant: 'mixedKongs' }))
+    expect(fanIds).not.toContain(74)
+    expect(fanIds).not.toContain(67)
     expect(fanIds).not.toContain(17)
     expect(fanIds).not.toContain(5)
   })

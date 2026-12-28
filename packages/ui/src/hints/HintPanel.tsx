@@ -1,5 +1,5 @@
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import type { GameState, Hand, Seat, TileTypeId, Wind } from '@mahjong-mcr/engine'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { analyzeReadyHand, computeBestMoveHint, projectReadyHandDiscard, typeIdOfInstance, type GameState, type Hand, type PreTenpaiAnalysis, type Seat, type TileTypeId, type Wind } from '@mahjong-mcr/engine'
 import { BestMoveTab } from './BestMoveTab.js'
 import { HandPlanTab } from './HandPlanTab.js'
 import { RouteToPointsTab } from './RouteToPointsTab.js'
@@ -21,10 +21,10 @@ export interface HintPanelProps {
 type HintTab = 'bestMove' | 'handPlan' | 'routeToPoints' | 'tileSafety'
 
 const TABS: { id: HintTab; label: string }[] = [
-  { id: 'bestMove', label: 'Hand Coach' },
+  { id: 'bestMove', label: 'Advice' },
   { id: 'handPlan', label: 'Hand plan' },
-  { id: 'routeToPoints', label: 'Scoring Opportunities' },
-  { id: 'tileSafety', label: 'Tile Discard Safety' },
+  { id: 'routeToPoints', label: 'Scoring' },
+  { id: 'tileSafety', label: 'Safety' },
 ]
 
 interface WindowPosition {
@@ -48,10 +48,8 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 // SPEC.md §6's Hand Coach: on-demand only, hidden until the player taps
-// Hint (CLAUDE.md — never automatic, never shown for bots). The original
-// three tabs map onto nudge/options/tutor; the space-driven fourth route tab
-// is the owner-reviewed exception tracked in OPEN-WORK.md §A13 until the
-// governing docs are reconciled.
+// Hint (CLAUDE.md — never automatic, never shown for bots). Its four
+// focused views share the same state analysis and proposed discard.
 //
 // Rendered as a movable modeless window, not inline in the board's normal
 // flow — an inline panel pushed the board well past the iPad viewport. The
@@ -62,7 +60,47 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
   const [tab, setTab] = useState<HintTab>('bestMove')
   const [position, setPosition] = useState<WindowPosition>({ x: 0, y: 0 })
   const panelRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
   const dragStartRef = useRef<DragStart | null>(null)
+  const analysis = useMemo(() => rulesMode === 'mcr' && state.players[forSeat].hand === hand ? analyzeReadyHand(state, forSeat) : undefined, [state, forSeat, hand, rulesMode])
+  const [strategySnapshot, setStrategySnapshot] = useState<{ state: GameState; result: PreTenpaiAnalysis } | undefined>()
+  const strategy = strategySnapshot?.state === state ? strategySnapshot.result : undefined
+  const [errorSnapshot, setErrorSnapshot] = useState<{ state: GameState; message: string } | undefined>()
+  const strategyError = errorSnapshot?.state === state ? errorSnapshot.message : undefined
+  const needsStrategy = typeof Worker !== 'undefined' && rulesMode === 'mcr' && state.phase === 'awaitingDiscard' && state.currentSeat === forSeat &&
+    !!analysis && !analysis.currentWin && !analysis.currentClaim &&
+    !analysis.recommendedDiscard && analysis.current.completions.length === 0 && hand.concealedTiles.length > 0
+  useEffect(() => {
+    setStrategySnapshot(undefined)
+    setErrorSnapshot(undefined)
+    if (!needsStrategy) return
+    let active = true
+    const worker = new Worker(new URL('./preTenpai.worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = (event: MessageEvent<{ result?: PreTenpaiAnalysis; error?: string }>) => {
+      if (!active) return
+      if (event.data.result) setStrategySnapshot({ state, result: event.data.result })
+      else setErrorSnapshot({ state, message: event.data.error ?? 'Analysis failed' })
+    }
+    worker.onerror = () => { if (active) setErrorSnapshot({ state, message: 'Analysis failed' }) }
+    worker.postMessage({ state, forSeat })
+    return () => { active = false; worker.terminate() }
+  }, [state, forSeat, needsStrategy])
+
+  const strategyPending = needsStrategy && !strategy && !strategyError
+  // Choose and project once for every view. Projection preserves the discarded
+  // identity in the public river, so it never becomes an unseen copy.
+  const proposal = useMemo(() => {
+    if (analysis?.currentWin || analysis?.currentClaim || strategyPending) return undefined
+    const ready = analysis?.discards.find(item => item.tile === analysis.recommendedDiscard)
+    if (ready) return { tile: ready.tile, tileType: ready.tileType, state: ready.projectedState }
+    const tile = strategy?.recommendedDiscard ?? (state.phase === 'awaitingDiscard' && state.currentSeat === forSeat
+      ? computeBestMoveHint(hand, { prevailingWind, seatWind }, rulesMode)?.recommendedDiscard : undefined)
+    if (tile === undefined || state.players[forSeat].hand !== hand || !hand.concealedTiles.includes(tile)) return undefined
+    return { tile, tileType: typeIdOfInstance(tile), state: projectReadyHandDiscard(state, forSeat, tile) }
+  }, [analysis, strategy, strategyPending, state, hand, forSeat, prevailingWind, seatWind, rulesMode])
+
+  useEffect(() => { if (contentRef.current) contentRef.current.scrollTop = 0 }, [tab, state])
+  useEffect(() => { if (rulesMode === 'practice' && tab === 'routeToPoints') setTab('bestMove') }, [rulesMode, tab])
 
   if (forSeat !== HUMAN_SEAT) return null
 
@@ -130,11 +168,11 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
         aria-label="Hand Coach"
         data-testid="hint-panel"
         style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0)` }}
-        className="pointer-events-auto flex max-h-[85vh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-lg border border-indigo-700 bg-neutral-900 p-4 shadow-2xl"
+        className="pointer-events-auto flex max-h-[85vh] w-full max-w-xl flex-col gap-3 overflow-hidden rounded-lg border border-indigo-700 bg-neutral-900 p-3 shadow-2xl sm:p-4"
       >
-        <div className="flex items-center justify-between">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold text-indigo-300">Hand Coach</h3>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-1">
             <button
               type="button"
               aria-label="Move Hand Coach window"
@@ -166,15 +204,27 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
           </div>
         </div>
 
-        <div role="tablist" aria-label="Hand Coach views" className="grid grid-cols-2 gap-1 sm:grid-cols-4">
+        <div role="tablist" aria-label="Hand Coach views" className={`grid shrink-0 gap-1 ${rulesMode === 'mcr' ? 'grid-cols-4' : 'grid-cols-3'}`}>
           {TABS.filter(({ id }) => rulesMode === 'mcr' || id !== 'routeToPoints').map(({ id, label }) => (
             <button
               key={id}
               type="button"
               role="tab"
+              id={`coach-tab-${id}`}
+              aria-controls="coach-tab-content"
               aria-selected={tab === id}
+              tabIndex={tab === id ? 0 : -1}
               onClick={() => setTab(id)}
-              className={`min-h-11 rounded-md border px-3 text-sm ${
+              onKeyDown={(event) => {
+                const tabs = TABS.filter(item => rulesMode === 'mcr' || item.id !== 'routeToPoints')
+                const index = tabs.findIndex(item => item.id === id)
+                const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1
+                if (next < 0) return
+                event.preventDefault()
+                setTab(tabs[next]!.id)
+                document.getElementById(`coach-tab-${tabs[next]!.id}`)?.focus()
+              }}
+              className={`min-h-11 min-w-0 rounded-md border px-1 text-sm ${
                 tab === id ? 'border-indigo-400 bg-indigo-500 text-neutral-900 font-semibold' : 'border-neutral-600 hover:bg-neutral-800'
               }`}
             >
@@ -183,13 +233,16 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
           ))}
         </div>
 
-        <div role="tabpanel">
-          {tab === 'bestMove' && <BestMoveTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} />}
-          {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} state={state} forSeat={forSeat} />}
+        <div ref={contentRef} role="tabpanel" id="coach-tab-content" aria-labelledby={`coach-tab-${tab}`} className="min-h-0 overflow-y-auto overscroll-contain">
+          {strategyPending && tab !== 'tileSafety' ? <p role="status" className="py-3 text-sm text-neutral-300">Analysing scoring routes…</p> : <>
+          {strategyError && tab !== 'tileSafety' && <p role="alert" className="mb-3 text-sm text-amber-200">Scoring route analysis failed: {strategyError}. Showing a structural suggestion for this position.</p>}
+          {tab === 'bestMove' && <BestMoveTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} state={state} forSeat={forSeat} analysis={analysis} strategy={strategy} onHandPlan={() => setTab('handPlan')} onFanClick={onOpenEncyclopedia} />}
+          {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} state={proposal?.state ?? state} forSeat={forSeat} analysis={analysis} strategy={strategy} viewedHand={proposal?.state.players[forSeat].hand ?? hand} afterDiscard={proposal?.tileType} onScoring={() => setTab('routeToPoints')} />}
           {tab === 'routeToPoints' && (
-            <RouteToPointsTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} onFanClick={onOpenEncyclopedia} />
+            <RouteToPointsTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} analysis={analysis} strategy={strategy} viewedHand={proposal?.state.players[forSeat].hand ?? hand} afterDiscard={proposal?.tileType} forSeat={forSeat} onFanClick={onOpenEncyclopedia} />
           )}
-          {tab === 'tileSafety' && <TileSafetyTab state={state} forSeat={forSeat} selectedTypeId={selectedTypeId} />}
+          </>}
+          {tab === 'tileSafety' && <TileSafetyTab state={state} forSeat={forSeat} selectedTypeId={selectedTypeId ?? proposal?.tileType ?? null} />}
         </div>
       </div>
     </div>

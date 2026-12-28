@@ -1,0 +1,123 @@
+[
+  {
+    "started": 2737,
+    "finished": 6061,
+    "events": [
+      {
+        "kind": "posted",
+        "at": 3453
+      },
+      {
+        "kind": "received",
+        "at": 5482
+      }
+    ],
+    "renders": [
+      {
+        "phase": "mount",
+        "actualDuration": 91,
+        "startTime": 506,
+        "commitTime": 599
+      },
+      {
+        "phase": "nested-update",
+        "actualDuration": 18,
+        "startTime": 652,
+        "commitTime": 671
+      },
+      {
+        "phase": "update",
+        "actualDuration": 10,
+        "startTime": 1617,
+        "commitTime": 1627
+      },
+      {
+        "phase": "update",
+        "actualDuration": 26,
+        "startTime": 3419,
+        "commitTime": 3445
+      },
+      {
+        "phase": "update",
+        "actualDuration": 4,
+        "startTime": 5508,
+        "commitTime": 5512
+      }
+    ],
+    "gaps": [
+      {
+        "start": 2955,
+        "end": 3478,
+        "ms": 523
+      },
+      {
+        "start": 3478,
+        "end": 3954,
+        "ms": 476
+      },
+      {
+        "start": 5513,
+        "end": 5996,
+        "ms": 483
+      }
+    ]
+  },
+  {
+    "started": 2004,
+    "finished": 4894,
+    "events": [
+      {
+        "kind": "posted",
+        "at": 2213
+      },
+      {
+        "kind": "received",
+        "at": 4312
+      }
+    ],
+    "renders": [
+      {
+        "phase": "mount",
+        "actualDuration": 91,
+        "startTime": 514,
+        "commitTime": 607
+      },
+      {
+        "phase": "nested-update",
+        "actualDuration": 21,
+        "startTime": 660,
+        "commitTime": 682
+      },
+      {
+        "phase": "update",
+        "actualDuration": 10,
+        "startTime": 1395,
+        "commitTime": 1406
+      },
+      {
+        "phase": "update",
+        "actualDuration": 25,
+        "startTime": 2177,
+        "commitTime": 2203
+      },
+      {
+        "phase": "update",
+        "actualDuration": 4,
+        "startTime": 4338,
+        "commitTime": 4342
+      }
+    ],
+    "gaps": [
+      {
+        "start": 2162,
+        "end": 2688,
+        "ms": 526
+      },
+      {
+        "start": 4343,
+        "end": 4828,
+        "ms": 485
+      }
+    ]
+  }
+]

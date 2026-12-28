@@ -54,11 +54,10 @@ describe('BestMoveTab', () => {
     expect(routeList).toHaveTextContent('Seven Pairs')
   })
 
-  it('shows a confidence chip', () => {
+  it('labels the fallback as a structural suggestion, without a win-probability claim', () => {
     render(<BestMoveTab hand={handWith(tenpaiPlusIsolated())} prevailingWind="east" seatWind="east" />)
-    // The isolated North Wind is the UNIQUE way to stay at shanten 0 — no
-    // second candidate, so confidence is 100%.
-    expect(screen.getByTestId('best-move-confidence')).toHaveTextContent('100% confidence')
+    expect(screen.getByTestId('best-move-confidence')).toHaveTextContent('Structural suggestion')
+    expect(screen.getByTestId('best-move-confidence')).not.toHaveTextContent('%')
   })
 
   it('shows no alternatives list when the recommended discard is uniquely best', () => {
@@ -79,11 +78,30 @@ describe('BestMoveTab', () => {
     ]
   }
 
-  it('shows alternatives with a relative percentage when several candidates tie', () => {
+  it('shows structural alternatives without an ambiguous relative percentage', () => {
     render(<BestMoveTab hand={handWith(kickoffLiveHand())} prevailingWind="east" seatWind="east" />)
     const list = screen.getByRole('list', { name: 'Other reasonable discards' })
     expect(list.querySelectorAll('[role="listitem"]').length).toBeGreaterThan(0)
-    expect(list).toHaveTextContent('%')
+    expect(list).toHaveTextContent('Structural alternative')
+    expect(list).not.toHaveTextContent('%')
+  })
+
+  it('shows pung value beside structural alternatives (decisions.md #60)', () => {
+    // East seat + East prevalent: East is as efficient as North but worth 4
+    // as a pung, not 1 — the card must not read as interchangeable.
+    const tiles = [
+      ...idsFor('C3', 2), ...idsFor('C6', 1), ...idsFor('C9', 1), ...idsFor('D1', 1), ...idsFor('D3', 1), ...idsFor('D7', 1),
+      ...idsFor('B4', 1), ...idsFor('B8', 1), ...idsFor('B9', 1), ...idsFor('WE', 1), ...idsFor('WN', 1), ...idsFor('DR', 1), ...idsFor('DG', 1),
+    ]
+    render(<BestMoveTab hand={handWith(tiles)} prevailingWind="east" seatWind="east" />)
+    const list = screen.getByRole('list', { name: 'Other reasonable discards' })
+    const cards = [...list.querySelectorAll('[role="listitem"]')]
+    const east = cards.find((c) => c.textContent?.includes('East Wind'))!
+    const north = cards.find((c) => c.textContent?.includes('North Wind'))!
+    expect(east).toHaveTextContent('Structural alternative')
+    expect(east).toHaveTextContent('Pung 4 pts')
+    expect(north).toHaveTextContent('Pung 1 pt')
+    expect(cards.indexOf(north)).toBeLessThan(cards.indexOf(east))
   })
 
   it('dedupeAlternatives collapses consecutive same-type entries into one card with a ×N count', () => {

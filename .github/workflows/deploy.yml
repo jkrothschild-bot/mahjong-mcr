@@ -21,12 +21,21 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
 
-      - run: npm run build --workspace=@mahjong-mcr/ui
+      - name: Build authenticated game
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY before deploying accounts."
+            exit 1
+          fi
+          npm run build --workspace=@mahjong-mcr/ui
 
       - uses: actions/upload-pages-artifact@v3
         with:

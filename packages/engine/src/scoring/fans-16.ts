@@ -1,5 +1,5 @@
 import type { FanMatch, HandContext } from './types.js'
-import { allSets, combinations3, parseSuited, type ParsedSuited } from './set-helpers.js'
+import { allSets, concealedPungCount, combinations3, parseSuited, type ParsedSuited } from './set-helpers.js'
 
 const SUITS = ['C', 'D', 'B'] as const
 
@@ -137,9 +137,7 @@ function detectTriplePung(ctx: HandContext): FanMatch[] {
 // including an exposed pung or a chow.
 function detectThreeConcealedPungs(ctx: HandContext): FanMatch[] {
   if (!ctx.decomposition) return []
-  const sets = allSets(ctx.melds, ctx.decomposition)
-  const concealedPungCount = sets.filter((s) => s.kind !== 'chow' && s.concealed).length
-  return concealedPungCount === 3 ? [{ fanId: 33, count: 1 }] : []
+  return concealedPungCount(ctx) === 3 ? [{ fanId: 33, count: 1 }] : []
 }
 
 export const FANS_16_DETECTORS: Readonly<Record<number, (ctx: HandContext) => FanMatch[]>> = {

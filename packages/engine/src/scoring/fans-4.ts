@@ -61,6 +61,11 @@ function detectFullyConcealedHand(ctx: HandContext): FanMatch[] {
 // melded kongs no longer also scores this.
 function detectTwoMeldedKongs(ctx: HandContext): FanMatch[] {
   const count = ctx.melds.filter((m) => m.kind === 'kong' && m.exposure === 'exposed').length
+  const concealed = ctx.melds.filter((m) => m.kind === 'kong' && m.exposure === 'concealed').length
+  // §3.8.1 p.17 / App.1 p.39 example 2: exactly one of each kind of
+  // kong scores six points as one named mixed combination. Fan 57's normal
+  // registry value remains four for two melded kongs.
+  if (count === 1 && concealed === 1) return [{ fanId: 57, count: 1, variant: 'mixedKongs' }]
   return count === 2 ? [{ fanId: 57, count: 1 }] : []
 }
 

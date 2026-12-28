@@ -66,7 +66,7 @@ export const FAN_RULE_TEXT: Readonly<Record<number, string>> = {
   43: 'A hand that would otherwise earn 0 points (excluding the Flower Tiles).',
   44: 'Going out (making mahjong) on a pick of the very last tile of the wall. (Points for Self-Drawn may not be combined.)',
   45: 'The last tile (of the game) discarded by another player.',
-  46: 'Going out (making mahjong) off the discard which is the last tile in the game. Going out (making mahjong) on the replacement tile drawn after achieving a kong (not on a Flower replacement).',
+  46: 'Winning on the replacement draw after declaring a kong. A subsequent flower replacement does not qualify. Last Tile Claim is a separate discard-win event (2014 MCR, Appendix 1 p.100).',
   47: 'Winning off the tile that somebody adds to a melded pung (to create a Kong). (The points for Last Tile may not be combined.)',
   48: 'A hand that includes two Concealed Kongs.',
   49: 'A hand formed by four Pungs (or Kongs) and one pair.',

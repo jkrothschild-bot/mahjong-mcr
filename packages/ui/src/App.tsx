@@ -136,7 +136,12 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
     // problem and have never paused; if that's worth fixing, this is the
     // hook to fix it with.
   })
-  const beginNextHand = () => startNextHand()
+  const beginNextHand = async () => {
+    if (rulesModeFor(config) === 'practice' && matchState.completed) {
+      await onRestart?.()
+      resetMatch()
+    } else startNextHand()
+  }
   // Dev-only worst-case occupancy override (KICKOFF-phase5-melds-backs.md's
   // prerequisite harness) — ?occupancy=worst, DEV builds only, read once at
   // mount (a reload picks up a changed param; this is a screenshot-capture
@@ -200,7 +205,7 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
   )
   const { selectedTileId, selectTile, requestDiscardTile } = useDiscardFlow({ onSubmitDiscard })
   const leaveToHome = async () => {
-    if (!onHome) { window.location.assign(import.meta.env.BASE_URL); return }
+    if (!onHome) { window.location.assign(`${import.meta.env.BASE_URL}${rulesModeFor(config) === 'practice' ? 'play?learning=path' : ''}`); return }
     setHomePending(true)
     try {
       await onHome({ gameState: state, matchState, matchScores, matchMoveLogs })
@@ -232,9 +237,9 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
     <div className="h-svh overflow-hidden bg-neutral-900 text-neutral-100 flex flex-col">
       <header className="flex items-center overflow-hidden border-b border-neutral-700 px-4 py-1">
         <div className="relative z-10 flex shrink-0 items-center gap-2 bg-neutral-900 pr-2">
-          <Tooltip content="Return to the home page."><button type="button" aria-label={homePending ? 'Saving and returning home' : 'Home'} disabled={homePending || logoutPending} onClick={() => void leaveToHome()} className="inline-grid size-11 shrink-0 place-items-center rounded-md border border-neutral-600 hover:bg-neutral-800 disabled:opacity-60"><HomeIcon className="size-5" /></button></Tooltip>
+          <Tooltip content={rulesModeFor(config) === 'practice' ? 'Back to Learning Path' : 'Return to the home page.'}><button type="button" aria-label={rulesModeFor(config) === 'practice' ? 'Back to Learning Path' : homePending ? 'Saving and returning home' : 'Home'} disabled={homePending || logoutPending} onClick={() => void leaveToHome()} className={`inline-grid min-h-11 shrink-0 place-items-center rounded-md border border-neutral-600 hover:bg-neutral-800 disabled:opacity-60 ${rulesModeFor(config) === 'practice' ? 'px-2 text-xs' : 'size-11'}`}>{rulesModeFor(config) === 'practice' ? 'Learning Path' : <HomeIcon className="size-5" />}</button></Tooltip>
           <span aria-hidden="true" className="h-6 w-px bg-neutral-700" />
-          <Tooltip content="Return to the home page."><button type="button" disabled={homePending || logoutPending} onClick={() => void leaveToHome()} className="hidden text-lg font-semibold tracking-tight hover:text-amber-300 disabled:opacity-60 lg:inline">MCR Mahjong Mentor</button></Tooltip>
+          <Tooltip content={rulesModeFor(config) === 'practice' ? 'Back to Learning Path' : 'Return to the home page.'}><button type="button" disabled={homePending || logoutPending} onClick={() => void leaveToHome()} className="hidden text-lg font-semibold tracking-tight hover:text-amber-300 disabled:opacity-60 lg:inline">MCR Mahjong Mentor</button></Tooltip>
           <span className="hidden text-xs text-neutral-400 2xl:inline">Learn while you play</span>
           <Tooltip content={rulesModeFor(config) === 'practice' ? 'Practice uses standard four-groups-and-a-pair wins with no 8-point minimum.' : config.assistance === 'learning' ? 'Learning Mode gives you extra help and explanations while you play.' : 'Play Without Help removes hints and strategy explanations.'}><span tabIndex={0} className={`rounded-full border px-2 py-0.5 text-xs ${rulesModeFor(config) === 'practice' ? 'inline-flex border-amber-400 bg-amber-950 text-amber-200' : 'hidden border-neutral-700 text-neutral-300 lg:inline-flex'}`}>
             {rulesModeFor(config) === 'practice' ? <><span className="md:hidden">Practice</span><span className="hidden md:inline">Practice · No 8-point minimum</span></> : config.assistance === 'learning' ? 'Learning Mode' : 'Without Help'}
@@ -412,7 +417,7 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
         onReviewHand={openReplay}
         matchCompleted={matchState.completed}
         onMatchComplete={() => window.location.assign(import.meta.env.BASE_URL)}
-        onTryFullMcr={() => window.location.assign(`${import.meta.env.BASE_URL}play`)}
+        onContinueLearning={() => void leaveToHome()}
       />}
 
       {capabilities.showScoringHelp && encyclopediaOpen && <FanEncyclopedia initialFanId={encyclopediaFanId} onClose={() => setEncyclopediaOpen(false)} />}

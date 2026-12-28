@@ -94,8 +94,8 @@ describe('LandingPage state-aware actions', () => {
     const how = screen.getByRole('heading', { name: 'How it works' }).parentElement!
     expect(within(how).getAllByRole('listitem').map((item) => within(item).getByRole('heading').textContent)).toEqual([
       'Learn the basics',
-      'Practice a real hand',
-      'Learn how scoring works',
+      'Practice without scoring',
+      'Learn MCR scoring',
       'Play full MCR',
     ])
   })

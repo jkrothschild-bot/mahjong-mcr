@@ -83,7 +83,7 @@ describe('App', () => {
     render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'learning' }} />)
     expect(screen.getByText('Practice · No 8-point minimum')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Hint' }))
-    expect(screen.queryByRole('tab', { name: 'Scoring Opportunities' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Scoring' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: 'Hand plan' }))
     expect(screen.getByText(/make four groups and a pair/i)).toBeInTheDocument()
   })
@@ -200,7 +200,7 @@ describe('App', () => {
     expect(within(guide).getByRole('heading', { name: 'Getting to 8 Points' })).toBeInTheDocument()
     expect(within(guide).getByRole('button', { name: 'Previous' })).toBeDisabled()
     fireEvent.click(within(guide).getByRole('button', { name: 'Next' }))
-    expect(within(guide).getByRole('heading', { name: 'Patterns That Get You to 8' })).toBeInTheDocument()
+    expect(within(guide).getByRole('heading', { name: 'Examples of Patterns That Can Get You to 8' })).toBeInTheDocument()
     expect(guide).toHaveTextContent('Mixed Triple Chow')
     fireEvent.click(within(guide).getByRole('button', { name: 'Previous' }))
     expect(within(guide).getByRole('heading', { name: 'Getting to 8 Points' })).toBeInTheDocument()
@@ -256,6 +256,28 @@ describe('App', () => {
     expect(board.querySelectorAll('[data-wall-layer]')).toHaveLength(remaining)
     expect(reference.currentSeat).toBe(reference.dealerSeat)
     expect(reference.phase).toBe('awaitingDiscard')
+  })
+
+  it('reuses the exit control to return a live Practice hand to the learning path', async () => {
+    const onHome = vi.fn()
+    render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'learning' }} onHome={onHome} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Learning Path' }))
+    await waitFor(() => expect(onHome).toHaveBeenCalledOnce())
+    expect(onHome.mock.calls[0]![0].gameState.rulesMode).toBe('practice')
+    expect(onHome.mock.calls[0]![0].gameState.phase).not.toBe('handEnded')
+  })
+
+  it.each([false, true])('starts another Practice hand when match completed is %s', async (completed) => {
+    const initial = initLoopState(42, 'practice')
+    const snapshot: LoopState = { ...initial, matchState: { ...initial.matchState, completed }, gameState: { ...initial.gameState, phase: 'handEnded', result: { outcome: 'exhaustiveDraw' } } }
+    const onRestart = vi.fn()
+    const onSnapshotChange = vi.fn()
+    render(<App initialSnapshot={snapshot} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'learning' }} onRestart={onRestart} onSnapshotChange={onSnapshotChange} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Practice Another Hand' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Hand result' })).not.toBeInTheDocument())
+    expect(onRestart).toHaveBeenCalledTimes(completed ? 1 : 0)
+    expect(onSnapshotChange.mock.lastCall![0].gameState.rulesMode).toBe('practice')
+    expect(onSnapshotChange.mock.lastCall![0].gameState.phase).not.toBe('handEnded')
   })
 
   it('sends the current match snapshot through the explicit Home control', async () => {
@@ -462,12 +484,12 @@ describe('App', () => {
     render(<App matchSeed={42} />)
 
     expect(screen.queryByTestId('hint-panel')).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: 'Scoring Opportunities' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Scoring' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Hint' }))
     expect(screen.getByTestId('hint-panel')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Hand Coach' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tab', { name: 'Scoring Opportunities' })).toHaveAttribute('aria-selected', 'false')
+    expect(screen.getByRole('tab', { name: 'Advice' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Scoring' })).toHaveAttribute('aria-selected', 'false')
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByTestId('hint-panel')).not.toBeInTheDocument()

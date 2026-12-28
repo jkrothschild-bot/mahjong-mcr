@@ -1,0 +1,74 @@
+[
+  {
+    "key": "mixed-chows-replay",
+    "responseMs": 2387,
+    "timerMaxGapMs": 57.599999994039536,
+    "advice": "Hand Coach\nMove\nDrag to move this window, or use the arrow keys. Press Home to recenter it.\nFan encyclopedia\nClose\nAdvice\nHand plan\nScoring\nSafety\nDR\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard Red Dragon\n\nRelease this tile while keeping 8 tiles that support the main plan.\n\nSUPPORTED SCORING PLANS\n\nMixed Shifted Chows\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nMixed Straight + All Chows + Mixed Double Chow\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nLook for 8 Bamboo or 3 Dots — useful to both checked plans. Reassess after the next draw.\n\nWhite Dragon is a close alternative under the checked conditions. More search may change this choice.\n\nSee what to collect →",
+    "scroll": {
+      "height": 393,
+      "total": 393,
+      "overflow": 0
+    },
+    "status": "passed"
+  },
+  {
+    "key": "seven-pairs",
+    "responseMs": 467,
+    "timerMaxGapMs": 0,
+    "advice": "Hand Coach\nMove\nDrag to move this window, or use the arrow keys. Press Home to recenter it.\nFan encyclopedia\nClose\nAdvice\nHand plan\nScoring\nSafety\nDiscard Red Dragon.\n\nThis keeps 3 unseen copies that qualify under at least one ordinary win method.\n\nKeep these pairs: 1 Characters, 4 Characters, 2 Dots, 7 Dots, 3 Bamboo, 8 Bamboo.\n\n1 winning tile type, 3 unseen copies.\n\nSome may be in other players’ hands. Counts describe visible evidence, not win odds.\n\nYou can declare Mahjong on White Dragon from a discard or self-draw under these conditions.\n\nWinning tile\tUnseen\tOn a discard\tSelf-drawn\nWhite Dragon\t3\t24 pts\n✓ Qualifies\n\t28 pts\n✓ Qualifies\n\nQualifies means at least 8 points before flowers, under the stated conditions. Unseen copies may be in other players’ hands.\n\nWhite Dragon — copies and scoring details\n\nWhite Dragon: 3 unseen. You hold 1.\n\nAssumes the same visible copies and winds, with no future last-wall, kong-replacement or robbing-a-kong bonus. Public last-copy status is included. Fan details state each scenario.",
+    "scroll": {
+      "height": 446,
+      "total": 446,
+      "overflow": 0
+    },
+    "status": "passed"
+  },
+  {
+    "key": "thirteen-orphans",
+    "responseMs": 1308,
+    "timerMaxGapMs": 33.400000005960464,
+    "advice": "Hand Coach\nMove\nDrag to move this window, or use the arrow keys. Press Home to recenter it.\nFan encyclopedia\nClose\nAdvice\nHand plan\nScoring\nSafety\nC5\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard 5 Characters\n\nRelease this tile while keeping 12 tiles that support the main plan.\n\nSUPPORTED SCORING PLANS\n\nThirteen Orphans\n\nKeep 1, 9 Characters; 1, 9 Dots working toward this finish.\n\nGreater Honors and Knitted Tiles\n\nKeep 1, 7 Characters; East Wind; South Wind working toward this finish.\n\nLook for White Dragon — useful to both checked plans. Reassess after the next draw.\n\n7 Characters is a close alternative under the checked conditions. More search may change this choice.\n\nSee what to collect →",
+    "scroll": {
+      "height": 357,
+      "total": 357,
+      "overflow": 0
+    },
+    "status": "passed"
+  },
+  {
+    "key": "honors-knitted",
+    "responseMs": 1363,
+    "timerMaxGapMs": 44.900000005960464,
+    "advice": "Hand Coach\nMove\nDrag to move this window, or use the arrow keys. Press Home to recenter it.\nFan encyclopedia\nClose\nAdvice\nHand plan\nScoring\nSafety\nB6\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard 6 Bamboo\n\nKeep 1–2–3 Characters and 2–3–4 Characters available. These runs of three give you a choice of chows if you change plans.\n\nSUPPORTED SCORING PLANS\n\nLesser Honors and Knitted Tiles\n\nKeep 1, 4 Characters; 3, 6 Dots working toward this finish.\n\nLesser Honors and Knitted Tiles + Knitted Straight\n\nKeep 1, 4 Characters; 3, 6 Dots working toward this finish.\n\nLook for 2 Bamboo or 5 Bamboo — useful to both checked plans. Reassess after the next draw.\n\nWhy keep 2 Characters?\nSee what to collect →",
+    "scroll": {
+      "height": 435,
+      "total": 435,
+      "overflow": 0
+    },
+    "status": "passed"
+  },
+  {
+    "key": "knitted-straight",
+    "responseMs": 3304,
+    "timerMaxGapMs": 25.399999991059303,
+    "advice": "Hand Coach\nMove\nDrag to move this window, or use the arrow keys. Press Home to recenter it.\nFan encyclopedia\nClose\nAdvice\nHand plan\nScoring\nSafety\nC6\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard 6 Characters\n\nRelease this tile while keeping 12 tiles that support the main plan.\n\nSUPPORTED SCORING PLANS\n\nKnitted Straight + All Chows\n\nKeep 2, 5, 8 Characters; 1 Dots; 3, 6, 9 Bamboo and 6, 7, 8 Dots working toward this finish.\n\nMixed Shifted Chows + All Chows\n\nKeep 6, 7, 8 Dots and 2 × 3 Dots working toward this finish.\n\nLook for 4 Dots or 7 Dots to develop the plan. Reassess after the next draw.\n\n9 Characters is a close alternative under the checked conditions. More search may change this choice.\n\nSee what to collect →",
+    "scroll": {
+      "height": 377,
+      "total": 377,
+      "overflow": 0
+    },
+    "status": "passed"
+  },
+  {
+    "key": "narrow-mixed",
+    "responseMs": 1790,
+    "timerMaxGapMs": 27.799999997019768,
+    "advice": "Hand Coach\nMove\nDrag to move this window, or use the arrow keys. Press Home to recenter it.\nFan encyclopedia\nClose\nAdvice\nHand plan\nScoring\nSafety\nDR\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard Red Dragon\n\nRelease this tile while keeping 8 tiles that support the main plan.\n\nSUPPORTED SCORING PLANS\n\nMixed Shifted Chows\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nMixed Straight + All Chows + Mixed Double Chow\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nLook for 8 Bamboo or 3 Dots — useful to both checked plans. Reassess after the next draw.\n\nWhite Dragon is a close alternative under the checked conditions. More search may change this choice.\n\nSee what to collect →",
+    "scroll": {
+      "height": 453,
+      "total": 453,
+      "overflow": 0
+    },
+    "status": "passed"
+  }
+]

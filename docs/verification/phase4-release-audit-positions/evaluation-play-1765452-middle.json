@@ -1,0 +1,130 @@
+{
+  "row": {
+    "key": "evaluation-play-1765452-middle",
+    "stage": "middle",
+    "source": "seeded-play",
+    "seed": 1765452,
+    "elapsedMs": 525.0033000000985,
+    "higherMs": 2147.9770000000717,
+    "recommendation": "WW",
+    "authoritativeReadyRecommendation": null,
+    "before": {
+      "elapsedMs": 944.7221000000136,
+      "partial": true,
+      "scored": 40,
+      "recommendation": "WW"
+    },
+    "legalWinPriority": false,
+    "scored": 40,
+    "reachable": 1485,
+    "partial": true,
+    "higherPartial": true,
+    "higherRecommendation": "B9",
+    "disagreement": "different-supported-tradeoff",
+    "missedCloser": true,
+    "examplesChecked": 30,
+    "scenariosRescored": 282,
+    "exhaustedCheck": false,
+    "contextContrasts": 0,
+    "plans": [
+      {
+        "name": "Knitted Straight",
+        "shape": "knittedStraight",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Seven Pairs",
+        "shape": "sevenPairs",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      }
+    ],
+    "problems": []
+  },
+  "publicPosition": {
+    "key": "evaluation-play-1765452-middle",
+    "seed": 1765452,
+    "phase": "awaitingDiscard",
+    "currentSeat": 0,
+    "prevailingWind": "east",
+    "dealerSeat": 0,
+    "wallRemaining": 69,
+    "players": [
+      {
+        "seat": 0,
+        "wind": "east",
+        "concealed": [
+          23,
+          26,
+          117,
+          21,
+          133,
+          44,
+          55,
+          22,
+          73,
+          93,
+          7,
+          135,
+          31,
+          104
+        ],
+        "melds": [],
+        "discards": [
+          97,
+          120,
+          107,
+          25
+        ],
+        "flowers": [
+          136,
+          143
+        ]
+      },
+      {
+        "seat": 1,
+        "wind": "south",
+        "melds": [],
+        "discards": [
+          114,
+          18,
+          65,
+          14
+        ],
+        "flowers": [
+          140,
+          137,
+          141
+        ]
+      },
+      {
+        "seat": 2,
+        "wind": "west",
+        "melds": [],
+        "discards": [
+          10,
+          90,
+          124,
+          48
+        ],
+        "flowers": []
+      },
+      {
+        "seat": 3,
+        "wind": "north",
+        "melds": [],
+        "discards": [
+          2,
+          57,
+          85,
+          63
+        ],
+        "flowers": [
+          139
+        ]
+      }
+    ]
+  },
+  "reproduce": "npm run coach:audit --workspace=@mahjong-mcr/validation -- --release --games=12 --case=evaluation-play-1765452-middle"
+}

@@ -26,6 +26,10 @@ that look for `AGENTS.md` find them too.
   PyMahjongGB" — cite the rulebook. An uncited change that makes both engines agree
   becomes permanently invisible to the cross-check. This has already happened once
   (`docs/rules/decisions.md` #32) and shipped.
+  The owner explicitly authorized the 2014 CEJ Chinese text/worked examples
+  for the 2026-12-28 beta scoring review; see decision #67 and
+  `docs/rules/README.md` for that limited clarification. The citation and
+  independent-validation requirements still apply.
 - **Practice and Full MCR are rules modes over one engine**, not two games. Do not
   duplicate the engine, the board, the bots, or the scoring engine.
 - **Keep Full MCR behaviour intact** when changing Practice, and vice versa.

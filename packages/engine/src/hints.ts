@@ -5,7 +5,7 @@ import type { Hand } from './hand.js'
 import type { Meld } from './meld.js'
 import { MINIMUM_POINTS_TO_WIN } from './scoring/derive-context.js'
 import { honourValueTileName, pungValueOf, type PungValue } from './honour-value.js'
-import { FAN_REGISTRY } from './scoring/registry.js'
+import { FAN_REGISTRY, pointsForFanMatch } from './scoring/registry.js'
 import { resolveFanConflicts } from './scoring/score-hand.js'
 import { isDragonTypeId, isWindTypeId, parseSuited } from './scoring/set-helpers.js'
 import type { FanMatch } from './scoring/types.js'
@@ -366,6 +366,7 @@ export function deriveOneLinerReason(hint: BestMoveHint): string {
 export interface FanProgress {
   fanId: number
   count: number
+  variant?: FanMatch['variant']
 }
 
 export interface HandPlanResult {
@@ -433,11 +434,16 @@ function lockedInFansFromMelds(melds: readonly Meld[], context: WinCircumstanceC
   if (kongCount === 4) kongMatches.push({ fanId: 5, count: 1 }) // Four Kongs
   else if (kongCount === 3) kongMatches.push({ fanId: 17, count: 1 }) // Three Kongs
 
-  if (concealedKongCount === 2) kongMatches.push({ fanId: 48, count: 1 }) // Two Concealed Kongs
-  else if (concealedKongCount >= 1) kongMatches.push({ fanId: 67, count: concealedKongCount }) // Concealed Kong, per kong
-
-  if (meldedKongCount === 2) kongMatches.push({ fanId: 57, count: 1 }) // Two Melded Kongs
-  else if (meldedKongCount >= 1) kongMatches.push({ fanId: 74, count: meldedKongCount }) // Melded Kong, per kong
+  if (kongCount === 2 && concealedKongCount === 1 && meldedKongCount === 1) {
+    // §3.8.1 p.17 / App.1 p.39: one of each scores six as a single
+    // combination. Same fan match and conflict resolver as the scorer.
+    kongMatches.push({ fanId: 57, count: 1, variant: 'mixedKongs' })
+  } else {
+    if (concealedKongCount === 2) kongMatches.push({ fanId: 48, count: 1 })
+    else if (concealedKongCount >= 1) kongMatches.push({ fanId: 67, count: concealedKongCount })
+    if (meldedKongCount === 2) kongMatches.push({ fanId: 57, count: 1 })
+    else if (meldedKongCount >= 1) kongMatches.push({ fanId: 74, count: meldedKongCount })
+  }
 
   result.push(...resolveFanConflicts(kongMatches))
 
@@ -466,14 +472,14 @@ function intersectFanMatches(fanMatchLists: readonly FanMatch[][]): FanProgress[
     let minCount = match.count
     let presentInAll = true
     for (const list of rest) {
-      const found = list.find((m) => m.fanId === match.fanId)
+      const found = list.find((m) => m.fanId === match.fanId && m.variant === match.variant)
       if (!found) {
         presentInAll = false
         break
       }
       minCount = Math.min(minCount, found.count)
     }
-    if (presentInAll) result.push({ fanId: match.fanId, count: minCount })
+    if (presentInAll) result.push({ fanId: match.fanId, count: minCount, ...(match.variant ? { variant: match.variant } : {}) })
   }
   return result
 }
@@ -571,7 +577,7 @@ export function rawOffendingTileCount(concealedCounts: Readonly<Record<TileTypeI
 // RouteToPointsResult's own doc comment for what was removed and why.
 export function computeRouteToPoints(hand: Hand, context: WinCircumstanceContext = {}): RouteToPointsResult {
   const handPlan = computeHandPlan(hand, context)
-  const lockedInPoints = handPlan.lockedInFans.reduce((sum, f) => sum + (FAN_REGISTRY[f.fanId]?.points ?? 0) * f.count, 0)
+  const lockedInPoints = handPlan.lockedInFans.reduce((sum, f) => sum + pointsForFanMatch(f), 0)
   const candidates = estimateFanTargets(hand, context)
   return { candidates, lockedInPoints }
 }

@@ -1,6 +1,7 @@
 import type { GameRulesMode, GameState } from '../game-state.js'
 import type { Hand } from '../hand.js'
 import { routeAwareTieBreakValues } from '../hints.js'
+import { pungValueOf } from '../honour-value.js'
 import type { Seat } from '../meld.js'
 import { applyMove, legalMoves, type Move } from '../moves.js'
 import { calculateShanten } from '../shanten.js'
@@ -53,13 +54,26 @@ export const BOT_PRESETS: Record<'efficient' | 'balanced' | 'conservative', BotP
 // group before falling back to this comparator for whatever it still can't
 // distinguish. Unchanged in behavior when route-awareness has nothing to
 // say (an untied group, or the 'unknown' guard firing).
-function legacyDiscardCompare(a: DiscardEvaluation, b: DiscardEvaluation): number {
+//
+// Pung-value step (decisions.md #60): between the honour/terminal-first rule
+// and the fixed type order, discard the tile whose pung would score LEAST
+// (honour-value.ts — Seat/Prevalent Wind, Dragon Pung, Pung of Terminals or
+// Honors). Before this, the fixed type order alone decided, which ranked
+// East (index 27) as a better discard than North (index 30) even when East
+// was the player's seat AND prevalent wind (a 4-point pung vs 1). Only
+// applied in MCR mode — `valueContext` is null for practice mode, which has
+// no fans, so its behaviour is unchanged.
+function legacyDiscardCompare(a: DiscardEvaluation, b: DiscardEvaluation, valueContext: WinCircumstanceContext | null = null): number {
   if (a.ukeire.totalCount !== b.ukeire.totalCount) return b.ukeire.totalCount - a.ukeire.totalCount
   const aType = typeIdOfInstance(a.tile)
   const bType = typeIdOfInstance(b.tile)
   const aFlex = isHonorTypeId(aType) || isTerminalTypeId(aType) ? 0 : 1
   const bFlex = isHonorTypeId(bType) || isTerminalTypeId(bType) ? 0 : 1
   if (aFlex !== bFlex) return aFlex - bFlex
+  if (valueContext) {
+    const valueDiff = pungValueOf(aType, valueContext).points - pungValueOf(bType, valueContext).points
+    if (valueDiff !== 0) return valueDiff
+  }
   return ORDERED_STANDARD_TYPE_IDS.indexOf(aType) - ORDERED_STANDARD_TYPE_IDS.indexOf(bType)
 }
 
@@ -85,7 +99,8 @@ export function rankDiscards(evaluations: DiscardEvaluation[], hand: Hand, conte
   }
   const minShanten = Math.min(...evaluations.map((e) => e.resultingShanten))
   const atMin = evaluations.filter((e) => e.resultingShanten === minShanten)
-  atMin.sort(legacyDiscardCompare) // baseline order — routeAwareTieBreakValues' 'unknown' guard reads candidates[0] from THIS order
+  const compare = (a: DiscardEvaluation, b: DiscardEvaluation) => legacyDiscardCompare(a, b, context)
+  atMin.sort(compare) // baseline order — routeAwareTieBreakValues' 'unknown' guard reads candidates[0] from THIS order
 
   const routeValues = routeAwareTieBreakValues(hand, atMin, context)
   if (!routeValues) return atMin // guard fired, or nothing to rank — stay efficiency-only
@@ -93,7 +108,7 @@ export function rankDiscards(evaluations: DiscardEvaluation[], hand: Hand, conte
   atMin.sort((a, b) => {
     const diff = routeValues.get(b.tile)! - routeValues.get(a.tile)!
     if (diff !== 0) return diff
-    return legacyDiscardCompare(a, b) // still the final tie-break once route-awareness also ties
+    return compare(a, b) // still the final tie-break once route-awareness also ties
   })
   return atMin
 }

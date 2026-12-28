@@ -1,5 +1,5 @@
 import type { FanMatch, HandContext } from './types.js'
-import { allSets, isDragonTypeId, isHonorTypeId, isTerminalTypeId, isWindTypeId } from './set-helpers.js'
+import { allSets, concealedPungCount, isDragonTypeId, isHonorTypeId, isTerminalTypeId, isWindTypeId } from './set-helpers.js'
 
 // 8. All Terminals — 64 pts. §3.8.1 p.14 / App.1 p.26: "The pair(s), Pungs
 // or Kongs are all made up of 1 or 9 Number Tiles, without Honor Tiles."
@@ -69,14 +69,11 @@ function detectAllHonors(ctx: HandContext): FanMatch[] {
 // 12. Four Concealed Pungs — 64 pts. §3.8.1 p.14 / App.1 p.27: "A hand that
 // includes four Concealed Pungs or Kongs (achieved without melding)." Any
 // tile type is fine — the requirement is purely about all 4 sets being
-// concealed pung/kong, not chow. See set-helpers.ts's CombinedSet.concealed
-// doc comment for what "concealed" means here (and the judgment call about
-// a set completed by the winning tile itself still counting as concealed).
+// concealed pung/kong, not chow. 2014 CEJ pp76–77 clarifies winning-tile
+// completion; concealedPungCount distinguishes it from declared exposure.
 function detectFourConcealedPungs(ctx: HandContext): FanMatch[] {
   if (!ctx.decomposition) return []
-  const sets = allSets(ctx.melds, ctx.decomposition)
-  if (sets.length !== 4) return []
-  if (!sets.every((s) => s.concealed && s.kind !== 'chow')) return []
+  if (concealedPungCount(ctx) !== 4) return []
   return [{ fanId: 12, count: 1 }]
 }
 

@@ -1,0 +1,395 @@
+[
+  {
+    "key": "evaluation-play-1765452-middle",
+    "seed": 1765452,
+    "phase3": {
+      "scored": 40,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "WW",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 65,
+            "qualifyingCopies": 65,
+            "bottleneck": 0.3333333333333333,
+            "planDiversity": 2
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "B9",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 39,
+            "qualifyingCopies": 39,
+            "bottleneck": 0.3333333333333333,
+            "planDiversity": 3
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "normal": {
+      "scored": 40,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "WW",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 65,
+            "qualifyingCopies": 65,
+            "bottleneck": 0.3333333333333333,
+            "planDiversity": 2
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "B9",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 39,
+            "qualifyingCopies": 39,
+            "bottleneck": 0.3333333333333333,
+            "planDiversity": 3
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "higher": {
+      "scored": 384,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "B9",
+          "distance": 4,
+          "quality": {
+            "robustCopies": 18,
+            "qualifyingCopies": 28,
+            "bottleneck": 0.5,
+            "planDiversity": 18
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "WW",
+          "distance": 4,
+          "quality": {
+            "robustCopies": 17,
+            "qualifyingCopies": 27,
+            "bottleneck": 0.5,
+            "planDiversity": 15
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "closeCall": false,
+    "note": "Additional targets change the compared support. These are bounded evidence differences, not scores or optimal-play guarantees."
+  },
+  {
+    "key": "evaluation-play-1773371-middle",
+    "seed": 1773371,
+    "phase3": {
+      "scored": 40,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "C4",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 0,
+            "qualifyingCopies": 1,
+            "bottleneck": 1,
+            "planDiversity": 3
+          },
+          "method": "conditional"
+        },
+        {
+          "type": "D9",
+          "distance": null,
+          "quality": {
+            "robustCopies": 0,
+            "qualifyingCopies": 0,
+            "bottleneck": 1,
+            "planDiversity": 0
+          },
+          "method": "conditional"
+        }
+      ]
+    },
+    "normal": {
+      "scored": 40,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "C4",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 0,
+            "qualifyingCopies": 1,
+            "bottleneck": 1,
+            "planDiversity": 3
+          },
+          "method": "conditional"
+        },
+        {
+          "type": "D9",
+          "distance": null,
+          "quality": {
+            "robustCopies": 0,
+            "qualifyingCopies": 0,
+            "bottleneck": 1,
+            "planDiversity": 0
+          },
+          "method": "conditional"
+        }
+      ]
+    },
+    "higher": {
+      "scored": 384,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "D9",
+          "distance": 4,
+          "quality": {
+            "robustCopies": 0,
+            "qualifyingCopies": 11,
+            "bottleneck": 0.6666666666666666,
+            "planDiversity": 5
+          },
+          "method": "conditional"
+        },
+        {
+          "type": "C4",
+          "distance": 4,
+          "quality": {
+            "robustCopies": 0,
+            "qualifyingCopies": 9,
+            "bottleneck": 0.6666666666666666,
+            "planDiversity": 1
+          },
+          "method": "conditional"
+        }
+      ]
+    },
+    "closeCall": true,
+    "note": "Additional targets change the compared support. These are bounded evidence differences, not scores or optimal-play guarantees."
+  },
+  {
+    "key": "seed-73482",
+    "seed": 73482,
+    "phase3": {
+      "scored": 64,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "DG",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 75,
+            "qualifyingCopies": 78,
+            "bottleneck": 0.25,
+            "planDiversity": 14
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "WN",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 72,
+            "qualifyingCopies": 75,
+            "bottleneck": 0.25,
+            "planDiversity": 13
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "normal": {
+      "scored": 160,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "DG",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 83,
+            "qualifyingCopies": 89,
+            "bottleneck": 0.25,
+            "planDiversity": 23
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "WN",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 80,
+            "qualifyingCopies": 89,
+            "bottleneck": 0.25,
+            "planDiversity": 21
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "higher": {
+      "scored": 384,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "WN",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 83,
+            "qualifyingCopies": 89,
+            "bottleneck": 0.25,
+            "planDiversity": 43
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "DG",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 83,
+            "qualifyingCopies": 89,
+            "bottleneck": 0.25,
+            "planDiversity": 41
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "closeCall": true,
+    "note": "Additional targets change the compared support. These are bounded evidence differences, not scores or optimal-play guarantees."
+  },
+  {
+    "key": "seed-73556",
+    "seed": 73556,
+    "phase3": {
+      "scored": 64,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "DW",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 91,
+            "qualifyingCopies": 91,
+            "bottleneck": 0.25,
+            "planDiversity": 10
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "DG",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 91,
+            "qualifyingCopies": 91,
+            "bottleneck": 0.25,
+            "planDiversity": 9
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "C3",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 89,
+            "qualifyingCopies": 89,
+            "bottleneck": 0.25,
+            "planDiversity": 10
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "normal": {
+      "scored": 160,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "DG",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 91,
+            "qualifyingCopies": 91,
+            "bottleneck": 0.25,
+            "planDiversity": 16
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "DW",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 91,
+            "qualifyingCopies": 91,
+            "bottleneck": 0.25,
+            "planDiversity": 16
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "C3",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 89,
+            "qualifyingCopies": 89,
+            "bottleneck": 0.25,
+            "planDiversity": 10
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "higher": {
+      "scored": 384,
+      "partial": true,
+      "candidates": [
+        {
+          "type": "C3",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 95,
+            "qualifyingCopies": 101,
+            "bottleneck": 0.25,
+            "planDiversity": 17
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "DG",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 91,
+            "qualifyingCopies": 91,
+            "bottleneck": 0.25,
+            "planDiversity": 38
+          },
+          "method": "bothMethods"
+        },
+        {
+          "type": "DW",
+          "distance": 5,
+          "quality": {
+            "robustCopies": 91,
+            "qualifyingCopies": 91,
+            "bottleneck": 0.25,
+            "planDiversity": 38
+          },
+          "method": "bothMethods"
+        }
+      ]
+    },
+    "closeCall": true,
+    "note": "Additional targets change the compared support. These are bounded evidence differences, not scores or optimal-play guarantees."
+  }
+]

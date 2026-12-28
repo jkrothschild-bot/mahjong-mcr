@@ -1,5 +1,40 @@
 # Validation harness
 
+## Engine-wide Hand Coach audit
+
+Run from the repository root:
+
+```sh
+npm run coach:audit --workspace=@mahjong-mcr/validation
+npm run coach:audit:release --workspace=@mahjong-mcr/validation
+npm run coach:audit:release --workspace=@mahjong-mcr/validation -- --games=24 --comparison-budget=256
+npm run coach:audit:release --workspace=@mahjong-mcr/validation -- --case=seed-73001
+```
+
+The quick audit uses eleven diverse positions. Release mode adds the30-position
+development corpus, targeted five-shape/open/kong/ready regressions, and separate
+fixed-seed legal-play evaluation games sampled early/middle/late. `--games=N`
+controls evaluation size. `--output=path` chooses the JSON report location;
+the default `validation/coach-audit.latest.local` directory is ignored by Git.
+Errors fail the command. Higher-budget recommendation differences and missed
+closer routes are recorded separately with public positions and reproduction
+commands; partial searches never imply impossibility or optimality.
+
+Every selected example is rebuilt with actual available physical copies and
+re-scored by method/final tile, independently of the target-score cache.
+The audit checks mutation, hidden-information/input-order/physical-copy
+invariance, exhausted tiles and coherent supporting fan combinations.
+Scorer rules are separately checked against rulebook fixtures and MahjongGB.
+For the affected set-usage combinations:
+
+```sh
+npx tsx validation/src/scoring-set-usage-cases.ts
+python validation/compare.py --cases-dir validation/set-usage-cases.local
+```
+
+See [the engine-wide report](../docs/verification/engine-wide-coach-report.md)
+and [81-fan coverage table](../docs/verification/engine-wide-scoring-coverage.md).
+
 Cross-checks this engine's scoring (`packages/engine/src/scoring`) against
 **PyMahjongGB**, an independent MCR fan calculator, per
 `KICKOFF-validation-harness.md`. This is Stage 1: a seeded hand generator, a
@@ -26,10 +61,16 @@ npm run generate --workspace=@mahjong-mcr/validation -- <count> <runSeed>
 # e.g.
 npm run generate --workspace=@mahjong-mcr/validation -- 1200 20260805
 
+# Optional third argument: output directory relative to validation/.
+# Use an isolated directory when preserving previous cases.
+npm run generate --workspace=@mahjong-mcr/validation -- 1200 20260805 .task-scoring-coach/final
+
 # 2. Compare against PyMahjongGB (Python)
 python validation/compare.py
 # optionally write a machine-readable report:
 python validation/compare.py --json-report validation/.report.json
+# For an isolated generation:
+python validation/compare.py --cases-dir validation/.task-scoring-coach/final
 ```
 
 `<count>` defaults to 1000, `<runSeed>` defaults to the current time. Every
@@ -47,10 +88,10 @@ Each hand is compared at two levels (points and the exact fan multiset) and
 every mismatch is classified into one of four buckets — see
 `allowlist.py`'s module docstring for the full triage rules:
 
-- **their_bug** — a PyMahjongGB-specific implementation choice or house-rule
-  extension (e.g. its non-standard "Concealed Kong and Melded Kong" fan,
-  transparently folded back into the two official fans it replaces before
-  comparison — see `compare.py`'s `translate_pmgb_result`).
+- **their_bug** — a PyMahjongGB-specific implementation choice or point
+  value. The official rulebook gives one melded plus one concealed kong six
+  points (§3.8.1 p.17; Appendix 1 p.39); PyMahjongGB names this combination
+  but awards five. The comparison retains that difference explicitly.
 - **ambiguity** — a `docs/rules/decisions.md` provisional ruling that
   PyMahjongGB happens to implement differently. Never "fixed" to match
   PyMahjongGB without a rulebook citation.
@@ -67,13 +108,20 @@ treated as a regression — see `KICKOFF-validation-harness.md` 1f.
 
 ## Known, permanent gaps
 
-Fans 20 (Greater Honors and Knitted Tiles), 34 (Lesser Honors and Knitted
-Tiles), and 35 (Knitted Straight) can never appear in a generated case:
-`decomposeHand` has no notion of a "knitted" set, so `isWinningHand` returns
-`false` for every hand these fans require — see the "KNOWN BUG" block in
-`packages/engine/src/win-detection.test.ts`. Fan 81 (Flower Tiles) is out of
-scope by design: every generated case has `flowerCount: 0` (see
-`generate.ts`'s header comment).
+Targeted generators cover fans 20, 34 and 35. Fan 81 (Flower Tiles) is out
+of scope by design: every generated case has `flowerCount: 0` (see
+`generate.ts`'s header comment). The registry has 81 entries; the seeded
+sample exercising 80 does not prove every combination is validated.
+
+## Phase 2 pre-tenpai comparison
+
+From the repository root, run `npx tsx validation/src/pre-tenpai-benchmark.ts`
+to print a deterministic 30-position before/after comparison and analysis
+times. The corpus includes 25 seeded opening hands, Phase 1 discard fixtures
+A–D, and the North-seat knitted regression. The results are bounded
+five-tile, 40-scored-target candidate-quality evidence, not gameplay win
+rates. See `docs/verification/pre-tenpai-phase2-2026-12-26.md` for the
+interpretation and remaining limits.
 
 ## Strategy Coach self-play calibration harness (Phase 10)
 
@@ -120,6 +168,124 @@ decision point. This caps how much lift *any* estimate-based signal can
 show against this ground truth; the report's own before/after numbers and
 `docs/rules/decisions.md`'s entry say so explicitly rather than overselling
 a clean win.
+
+## Hand Coach Phase 3 offline audit
+
+Run these from the repository root. The recommendation audit generates legal
+early, middle and late positions through seeded play and supplements them
+with rare structures, open hands, exhausted copies and threshold fixtures.
+It reconstructs every displayed example, checks method-specific plan claims,
+compares larger search budgets, and checks hidden tiles, physical copies and
+input-order invariance. Targeted/regression positions also receive changed
+round-wind and counterfactual exposed-group contrasts (the latter preserves
+all144 physical IDs; it is not advice that a claim is currently available).
+
+```powershell
+# Fast day-to-day recommendation check
+npm run coach:audit --workspace=@mahjong-mcr/validation
+# Run the77-position corpus with the current engine
+npm run coach:audit:release --workspace=@mahjong-mcr/validation -- --games=6 --comparison-budget=384
+# Increase held-out generated play without adding new fixtures
+npm run coach:audit:release --workspace=@mahjong-mcr/validation -- --games=12
+# Exercise all81 positive paths and winning-method contrasts
+npm run coach:scoring-audit --workspace=@mahjong-mcr/validation
+# Independently cross-check the1200 original scoring hands
+python validation/compare.py --cases-dir validation/coach-scoring-audit.latest.local/cases
+```
+
+The scoring audit evaluates4800 scenarios plus27 flower-settlement checks.
+It fails for missing fan coverage or baseline differences when a baseline is
+supplied. Fan81 belongs to settlement and never adds qualifying basic points.
+The older independent harness still deliberately covers80 non-flower fans;
+its17 pre-existing unclassified differences remain visible and make that
+cross-check return nonzero. All81 positive paths do not establish exhaustive
+exclusion or overlapping-combination correctness.
+
+Both audit CLIs accept `--baseline=path-to-frozen-engine.mjs` for paired
+before/after runs, and `--output=path` for retained evidence. Paths resolve
+from the validation workspace. Freeze the starting source before changes,
+for example with `npx esbuild packages/engine/src/index.ts --bundle
+--platform=node --format=esm --outfile=.phase3-baseline.local/engine.mjs`
+from the repository root. The recommendation report includes partial-result
+rates, changed decisions, ties, missed closer routes and runtime percentiles.
+Larger budgets retain production evidence and add targets; they remain
+diagnostic and do not prove optimal play. Scoring output uses a separate
+`cases/` folder so the Python harness never mistakes the summary for a case.
+
+Browser checks: start Vite on port5174, then from `packages/ui` run
+`$env:COACH_EVIDENCE_PREFIX='phase3'; node scripts/verify-coach-engine.mjs`.
+All five structures and narrow/iPad-sized layouts exercise all four tabs
+with external requests blocked. Set `COACH_BROWSER=webkit` and optionally
+`COACH_CASES=ipad-mixed,narrow-mixed` to check WebKit. Evidence includes
+screenshots, per-tab overflow, response time and main-thread timer gaps.
+See [the Phase3 report](../docs/verification/phase3-report.md) for its frozen
+results and [the Phase4 update](../docs/verification/phase4-report.md) for
+current validation. Phase4 was resumed by the owner. The quick diagnostic
+now defaults to256 targets; release defaults to384, above the160-target
+partial production cap. Extra production refinement must also fit the
+estimated2048 final-tile/method-work allowance and is used only for close
+comparisons. Affordable complete families retain full evaluation.
+
+For the95-position Phase4 release corpus, use `--games=12` (the default).
+Optional `COACH_CHECK_PENDING=1` exercises Safety while the worker runs;
+save that run under a separate prefix because it includes deliberate
+interaction time. The local trial's `&profile=1` enables React timing
+samples in `window.coachRenderSamples`, outside the production build.
+
+The audit fails on reconstructed-evidence errors or missed **closer**
+qualifying finishes in the larger comparison. Differences at the same
+distance remain diagnostic and save public-position files for review.
+Phase4's first release run caught two early-stopping cases; permanent
+regressions now protect refinement when unscored closer structures remain,
+even if the currently scored leader has a large copy-count margin.
+
+## Beta release verification (2026-12-28)
+
+From the repository root:
+
+```powershell
+npm run coach:audit:release --workspace=@mahjong-mcr/validation -- --fresh --games=40 --output=../docs/verification/beta-fresh-audit.json
+npm run coach:ready-audit --workspace=@mahjong-mcr/validation -- --output=../docs/verification/beta-fresh-ready-audit.json
+npm run coach:scoring-audit --workspace=@mahjong-mcr/validation -- --seed=20261228 --output=beta-fresh-scoring.local
+python validation/compare.py --cases-dir validation/beta-fresh-scoring.local/cases
+python validation/compare.py --cases-dir validation/beta-fresh-scoring.local/method-cases
+python -m unittest discover -s validation -p 'test_*.py'
+npm test
+npm run typecheck
+npm run build
+```
+
+`--fresh` uses development seed28120001 and evaluation seed29120001,
+disjoint from Phases1–4. Forty evaluation games produce120 early/middle/late
+snapshots, plus9 development snapshots and21 generated special-structure or
+near-threshold positions. Ready variants remove the winning copy; nearby
+variants replace two actual copies with draws. This is constructive legal
+position coverage alongside actual seeded play, not150 complete self-play games
+or a blind win-rate trial. Existing regression positions remain in the normal
+release corpus and unit suites. `--case=<key>` reproduces an individual row.
+Normal versus deeper plan comparisons use the same proposed discard, even
+where the deeper search changes its recommendation.
+
+The scoring audit exports original hands under `cases/` and method variants
+under `method-cases/`. All4800 scoring contexts execute; physically impossible
+robbed-kong variants (the winner already holds another copy) are counted and
+excluded from the independent comparison. Last-copy visibility is preserved
+when changing the method; it is not an event bonus to clear. The ready audit
+reconstructs ordinary and conditional completion scores from actual fresh
+hands, and requires all five structures to be exercised.
+
+The comparison now reports `equivalentTies` separately. A tie requires an
+actual legal alternative decomposition or winning-tile allocation with the
+same points. Known calculator differences must explain the entire point
+delta and every remaining fan difference; former broad concealment and
+last-discard ambiguity families have been removed. Classifier negative tests
+ensure unknown residuals and false qualification differences remain failures.
+Regenerate older case exports to supply the new decomposition evidence.
+
+See [Beta readiness](../docs/verification/Beta-Readiness-Report.md) for frozen
+results, cited rule corrections, device status and remaining bounded-search
+limits. Do not interpret an all81 positive-path count as exhaustive overlap
+validation or agreement with an independent calculator on every rule.
 
 ## Layout
 

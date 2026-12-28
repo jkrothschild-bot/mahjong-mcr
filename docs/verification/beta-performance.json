@@ -1,0 +1,355 @@
+{
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz",
+    "node": "v24.14.0"
+  },
+  "positions": 8,
+  "samplesPerVersion": 24,
+  "note": "Paired warm-cache normal analyses, alternating order after one warm-up per engine. Before is the locally frozen Phase4 source. Scoring corrections may intentionally change decisions; timing is not physical-device or win-rate evidence.",
+  "before": {
+    "medianMs": 869.4405000000006,
+    "p95Ms": 1928.2782000000007
+  },
+  "after": {
+    "medianMs": 886.5934000000016,
+    "p95Ms": 1934.3558000000012
+  },
+  "rows": [
+    {
+      "key": "mixed-chows-replay",
+      "round": 0,
+      "before": {
+        "ms": 1137.2653000000005,
+        "partial": false,
+        "discard": "DR"
+      },
+      "after": {
+        "ms": 1120.8643000000002,
+        "partial": false,
+        "discard": "DR"
+      }
+    },
+    {
+      "key": "mixed-chows-replay",
+      "round": 1,
+      "before": {
+        "ms": 1128.2774,
+        "partial": false,
+        "discard": "DR"
+      },
+      "after": {
+        "ms": 1129.7055,
+        "partial": false,
+        "discard": "DR"
+      }
+    },
+    {
+      "key": "mixed-chows-replay",
+      "round": 2,
+      "before": {
+        "ms": 1123.8000999999995,
+        "partial": false,
+        "discard": "DR"
+      },
+      "after": {
+        "ms": 1173.4506999999994,
+        "partial": false,
+        "discard": "DR"
+      }
+    },
+    {
+      "key": "small-fans",
+      "round": 0,
+      "before": {
+        "ms": 2003.5937000000013,
+        "partial": true,
+        "discard": "B9"
+      },
+      "after": {
+        "ms": 1934.3558000000012,
+        "partial": true,
+        "discard": "B9"
+      }
+    },
+    {
+      "key": "small-fans",
+      "round": 1,
+      "before": {
+        "ms": 1928.2782000000007,
+        "partial": true,
+        "discard": "B9"
+      },
+      "after": {
+        "ms": 1962.7258000000002,
+        "partial": true,
+        "discard": "B9"
+      }
+    },
+    {
+      "key": "small-fans",
+      "round": 2,
+      "before": {
+        "ms": 1905.6391000000003,
+        "partial": true,
+        "discard": "B9"
+      },
+      "after": {
+        "ms": 1913.9818999999989,
+        "partial": true,
+        "discard": "B9"
+      }
+    },
+    {
+      "key": "opened-small-fans",
+      "round": 0,
+      "before": {
+        "ms": 868.1358,
+        "partial": true,
+        "discard": "DW"
+      },
+      "after": {
+        "ms": 873.8544000000002,
+        "partial": true,
+        "discard": "DW"
+      }
+    },
+    {
+      "key": "opened-small-fans",
+      "round": 1,
+      "before": {
+        "ms": 869.4405000000006,
+        "partial": true,
+        "discard": "DW"
+      },
+      "after": {
+        "ms": 886.5934000000016,
+        "partial": true,
+        "discard": "DW"
+      }
+    },
+    {
+      "key": "opened-small-fans",
+      "round": 2,
+      "before": {
+        "ms": 853.1319999999978,
+        "partial": true,
+        "discard": "DW"
+      },
+      "after": {
+        "ms": 855.4546999999984,
+        "partial": true,
+        "discard": "DW"
+      }
+    },
+    {
+      "key": "evaluation-play-29120001-early",
+      "round": 0,
+      "before": {
+        "ms": 231.82679999999527,
+        "partial": true,
+        "discard": "D3"
+      },
+      "after": {
+        "ms": 229.6443999999974,
+        "partial": true,
+        "discard": "D3"
+      }
+    },
+    {
+      "key": "evaluation-play-29120001-early",
+      "round": 1,
+      "before": {
+        "ms": 232.1275999999998,
+        "partial": true,
+        "discard": "D3"
+      },
+      "after": {
+        "ms": 235.4418000000005,
+        "partial": true,
+        "discard": "D3"
+      }
+    },
+    {
+      "key": "evaluation-play-29120001-early",
+      "round": 2,
+      "before": {
+        "ms": 227.1094000000012,
+        "partial": true,
+        "discard": "D3"
+      },
+      "after": {
+        "ms": 229.59459999999672,
+        "partial": true,
+        "discard": "D3"
+      }
+    },
+    {
+      "key": "evaluation-play-29120001-late",
+      "round": 0,
+      "before": {
+        "ms": 511.44460000000254,
+        "partial": true,
+        "discard": "C3"
+      },
+      "after": {
+        "ms": 498.38690000000497,
+        "partial": true,
+        "discard": "C3"
+      }
+    },
+    {
+      "key": "evaluation-play-29120001-late",
+      "round": 1,
+      "before": {
+        "ms": 469.70880000000034,
+        "partial": true,
+        "discard": "C3"
+      },
+      "after": {
+        "ms": 479.9828999999954,
+        "partial": true,
+        "discard": "C3"
+      }
+    },
+    {
+      "key": "evaluation-play-29120001-late",
+      "round": 2,
+      "before": {
+        "ms": 473.47589999999764,
+        "partial": true,
+        "discard": "C3"
+      },
+      "after": {
+        "ms": 481.8431999999957,
+        "partial": true,
+        "discard": "C3"
+      }
+    },
+    {
+      "key": "fresh-sevenPairs-30120103",
+      "round": 0,
+      "before": {
+        "ms": 1397.9599000000017,
+        "partial": true,
+        "discard": "B2"
+      },
+      "after": {
+        "ms": 1421.706100000003,
+        "partial": true,
+        "discard": "B2"
+      }
+    },
+    {
+      "key": "fresh-sevenPairs-30120103",
+      "round": 1,
+      "before": {
+        "ms": 1371.0360999999975,
+        "partial": true,
+        "discard": "B2"
+      },
+      "after": {
+        "ms": 1405.1401999999944,
+        "partial": true,
+        "discard": "B2"
+      }
+    },
+    {
+      "key": "fresh-sevenPairs-30120103",
+      "round": 2,
+      "before": {
+        "ms": 1432.3917000000001,
+        "partial": true,
+        "discard": "B2"
+      },
+      "after": {
+        "ms": 1421.1119000000035,
+        "partial": true,
+        "discard": "B2"
+      }
+    },
+    {
+      "key": "fresh-thirteenOrphans-30120204",
+      "round": 0,
+      "before": {
+        "ms": 283.8509999999951,
+        "partial": true,
+        "discard": "B4"
+      },
+      "after": {
+        "ms": 291.6139000000039,
+        "partial": true,
+        "discard": "B4"
+      }
+    },
+    {
+      "key": "fresh-thirteenOrphans-30120204",
+      "round": 1,
+      "before": {
+        "ms": 287.90290000000095,
+        "partial": true,
+        "discard": "B4"
+      },
+      "after": {
+        "ms": 290.4498999999996,
+        "partial": true,
+        "discard": "B4"
+      }
+    },
+    {
+      "key": "fresh-thirteenOrphans-30120204",
+      "round": 2,
+      "before": {
+        "ms": 279.8723000000027,
+        "partial": true,
+        "discard": "B4"
+      },
+      "after": {
+        "ms": 287.25129999999626,
+        "partial": true,
+        "discard": "B4"
+      }
+    },
+    {
+      "key": "fresh-knittedStraight-30120406",
+      "round": 0,
+      "before": {
+        "ms": 891.4622000000018,
+        "partial": true,
+        "discard": "DG"
+      },
+      "after": {
+        "ms": 902.4135999999999,
+        "partial": true,
+        "discard": "DG"
+      }
+    },
+    {
+      "key": "fresh-knittedStraight-30120406",
+      "round": 1,
+      "before": {
+        "ms": 880.883600000001,
+        "partial": true,
+        "discard": "DG"
+      },
+      "after": {
+        "ms": 895.6848000000027,
+        "partial": true,
+        "discard": "DG"
+      }
+    },
+    {
+      "key": "fresh-knittedStraight-30120406",
+      "round": 2,
+      "before": {
+        "ms": 887.7067000000025,
+        "partial": true,
+        "discard": "DG"
+      },
+      "after": {
+        "ms": 917.1444999999949,
+        "partial": true,
+        "discard": "DG"
+      }
+    }
+  ]
+}

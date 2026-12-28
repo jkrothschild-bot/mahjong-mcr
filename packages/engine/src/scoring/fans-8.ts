@@ -112,18 +112,13 @@ function detectLastTileClaim(ctx: HandContext): FanMatch[] {
   return ctx.winMethod === 'discard' && ctx.isLastDiscardOfGame ? [{ fanId: 45, count: 1 }] : []
 }
 
-// 46. Out with Replacement Tile — 8 pts. §3.8.1 p.16 / App.1 p.37 (verified
-// directly against the rulebook image — this dual condition is the book's
-// own text, not an extraction artifact): "Going out off the discard which
-// is the last tile in the game. Going out on the replacement tile drawn
-// after achieving a kong (not on a Flower replacement)." Note this first
-// clause is textually identical to fan 45's own condition — flagged in
-// docs/rules/decisions.md as an apparent rulebook redundancy rather than
-// silently resolved, since no exclusion between 45/46 is stated anywhere.
+// 46. Out with Replacement Tile — 8 pts. The owner-authorized 2014 CEJ
+// §3.8.1 / Appendix1 p100 (PDF112), Chinese 杠牌时...补上一张牌成和牌,
+// corrects the 2006 duplicated last-discard clause (decisions #13/#67).
+// Only the kong replacement draw qualifies, not a flower replacement.
 function detectOutWithReplacementTile(ctx: HandContext): FanMatch[] {
-  const lastDiscardOfGame = ctx.winMethod === 'discard' && ctx.isLastDiscardOfGame
   const kongReplacement = ctx.winMethod === 'selfDraw' && ctx.wonOnKongReplacement
-  return lastDiscardOfGame || kongReplacement ? [{ fanId: 46, count: 1 }] : []
+  return kongReplacement ? [{ fanId: 46, count: 1 }] : []
 }
 
 // 47. Robbing The Kong — 8 pts. §3.8.1 p.16 / App.1 p.37: "Winning off the

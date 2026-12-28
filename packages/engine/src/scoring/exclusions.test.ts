@@ -25,6 +25,13 @@ describe('every exclusion pair is covered by a citation', () => {
 })
 
 describe('EXCLUDES / areExclusive', () => {
+  it('leaves set-dependent chow overlap to physical-set accounting', () => {
+    // App.1 p.32 Pure Straight example1 and p.36 Mixed Triple Chow
+    // example2 explicitly allow one additional two-set fan using chow4.
+    expect(areExclusive(28, 71)).toBe(false)
+    expect(areExclusive(28, 72)).toBe(false)
+    expect(areExclusive(41, 70)).toBe(false)
+  })
   it('is symmetric: both directions of a known pair are registered', () => {
     expect(areExclusive(1, 38)).toBe(true) // Big Four Winds <-> Big Three Winds
     expect(areExclusive(38, 1)).toBe(true)

@@ -15,10 +15,9 @@ import { StartNewGameDialog } from '../components/StartNewGameDialog.js'
 const VISITED_KEY = 'mcr-mahjong:has-visited:v1'
 
 const BENEFITS = [
-  ['Learn the basics', 'Understand the tiles, turns, groups and what makes a Mahjong hand.'],
-  ['Practice without scoring', 'Play real hands while focusing on four groups and a pair—no 8-point minimum.'],
-  ['Understand MCR scoring', 'Learn practical scoring patterns and how they combine toward 8 points.'],
-  ['Play with a strategy coach', 'Ask for discard advice, hand planning, scoring routes and safety guidance while you play.'],
+  ['Learn by playing', 'Don’t memorise all the rules before you begin. Learn tiles, turns and hands inside a real game.'],
+  ['Understand why', 'See scoring patterns, useful tiles and hand-building concepts as they become relevant.'],
+  ['Get help when you want it', 'Use the coach for discard guidance, scoring routes and tile safety — while you still make the decision.'],
 ] as const
 
 export function LandingPage() {
@@ -92,7 +91,7 @@ export function LandingPage() {
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-300">A Mahjong game that teaches you why</p>
             <h2 id="benefits-heading" className="mt-3 max-w-2xl font-serif text-3xl font-semibold sm:text-4xl">Build confidence one real hand at a time</h2>
-            <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 md:grid-cols-3">
               {BENEFITS.map(([title, body]) => <article key={title} className="bg-emerald-950 p-6"><h3 className="font-serif text-xl font-semibold text-amber-200">{title}</h3><p className="mt-3 text-sm leading-6 text-emerald-50/75">{body}</p></article>)}
             </div>
           </div>
@@ -101,10 +100,10 @@ export function LandingPage() {
           <h2 id="how-heading" className="font-serif text-3xl font-semibold text-emerald-950 sm:text-4xl">How it works</h2>
           <ol className="mt-9 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
             {([
-              ['1', 'Learn the basics', 'Start with a short introduction to the tiles, turns, groups and winning hand structure.'],
-              ['2', 'Practice a real hand', 'Play against the computer without the 8-point minimum. Just make four groups and a pair.'],
-              ['3', 'Learn how scoring works', 'Learn common MCR patterns and how they can take a hand to 8 points.'],
-              ['4', 'Play full MCR', 'Put it together in a real MCR game, with hints and strategy whenever you want them.'],
+              ['1', 'Learn the basics', 'Learn the tiles, turns, groups and what makes a winning Mahjong hand.'],
+              ['2', 'Practice without scoring', 'Play real hands against the computer while learning to make four groups and a pair.'],
+              ['3', 'Learn MCR scoring', 'Discover common scoring patterns and how combinations build toward the 8-point minimum.'],
+              ['4', 'Play full MCR', 'Put everything together in a full MCR game, with optional coaching whenever you need it.'],
             ] as const).map(([number, title, body]) => <li key={number} className="border-t border-emerald-900/20 pt-5"><span className="text-sm font-bold text-amber-700">{number.padStart(2, '0')}</span><h3 className="mt-2 font-serif text-xl font-semibold text-emerald-950">{title}</h3><p className="mt-2 leading-7 text-stone-600">{body}</p></li>)}
           </ol>
           <div className="mt-12 rounded-2xl bg-amber-100 px-6 py-7 sm:flex sm:items-center sm:justify-between sm:gap-6"><div><h2 className="font-serif text-2xl font-semibold text-emerald-950">Ready to take a seat?</h2><p className="mt-1 text-stone-600">{activeGame ? 'Your unfinished match is ready when you are.' : auth.user ? 'Start a new MCR match whenever you are ready.' : 'Try a complete MCR match without creating an account.'}</p></div>{!stateLoaded ? <button type="button" disabled className="mt-5 min-h-12 rounded-xl bg-emerald-900/60 px-6 py-3 font-bold text-white sm:mt-0">Checking…</button> : activeGame ? <Link to="/game" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-900 px-6 py-3 font-bold text-white hover:bg-emerald-800 sm:mt-0">Resume Game</Link> : <Link to="/play" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-900 px-6 py-3 font-bold text-white hover:bg-emerald-800 sm:mt-0">{auth.user ? 'Start New Game' : 'Start Playing Free'}</Link>}</div>

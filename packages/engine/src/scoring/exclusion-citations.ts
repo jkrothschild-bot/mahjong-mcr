@@ -42,6 +42,26 @@ export const GRANDFATHERED_PAIRS: readonly [number, number][] = [
 // item #23 had, and exactly what this map exists to prevent from
 // recurring). Keyed by pairKey(a, b) below.
 export const CITATIONS: ReadonlyMap<string, string> = new Map([
+  [pairKey(38, 73), 'Replaced whole-fan exclusion by set-level suppression: 2014 CEJ App.1 pp94–95 defines Big Three Winds as three wind pungs; mcr_EN.pdf App.1 p41 fan73 awards a terminal pung, and §3.9.1.5 Non-Repeat suppresses only inevitably implied units. The fourth terminal pung is not implied by fan38. decisions #67.'],
+  [pairKey(5, 49), 'mcr_EN.pdf §3.9.1.5 Non-Repeat; 2014 CEJ App.1 pp71–72 fan5 and §3.8.1 p43 fan49: four kongs necessarily forms four pung-or-kong sets plus a pair, so All Pungs is inevitably implied. Three Kongs does not imply the fourth set is a pung. decisions #67.'],
+  [pairKey(48, 66), 'mcr_EN.pdf §3.9.1.5 Non-Repeat; 2014 CEJ §3.8.1 fan48 and fan66 Chinese definitions (pp42/45), App.1 p100: two concealed kongs necessarily supply the two concealed pung/kong sets. Three Concealed Pungs is not implied. decisions #67.'],
+  [pairKey(4, 76), 'mcr_EN.pdf §3.9.1.5 Non-Repeat: an inevitably implied fan is not added. Nine Gates (4), §3.8.1 / 2014 CEJ App.1 p71, requires one numbered suit; it necessarily implies No Honors (76). This is the same implication as Full Flush (22) excluding76, preserved when Nine Gates supersedes Full Flush. decisions #67.'],
+  [
+    pairKey(28, 71),
+    'Not a whole-fan exclusion: docs/rules/mcr_EN.pdf Appendix1 p.32, Pure Straight example1 explicitly combines Pure Straight with either Pure Double Chow, Short Straight or Two Terminal Chows. §3.9.1(5), p.19 applies Non-Separation and Account-Once to the physical chow instances; set-usage.ts implements this instead of RAW_EXCLUSION_PAIRS.',
+  ],
+  [
+    pairKey(28, 72),
+    'Not a whole-fan exclusion: docs/rules/mcr_EN.pdf Appendix1 p.32, Pure Straight example1 explicitly permits an additional Two Terminal Chows. Only a two-chow subset entirely inside the already-counted straight is implied. Physical-set usage is resolved by set-usage.ts under §3.9.1(5), p.19.',
+  ],
+  [
+    pairKey(41, 70),
+    'Not a whole-fan exclusion: docs/rules/mcr_EN.pdf Appendix1 p.36, Mixed Triple Chow example2 explicitly permits either Pure Double Chow or Mixed Double Chow, not both. The fourth chow may combine once with a chow of the primary pattern under §3.9.1(5), p.19; set-usage.ts selects the legal contribution.',
+  ],
+  [
+    pairKey(57, 67),
+    'docs/rules/mcr_EN.pdf §3.8.1 p.17 and Appendix 1 p.39, fan 57 worked example 2: one Melded Kong and one Concealed Kong are 6 points. The named combined award uses both kongs, so also adding the component Concealed Kong (fan 67) would count the same kong twice under §3.9.1.5 Non-Repeat. docs/rules/decisions.md #62.',
+  ],
   [
     pairKey(21, 76),
     'docs/rules/mcr_EN.pdf §3.8.1 p.15: All Even Pungs (21) — "A hand formed with Pungs or Kongs of 2, 4, 6, and 8 ' +

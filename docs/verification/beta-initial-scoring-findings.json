@@ -1,0 +1,2666 @@
+{
+  "crossings": [
+    {
+      "seed": 582182545,
+      "label": "standard",
+      "before": 21,
+      "independent": 7,
+      "input": {
+        "seed": 582182545,
+        "label": "standard",
+        "concealedTiles": [
+          133,
+          45,
+          134,
+          44,
+          46,
+          77,
+          76,
+          132
+        ],
+        "melds": [
+          {
+            "id": "gen-67",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              20,
+              24,
+              28
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 20
+            }
+          },
+          {
+            "id": "gen-68",
+            "kind": "kong",
+            "exposure": "concealed",
+            "kongSource": "concealed",
+            "tiles": [
+              32,
+              33,
+              34,
+              35
+            ],
+            "ownerSeat": 0
+          }
+        ],
+        "winningTile": 133,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "west"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "W7",
+            1
+          ],
+          [
+            "GANG",
+            "W9",
+            0
+          ]
+        ],
+        "hand": [
+          "B3",
+          "J3",
+          "B3",
+          "B3",
+          "T2",
+          "T2",
+          "J3"
+        ],
+        "winTile": "J3",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 2,
+        "prevalentWind": 2
+      }
+    },
+    {
+      "seed": 1558013506,
+      "label": "standard",
+      "before": 9,
+      "independent": 7,
+      "input": {
+        "seed": 1558013506,
+        "label": "standard",
+        "concealedTiles": [
+          9,
+          8,
+          129,
+          130,
+          80,
+          84,
+          25,
+          24,
+          128,
+          88,
+          10
+        ],
+        "melds": [
+          {
+            "id": "gen-86",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              124,
+              125,
+              126
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 124
+            }
+          }
+        ],
+        "winningTile": 8,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "north"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "PENG",
+            "J1",
+            1
+          ]
+        ],
+        "hand": [
+          "W3",
+          "J2",
+          "J2",
+          "T3",
+          "T4",
+          "W7",
+          "W7",
+          "J2",
+          "T5",
+          "W3"
+        ],
+        "winTile": "W3",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 3,
+        "prevalentWind": 3
+      }
+    },
+    {
+      "seed": 2056143683,
+      "label": "standard",
+      "before": 20,
+      "independent": 6,
+      "input": {
+        "seed": 2056143683,
+        "label": "standard",
+        "concealedTiles": [
+          40,
+          44,
+          22,
+          106,
+          21,
+          105,
+          104,
+          54,
+          52,
+          97,
+          53,
+          48,
+          20,
+          96
+        ],
+        "melds": [],
+        "winningTile": 104,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "south"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "B2",
+          "B3",
+          "W6",
+          "T9",
+          "W6",
+          "T9",
+          "B5",
+          "B5",
+          "T7",
+          "B5",
+          "B4",
+          "W6",
+          "T7"
+        ],
+        "winTile": "T9",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 1,
+        "prevalentWind": 3
+      }
+    },
+    {
+      "seed": 773873011,
+      "label": "standard",
+      "before": 8,
+      "independent": 6,
+      "input": {
+        "seed": 773873011,
+        "label": "standard",
+        "concealedTiles": [
+          12,
+          34,
+          134,
+          92,
+          80,
+          33,
+          88,
+          8,
+          32,
+          16,
+          84,
+          133,
+          132,
+          81
+        ],
+        "melds": [],
+        "winningTile": 34,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "west"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "W4",
+          "J3",
+          "T6",
+          "T3",
+          "W9",
+          "T5",
+          "W3",
+          "W9",
+          "W5",
+          "T4",
+          "J3",
+          "J3",
+          "T3"
+        ],
+        "winTile": "W9",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 2,
+        "prevalentWind": 2
+      }
+    },
+    {
+      "seed": 1062956897,
+      "label": "standard",
+      "before": 19,
+      "independent": 5,
+      "input": {
+        "seed": 1062956897,
+        "label": "standard",
+        "concealedTiles": [
+          1,
+          0,
+          134,
+          100,
+          49,
+          50,
+          48,
+          132,
+          101,
+          2,
+          133
+        ],
+        "melds": [
+          {
+            "id": "gen-738",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              84,
+              88,
+              92
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 84
+            }
+          }
+        ],
+        "winningTile": 0,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "east"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "T5",
+            1
+          ]
+        ],
+        "hand": [
+          "W1",
+          "J3",
+          "T8",
+          "B4",
+          "B4",
+          "B4",
+          "J3",
+          "T8",
+          "W1",
+          "J3"
+        ],
+        "winTile": "W1",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 0,
+        "prevalentWind": 3
+      }
+    },
+    {
+      "seed": 3749473910,
+      "label": "standard",
+      "before": 8,
+      "independent": 6,
+      "input": {
+        "seed": 3749473910,
+        "label": "standard",
+        "concealedTiles": [
+          8,
+          41,
+          132,
+          0,
+          40,
+          4,
+          110,
+          108,
+          109,
+          133,
+          134
+        ],
+        "melds": [
+          {
+            "id": "gen-848",
+            "kind": "kong",
+            "exposure": "exposed",
+            "kongSource": "promotedFromPung",
+            "tiles": [
+              24,
+              25,
+              26,
+              27
+            ],
+            "ownerSeat": 0
+          }
+        ],
+        "winningTile": 133,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "south"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "GANG",
+            "W7",
+            1
+          ]
+        ],
+        "hand": [
+          "W3",
+          "B2",
+          "J3",
+          "W1",
+          "B2",
+          "W2",
+          "F1",
+          "F1",
+          "F1",
+          "J3"
+        ],
+        "winTile": "J3",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 1,
+        "prevalentWind": 0
+      }
+    },
+    {
+      "seed": 4130262501,
+      "label": "standard",
+      "before": 21,
+      "independent": 7,
+      "input": {
+        "seed": 4130262501,
+        "label": "standard",
+        "concealedTiles": [
+          93,
+          28,
+          53,
+          92,
+          94,
+          121,
+          32,
+          2,
+          1,
+          122,
+          52,
+          24,
+          120,
+          0
+        ],
+        "melds": [],
+        "winningTile": 122,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "south"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "T6",
+          "W8",
+          "B5",
+          "T6",
+          "T6",
+          "F4",
+          "W9",
+          "W1",
+          "W1",
+          "B5",
+          "W7",
+          "F4",
+          "W1"
+        ],
+        "winTile": "F4",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 1,
+        "prevalentWind": 3
+      }
+    },
+    {
+      "seed": 3911725384,
+      "label": "standard",
+      "before": 20,
+      "independent": 6,
+      "input": {
+        "seed": 3911725384,
+        "label": "standard",
+        "concealedTiles": [
+          30,
+          121,
+          28,
+          84,
+          80,
+          122,
+          120,
+          88,
+          20,
+          21,
+          16,
+          17,
+          22,
+          29
+        ],
+        "melds": [],
+        "winningTile": 122,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "south"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "W8",
+          "F4",
+          "W8",
+          "T4",
+          "T3",
+          "F4",
+          "T5",
+          "W6",
+          "W6",
+          "W5",
+          "W5",
+          "W6",
+          "W8"
+        ],
+        "winTile": "F4",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 1,
+        "prevalentWind": 0
+      }
+    },
+    {
+      "seed": 4106378254,
+      "label": "standard",
+      "before": 21,
+      "independent": 7,
+      "input": {
+        "seed": 4106378254,
+        "label": "standard",
+        "concealedTiles": [
+          81,
+          82,
+          113,
+          108,
+          110,
+          112,
+          68,
+          69,
+          70,
+          109,
+          114
+        ],
+        "melds": [
+          {
+            "id": "gen-1012",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              72,
+              76,
+              80
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 72
+            }
+          }
+        ],
+        "winningTile": 113,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "east"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "T2",
+            1
+          ]
+        ],
+        "hand": [
+          "T3",
+          "T3",
+          "F1",
+          "F1",
+          "F2",
+          "B9",
+          "B9",
+          "B9",
+          "F1",
+          "F2"
+        ],
+        "winTile": "F2",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 0,
+        "prevalentWind": 3
+      }
+    },
+    {
+      "seed": 793713786,
+      "label": "standard",
+      "before": 20,
+      "independent": 6,
+      "input": {
+        "seed": 793713786,
+        "label": "standard",
+        "concealedTiles": [
+          25,
+          88,
+          6,
+          128,
+          60,
+          90,
+          130,
+          4,
+          68,
+          129,
+          5,
+          24,
+          64,
+          89
+        ],
+        "melds": [],
+        "winningTile": 128,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "east"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "W7",
+          "T5",
+          "W2",
+          "B7",
+          "T5",
+          "J2",
+          "W2",
+          "B9",
+          "J2",
+          "W2",
+          "W7",
+          "B8",
+          "T5"
+        ],
+        "winTile": "J2",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 0,
+        "prevalentWind": 3
+      }
+    },
+    {
+      "seed": 3817008281,
+      "label": "standard",
+      "before": 20,
+      "independent": 6,
+      "input": {
+        "seed": 3817008281,
+        "label": "standard",
+        "concealedTiles": [
+          4,
+          21,
+          116,
+          5,
+          117,
+          20,
+          118,
+          76,
+          77,
+          6,
+          78
+        ],
+        "melds": [
+          {
+            "id": "gen-1225",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              8,
+              12,
+              16
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 8
+            }
+          }
+        ],
+        "winningTile": 78,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "south"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "W4",
+            1
+          ]
+        ],
+        "hand": [
+          "W2",
+          "W6",
+          "F3",
+          "W2",
+          "F3",
+          "W6",
+          "F3",
+          "T2",
+          "T2",
+          "W2"
+        ],
+        "winTile": "T2",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 1,
+        "prevalentWind": 0
+      }
+    },
+    {
+      "seed": 3330346695,
+      "label": "standard",
+      "before": 19,
+      "independent": 5,
+      "input": {
+        "seed": 3330346695,
+        "label": "standard",
+        "concealedTiles": [
+          0,
+          68,
+          132,
+          81,
+          1,
+          134,
+          82,
+          133,
+          2,
+          80,
+          69
+        ],
+        "melds": [
+          {
+            "id": "gen-1280",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              96,
+              100,
+              104
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 96
+            }
+          }
+        ],
+        "winningTile": 132,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "west"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "T8",
+            1
+          ]
+        ],
+        "hand": [
+          "W1",
+          "B9",
+          "T3",
+          "W1",
+          "J3",
+          "T3",
+          "J3",
+          "W1",
+          "T3",
+          "B9"
+        ],
+        "winTile": "J3",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 2,
+        "prevalentWind": 0
+      }
+    },
+    {
+      "seed": 2166017189,
+      "label": "standard",
+      "before": 8,
+      "independent": 6,
+      "input": {
+        "seed": 2166017189,
+        "label": "standard",
+        "concealedTiles": [
+          7,
+          44,
+          45,
+          8,
+          3,
+          1,
+          117,
+          46,
+          0,
+          116,
+          2
+        ],
+        "melds": [
+          {
+            "id": "gen-1307",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              4,
+              5,
+              6
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 4
+            }
+          }
+        ],
+        "winningTile": 44,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "east"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "PENG",
+            "W2",
+            1
+          ]
+        ],
+        "hand": [
+          "W2",
+          "B3",
+          "W3",
+          "W1",
+          "W1",
+          "F3",
+          "B3",
+          "W1",
+          "F3",
+          "W1"
+        ],
+        "winTile": "B3",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 0,
+        "prevalentWind": 2
+      }
+    },
+    {
+      "seed": 2298191214,
+      "label": "standard",
+      "before": 8,
+      "independent": 6,
+      "input": {
+        "seed": 2298191214,
+        "label": "standard",
+        "concealedTiles": [
+          92,
+          64,
+          114,
+          112,
+          70,
+          88,
+          93,
+          65,
+          84,
+          68,
+          69,
+          89,
+          113,
+          96
+        ],
+        "melds": [],
+        "winningTile": 112,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "south",
+        "seatWind": "west"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "T6",
+          "B8",
+          "F2",
+          "B9",
+          "T5",
+          "T6",
+          "B8",
+          "T4",
+          "B9",
+          "B9",
+          "T5",
+          "F2",
+          "T7"
+        ],
+        "winTile": "F2",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 2,
+        "prevalentWind": 1
+      }
+    },
+    {
+      "seed": 2068114285,
+      "label": "standard",
+      "before": 21,
+      "independent": 7,
+      "input": {
+        "seed": 2068114285,
+        "label": "standard",
+        "concealedTiles": [
+          132,
+          134,
+          1,
+          2,
+          0,
+          133,
+          57,
+          56
+        ],
+        "melds": [
+          {
+            "id": "gen-1388",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              60,
+              64,
+              68
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 60
+            }
+          },
+          {
+            "id": "gen-1389",
+            "kind": "kong",
+            "exposure": "concealed",
+            "kongSource": "concealed",
+            "tiles": [
+              84,
+              85,
+              86,
+              87
+            ],
+            "ownerSeat": 0
+          }
+        ],
+        "winningTile": 132,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "west"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "B8",
+            1
+          ],
+          [
+            "GANG",
+            "T4",
+            0
+          ]
+        ],
+        "hand": [
+          "J3",
+          "W1",
+          "W1",
+          "W1",
+          "J3",
+          "B6",
+          "B6"
+        ],
+        "winTile": "J3",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 2,
+        "prevalentWind": 0
+      }
+    },
+    {
+      "seed": 1596123496,
+      "label": "standard",
+      "before": 21,
+      "independent": 7,
+      "input": {
+        "seed": 1596123496,
+        "label": "standard",
+        "concealedTiles": [
+          25,
+          116,
+          100,
+          118,
+          101,
+          29,
+          20,
+          24,
+          12,
+          30,
+          28,
+          16,
+          117,
+          26
+        ],
+        "melds": [],
+        "winningTile": 116,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "north"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "W7",
+          "T8",
+          "F3",
+          "T8",
+          "W8",
+          "W6",
+          "W7",
+          "W4",
+          "W8",
+          "W8",
+          "W5",
+          "F3",
+          "W7"
+        ],
+        "winTile": "F3",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 3,
+        "prevalentWind": 2
+      }
+    },
+    {
+      "seed": 2053913430,
+      "label": "standard",
+      "before": 8,
+      "independent": 6,
+      "input": {
+        "seed": 2053913430,
+        "label": "standard",
+        "concealedTiles": [
+          2,
+          8,
+          4,
+          52,
+          53,
+          12,
+          0,
+          1
+        ],
+        "melds": [
+          {
+            "id": "gen-1452",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              24,
+              28,
+              32
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 24
+            }
+          },
+          {
+            "id": "gen-1453",
+            "kind": "kong",
+            "exposure": "concealed",
+            "kongSource": "concealed",
+            "tiles": [
+              132,
+              133,
+              134,
+              135
+            ],
+            "ownerSeat": 0
+          }
+        ],
+        "winningTile": 1,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "west"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "W8",
+            1
+          ],
+          [
+            "GANG",
+            "J3",
+            0
+          ]
+        ],
+        "hand": [
+          "W1",
+          "W3",
+          "W2",
+          "B5",
+          "B5",
+          "W4",
+          "W1"
+        ],
+        "winTile": "W1",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 2,
+        "prevalentWind": 0
+      }
+    },
+    {
+      "seed": 1012777130,
+      "label": "standard",
+      "before": 20,
+      "independent": 6,
+      "input": {
+        "seed": 1012777130,
+        "label": "standard",
+        "concealedTiles": [
+          116,
+          96,
+          22,
+          104,
+          9,
+          41,
+          21,
+          117,
+          118,
+          8,
+          40,
+          20,
+          10,
+          100
+        ],
+        "melds": [],
+        "winningTile": 9,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "north"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "F3",
+          "T7",
+          "W6",
+          "T9",
+          "B2",
+          "W6",
+          "F3",
+          "F3",
+          "W3",
+          "B2",
+          "W6",
+          "W3",
+          "T8"
+        ],
+        "winTile": "W3",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 3,
+        "prevalentWind": 2
+      }
+    },
+    {
+      "seed": 611331572,
+      "label": "standard",
+      "before": 21,
+      "independent": 7,
+      "input": {
+        "seed": 611331572,
+        "label": "standard",
+        "concealedTiles": [
+          130,
+          98,
+          96,
+          97,
+          128,
+          77,
+          108,
+          76,
+          129,
+          110,
+          109
+        ],
+        "melds": [
+          {
+            "id": "gen-1715",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              60,
+              64,
+              68
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 60
+            }
+          }
+        ],
+        "winningTile": 128,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "north"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "B8",
+            1
+          ]
+        ],
+        "hand": [
+          "J2",
+          "T7",
+          "T7",
+          "T7",
+          "T2",
+          "F1",
+          "T2",
+          "J2",
+          "F1",
+          "F1"
+        ],
+        "winTile": "J2",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 3,
+        "prevalentWind": 0
+      }
+    },
+    {
+      "seed": 3116459868,
+      "label": "standard",
+      "before": 9,
+      "independent": 7,
+      "input": {
+        "seed": 3116459868,
+        "label": "standard",
+        "concealedTiles": [
+          113,
+          120,
+          105,
+          121,
+          106,
+          122,
+          104,
+          112
+        ],
+        "melds": [
+          {
+            "id": "gen-1786",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              32,
+              33,
+              34
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 32
+            }
+          },
+          {
+            "id": "gen-1787",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              4,
+              8,
+              12
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 4
+            }
+          }
+        ],
+        "winningTile": 106,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "east"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "PENG",
+            "W9",
+            1
+          ],
+          [
+            "CHI",
+            "W3",
+            1
+          ]
+        ],
+        "hand": [
+          "F2",
+          "F4",
+          "T9",
+          "F4",
+          "F4",
+          "T9",
+          "F2"
+        ],
+        "winTile": "T9",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 0,
+        "prevalentWind": 3
+      }
+    },
+    {
+      "seed": 2813822837,
+      "label": "standard",
+      "before": 8,
+      "independent": 6,
+      "input": {
+        "seed": 2813822837,
+        "label": "standard",
+        "concealedTiles": [
+          126,
+          124,
+          28,
+          125,
+          129,
+          130,
+          128,
+          29
+        ],
+        "melds": [
+          {
+            "id": "gen-1795",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              88,
+              92,
+              96
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 88
+            }
+          },
+          {
+            "id": "gen-1796",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              40,
+              41,
+              42
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 40
+            }
+          }
+        ],
+        "winningTile": 128,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "south"
+      },
+      "pmgb": {
+        "pack": [
+          [
+            "CHI",
+            "T6",
+            1
+          ],
+          [
+            "PENG",
+            "B2",
+            1
+          ]
+        ],
+        "hand": [
+          "J1",
+          "J1",
+          "W8",
+          "J1",
+          "J2",
+          "J2",
+          "W8"
+        ],
+        "winTile": "J2",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 1,
+        "prevalentWind": 0
+      }
+    },
+    {
+      "seed": 2041877127,
+      "label": "standard",
+      "before": 21,
+      "independent": 7,
+      "input": {
+        "seed": 2041877127,
+        "label": "standard",
+        "concealedTiles": [
+          28,
+          109,
+          96,
+          86,
+          84,
+          110,
+          24,
+          97,
+          8,
+          108,
+          32,
+          85,
+          10,
+          9
+        ],
+        "melds": [],
+        "winningTile": 108,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "east"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "W8",
+          "F1",
+          "T7",
+          "T4",
+          "T4",
+          "F1",
+          "W7",
+          "T7",
+          "W3",
+          "W9",
+          "T4",
+          "W3",
+          "W3"
+        ],
+        "winTile": "F1",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 0,
+        "prevalentWind": 3
+      }
+    },
+    {
+      "seed": 1382775004,
+      "label": "standard",
+      "before": 8,
+      "independent": 6,
+      "input": {
+        "seed": 1382775004,
+        "label": "standard",
+        "concealedTiles": [
+          17,
+          48,
+          20,
+          8,
+          88,
+          18,
+          16,
+          50,
+          84,
+          19,
+          21,
+          49,
+          12,
+          92
+        ],
+        "melds": [],
+        "winningTile": 49,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "west"
+      },
+      "pmgb": {
+        "pack": [],
+        "hand": [
+          "W5",
+          "B4",
+          "W6",
+          "W3",
+          "T5",
+          "W5",
+          "W5",
+          "B4",
+          "T4",
+          "W5",
+          "W6",
+          "W4",
+          "T6"
+        ],
+        "winTile": "B4",
+        "flowerCount": 0,
+        "isSelfDrawn": false,
+        "is4thTile": false,
+        "isAboutKong": false,
+        "isWallLast": false,
+        "seatWind": 2,
+        "prevalentWind": 2
+      }
+    }
+  ],
+  "residual": [
+    {
+      "finding": {
+        "seed": 20260809,
+        "label": "targeted-4-nine-gates",
+        "ours": 95,
+        "pmgb": 92,
+        "oursOnly": {
+          "Fully Concealed Hand": 1,
+          "No Honors": 1
+        },
+        "pmgbOnly": {
+          "Pung of Terminals or Honors": 1,
+          "Self-Drawn": 1
+        }
+      },
+      "input": {
+        "seed": 20260809,
+        "label": "targeted-4-nine-gates",
+        "concealedTiles": [
+          0,
+          1,
+          2,
+          4,
+          8,
+          12,
+          16,
+          17,
+          20,
+          24,
+          28,
+          32,
+          33,
+          34
+        ],
+        "melds": [],
+        "winningTile": 17,
+        "flowerCount": 0,
+        "winMethod": "selfDraw",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "south"
+      }
+    },
+    {
+      "finding": {
+        "seed": 20260811,
+        "label": "targeted-8-all-terminals",
+        "ours": 136,
+        "pmgb": 129,
+        "oursOnly": {
+          "Fully Concealed Hand": 1,
+          "Double Pung": 2
+        },
+        "pmgbOnly": {
+          "Self-Drawn": 1
+        }
+      },
+      "input": {
+        "seed": 20260811,
+        "label": "targeted-8-all-terminals",
+        "concealedTiles": [
+          69,
+          68,
+          2,
+          1,
+          0,
+          34,
+          33,
+          32,
+          38,
+          37,
+          36,
+          106,
+          105,
+          104
+        ],
+        "melds": [],
+        "winningTile": 34,
+        "flowerCount": 0,
+        "winMethod": "selfDraw",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "north"
+      }
+    },
+    {
+      "finding": {
+        "seed": 20260828,
+        "label": "targeted-27-lower-tiles",
+        "ours": 38,
+        "pmgb": 38,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 20260828,
+        "label": "targeted-27-lower-tiles",
+        "concealedTiles": [
+          42,
+          41,
+          3,
+          4,
+          8,
+          36,
+          40,
+          44,
+          72,
+          76,
+          80,
+          2,
+          1,
+          0
+        ],
+        "melds": [],
+        "winningTile": 40,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "north"
+      }
+    },
+    {
+      "finding": {
+        "seed": 1986099427,
+        "label": "standard",
+        "ours": 6,
+        "pmgb": 6,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 1986099427,
+        "label": "standard",
+        "concealedTiles": [
+          54,
+          48,
+          56,
+          53,
+          52
+        ],
+        "melds": [
+          {
+            "id": "gen-265",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              132,
+              133,
+              134
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 132
+            }
+          },
+          {
+            "id": "gen-266",
+            "kind": "kong",
+            "exposure": "exposed",
+            "kongSource": "promotedFromPung",
+            "tiles": [
+              72,
+              73,
+              74,
+              75
+            ],
+            "ownerSeat": 0
+          },
+          {
+            "id": "gen-267",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              80,
+              84,
+              88
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 80
+            }
+          }
+        ],
+        "winningTile": 53,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "south",
+        "seatWind": "south"
+      }
+    },
+    {
+      "finding": {
+        "seed": 2802594133,
+        "label": "standard",
+        "ours": 6,
+        "pmgb": 6,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 2802594133,
+        "label": "standard",
+        "concealedTiles": [
+          28,
+          24,
+          58,
+          20,
+          33,
+          0,
+          4,
+          8,
+          32,
+          56,
+          34,
+          57,
+          52,
+          60
+        ],
+        "melds": [],
+        "winningTile": 57,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "east"
+      }
+    },
+    {
+      "finding": {
+        "seed": 907692897,
+        "label": "standard",
+        "ours": 5,
+        "pmgb": 5,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 907692897,
+        "label": "standard",
+        "concealedTiles": [
+          54,
+          56,
+          52,
+          48,
+          53
+        ],
+        "melds": [
+          {
+            "id": "gen-327",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              88,
+              89,
+              90
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 88
+            }
+          },
+          {
+            "id": "gen-328",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              92,
+              96,
+              100
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 92
+            }
+          },
+          {
+            "id": "gen-329",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              36,
+              37,
+              38
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 36
+            }
+          }
+        ],
+        "winningTile": 53,
+        "flowerCount": 0,
+        "winMethod": "selfDraw",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "east"
+      }
+    },
+    {
+      "finding": {
+        "seed": 3998956487,
+        "label": "standard",
+        "ours": 8,
+        "pmgb": 8,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 3998956487,
+        "label": "standard",
+        "concealedTiles": [
+          9,
+          7,
+          1,
+          76,
+          6,
+          68,
+          72,
+          60,
+          5,
+          64,
+          80
+        ],
+        "melds": [
+          {
+            "id": "gen-361",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              0,
+              4,
+              8
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 0
+            }
+          }
+        ],
+        "winningTile": 5,
+        "flowerCount": 0,
+        "winMethod": "selfDraw",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "south",
+        "seatWind": "south"
+      }
+    },
+    {
+      "finding": {
+        "seed": 3062970049,
+        "label": "standard",
+        "ours": 7,
+        "pmgb": 7,
+        "oursOnly": {
+          "Closed Wait": 1
+        },
+        "pmgbOnly": {
+          "Edge Wait": 1
+        }
+      },
+      "input": {
+        "seed": 3062970049,
+        "label": "standard",
+        "concealedTiles": [
+          96,
+          108,
+          100,
+          97,
+          24,
+          92,
+          101,
+          104,
+          133,
+          132,
+          28,
+          110,
+          20,
+          109
+        ],
+        "melds": [],
+        "winningTile": 96,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "west"
+      }
+    },
+    {
+      "finding": {
+        "seed": 1589741832,
+        "label": "standard",
+        "ours": 23,
+        "pmgb": 15,
+        "oursOnly": {
+          "Out with Replacement Tile": 1,
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 1589741832,
+        "label": "standard",
+        "concealedTiles": [
+          80,
+          76,
+          72,
+          53,
+          47,
+          51,
+          49,
+          50
+        ],
+        "melds": [
+          {
+            "id": "gen-829",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              44,
+              45,
+              46
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 44
+            }
+          },
+          {
+            "id": "gen-830",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              48,
+              52,
+              56
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 48
+            }
+          }
+        ],
+        "winningTile": 49,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": true,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "east"
+      }
+    },
+    {
+      "finding": {
+        "seed": 715732060,
+        "label": "standard",
+        "ours": 6,
+        "pmgb": 6,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 715732060,
+        "label": "standard",
+        "concealedTiles": [
+          80,
+          28,
+          32,
+          84,
+          29,
+          88,
+          30,
+          27
+        ],
+        "melds": [
+          {
+            "id": "gen-1121",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              24,
+              25,
+              26
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 24
+            }
+          },
+          {
+            "id": "gen-1122",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              4,
+              5,
+              6
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 4
+            }
+          }
+        ],
+        "winningTile": 29,
+        "flowerCount": 0,
+        "winMethod": "selfDraw",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "east"
+      }
+    },
+    {
+      "finding": {
+        "seed": 768779158,
+        "label": "standard",
+        "ours": 42,
+        "pmgb": 34,
+        "oursOnly": {
+          "Out with Replacement Tile": 1,
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 768779158,
+        "label": "standard",
+        "concealedTiles": [
+          108,
+          117,
+          10,
+          8,
+          110,
+          37,
+          36,
+          12,
+          38,
+          118,
+          116,
+          4,
+          109,
+          9
+        ],
+        "melds": [],
+        "winningTile": 10,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": true,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "east"
+      }
+    },
+    {
+      "finding": {
+        "seed": 3195979638,
+        "label": "standard",
+        "ours": 3,
+        "pmgb": 3,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 3195979638,
+        "label": "standard",
+        "concealedTiles": [
+          38,
+          93,
+          94,
+          88,
+          36,
+          37,
+          97,
+          92
+        ],
+        "melds": [
+          {
+            "id": "gen-1180",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              28,
+              29,
+              30
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 28
+            }
+          },
+          {
+            "id": "gen-1181",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              96,
+              100,
+              104
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 96
+            }
+          }
+        ],
+        "winningTile": 94,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "north",
+        "seatWind": "west"
+      }
+    },
+    {
+      "finding": {
+        "seed": 3799517845,
+        "label": "standard",
+        "ours": 3,
+        "pmgb": 3,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 3799517845,
+        "label": "standard",
+        "concealedTiles": [
+          20,
+          48,
+          12,
+          84,
+          52,
+          86,
+          85,
+          44,
+          50,
+          49,
+          16
+        ],
+        "melds": [
+          {
+            "id": "gen-1269",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              0,
+              1,
+              2
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 0
+            }
+          }
+        ],
+        "winningTile": 48,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "east"
+      }
+    },
+    {
+      "finding": {
+        "seed": 3513650395,
+        "label": "standard",
+        "ours": 6,
+        "pmgb": 6,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Edge Wait": 1
+        }
+      },
+      "input": {
+        "seed": 3513650395,
+        "label": "standard",
+        "concealedTiles": [
+          64,
+          60,
+          68,
+          62,
+          61,
+          38,
+          76,
+          80,
+          72,
+          37,
+          36
+        ],
+        "melds": [
+          {
+            "id": "gen-1276",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              128,
+              129,
+              130
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 128
+            }
+          }
+        ],
+        "winningTile": 60,
+        "flowerCount": 0,
+        "winMethod": "selfDraw",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "east",
+        "seatWind": "north"
+      }
+    },
+    {
+      "finding": {
+        "seed": 3245711108,
+        "label": "standard",
+        "ours": 4,
+        "pmgb": 4,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 3245711108,
+        "label": "standard",
+        "concealedTiles": [
+          24,
+          12,
+          76,
+          20,
+          26,
+          68,
+          60,
+          25,
+          13,
+          14,
+          64,
+          28,
+          80,
+          84
+        ],
+        "melds": [],
+        "winningTile": 25,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "west"
+      }
+    },
+    {
+      "finding": {
+        "seed": 395153494,
+        "label": "standard",
+        "ours": 7,
+        "pmgb": 7,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 395153494,
+        "label": "standard",
+        "concealedTiles": [
+          62,
+          61,
+          90,
+          80,
+          64,
+          88,
+          77,
+          81,
+          56,
+          60,
+          89,
+          84,
+          76,
+          85
+        ],
+        "melds": [],
+        "winningTile": 61,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "west",
+        "seatWind": "north"
+      }
+    },
+    {
+      "finding": {
+        "seed": 2361530070,
+        "label": "standard",
+        "ours": 4,
+        "pmgb": 4,
+        "oursOnly": {
+          "Single Wait": 1
+        },
+        "pmgbOnly": {
+          "Closed Wait": 1
+        }
+      },
+      "input": {
+        "seed": 2361530070,
+        "label": "standard",
+        "concealedTiles": [
+          96,
+          92,
+          17,
+          8,
+          94,
+          12,
+          88,
+          93
+        ],
+        "melds": [
+          {
+            "id": "gen-1454",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              16,
+              20,
+              24
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 16
+            }
+          },
+          {
+            "id": "gen-1455",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              60,
+              61,
+              62
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 60
+            }
+          }
+        ],
+        "winningTile": 94,
+        "flowerCount": 0,
+        "winMethod": "discard",
+        "isLastTileOfWall": false,
+        "isLastDiscardOfGame": false,
+        "wonOnKongReplacement": false,
+        "isLastCopyOfItsKind": false,
+        "prevailingWind": "south",
+        "seatWind": "east"
+      }
+    }
+  ]
+}

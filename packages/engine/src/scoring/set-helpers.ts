@@ -1,6 +1,7 @@
 import type { Decomposition } from '../win-detection.js'
 import { meldTileTypeId, type Meld } from '../meld.js'
-import { typeIdOf, type TileTypeId, type Wind } from '../tiles.js'
+import { typeIdOf, typeIdOfInstance, type TileTypeId, type Wind } from '../tiles.js'
+import type { HandContext } from './types.js'
 
 export interface CombinedSet {
   kind: 'chow' | 'pung' | 'kong'
@@ -10,10 +11,9 @@ export interface CombinedSet {
   // concealed portion) and a concealed kong. False for any exposed meld
   // (claimed pung/chow, kong claimed from a discard, or a promoted kong —
   // promotion happens in reaction to an exposed pung, so it stays
-  // exposed). A pung/chow completed by the winning tile itself (self-draw
-  // or discard) is still concealed under this model — it was never
-  // claimed with an explicit call mid-hand; see docs/rules/decisions.md
-  // for this judgment call.
+  // exposed). This describes declared exposure, not whether a winning
+  // discard completed an individual pung. Concealed-Pung fans must use
+  // concealedPungCount below; Concealed Hand uses declared exposure.
   concealed: boolean
 }
 
@@ -36,6 +36,26 @@ export function allSets(melds: readonly Meld[], decomposition: Decomposition): C
     concealed: true,
   }))
   return [...fromMelds, ...fromDecomp]
+}
+
+// 2014 CEJ Appendix1 pp77/91 (PDF89/103), decisions #67: the discard-win
+// Four Concealed Pungs example completes its pair; Three Concealed Pungs
+// completes the fourth pung. A discard/robbed tile does not conceal that
+// pung, though the hand can still earn Concealed Hand. Freedom to Choose
+// (§3.9.1.5) allows assigning a tile to a chow/knitted block instead when
+// the same decomposition permits it. Never alter the hand or its melds.
+export function concealedPungCount(ctx: HandContext): number {
+  if (!ctx.decomposition) return 0
+  const count = allSets(ctx.melds, ctx.decomposition).filter(set => set.kind !== 'chow' && set.concealed).length
+  if ((ctx.winMethod !== 'discard' && ctx.winMethod !== 'robKong') || ctx.winningTile === undefined) return count
+  const winningType = typeIdOfInstance(ctx.winningTile)
+  const { pair, sets } = ctx.decomposition
+  if (pair === winningType || sets.some(set => set.type === 'chow' && set.tiles.includes(winningType))) return count
+  // Knitted Straight's decomposition only contains the remainder. A copy
+  // in the unrepresented knitted block may be the winning tile instead.
+  const represented = Number(pair === winningType) * 2 + sets.reduce((sum, set) => sum + set.tiles.filter(type => type === winningType).length, 0)
+  if (ctx.concealedTiles.filter(tile => typeIdOfInstance(tile) === winningType).length > represented) return count
+  return count - Number(sets.some(set => set.type === 'pung' && set.tiles[0] === winningType))
 }
 
 export function isWindTypeId(id: TileTypeId): boolean {

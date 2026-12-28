@@ -1,0 +1,757 @@
+{
+  "fixtureUrl": "http://localhost:5174/mahjong-mcr/coach-trial.html?case=P2",
+  "browser": "Chromium",
+  "externalNetworkBlocked": true,
+  "note": "iPad checks emulate viewport and touch; a physical Safari check remains separate. External attempts are counted and blocked so no external service can support a recommendation.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshots": [
+        "phase-2.1-after-desktop-advice.png",
+        "phase-2.1-after-desktop-advice-board.png",
+        "phase-2.1-after-desktop-hand-plan.png",
+        "phase-2.1-after-desktop-hand-plan-board.png",
+        "phase-2.1-after-desktop-scoring.png",
+        "phase-2.1-after-desktop-scoring-board.png",
+        "phase-2.1-after-desktop-scoring-detail.png",
+        "phase-2.1-after-desktop-scoring-detail-board.png",
+        "phase-2.1-after-desktop-safety.png",
+        "phase-2.1-after-desktop-safety-board.png"
+      ],
+      "externalRequestCount": 1,
+      "blockedExternalRequestCount": 1,
+      "pageErrors": [],
+      "adviceLayout": {
+        "x": 432,
+        "y": 231.296875,
+        "right": 1008,
+        "bottom": 668.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "adviceScroll": {
+        "height": 291,
+        "scrollHeight": 291
+      },
+      "planLayout": {
+        "x": 432,
+        "y": 67.5,
+        "right": 1008,
+        "bottom": 832.5,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "scoringRows": [
+        "Completed patternDiscard winSelf-draw",
+        "Lesser Honors and Knitted Tiles12 examples1216",
+        "Greater Honors and Knitted Tiles6 examples2428",
+        "Lesser Honors and Knitted Tiles + Knitted Straight3 examples2428"
+      ],
+      "scoringLayout": {
+        "x": 432,
+        "y": 180.5,
+        "right": 1008,
+        "bottom": 719.5,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "expandedScoringLayout": {
+        "x": 432,
+        "y": 67.5,
+        "right": 1008,
+        "bottom": 832.5,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "safetyText": "B6\n\n6 Bamboo\n\n3 unseen of 4\n\nMEDIUM RISK\n\nNo strong safety signal either way yet.",
+      "safetyLayout": {
+        "x": 432,
+        "y": 310.296875,
+        "right": 1008,
+        "bottom": 589.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "workerCount": 1,
+      "recommendationWithExternalNetworkBlocked": true,
+      "status": "passed"
+    },
+    {
+      "name": "ipad1194",
+      "viewport": {
+        "width": 1194,
+        "height": 834
+      },
+      "screenshots": [
+        "phase-2.1-after-ipad1194-advice.png",
+        "phase-2.1-after-ipad1194-hand-plan.png",
+        "phase-2.1-after-ipad1194-scoring.png",
+        "phase-2.1-after-ipad1194-scoring-detail.png",
+        "phase-2.1-after-ipad1194-safety.png"
+      ],
+      "externalRequestCount": 1,
+      "blockedExternalRequestCount": 1,
+      "pageErrors": [],
+      "adviceLayout": {
+        "x": 309,
+        "y": 198.296875,
+        "right": 885,
+        "bottom": 635.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "adviceScroll": {
+        "height": 291,
+        "scrollHeight": 291
+      },
+      "planLayout": {
+        "x": 309,
+        "y": 62.546875,
+        "right": 885,
+        "bottom": 771.4375,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "scoringRows": [
+        "Completed patternDiscard winSelf-draw",
+        "Lesser Honors and Knitted Tiles12 examples1216",
+        "Greater Honors and Knitted Tiles6 examples2428",
+        "Lesser Honors and Knitted Tiles + Knitted Straight3 examples2428"
+      ],
+      "scoringLayout": {
+        "x": 309,
+        "y": 147.5,
+        "right": 885,
+        "bottom": 686.5,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "expandedScoringLayout": {
+        "x": 309,
+        "y": 62.546875,
+        "right": 885,
+        "bottom": 771.4375,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "safetyText": "B6\n\n6 Bamboo\n\n3 unseen of 4\n\nMEDIUM RISK\n\nNo strong safety signal either way yet.",
+      "safetyLayout": {
+        "x": 309,
+        "y": 277.296875,
+        "right": 885,
+        "bottom": 556.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "workerCount": 1,
+      "recommendationWithExternalNetworkBlocked": true,
+      "status": "passed"
+    },
+    {
+      "name": "ipad1024",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "screenshots": [
+        "phase-2.1-after-ipad1024-advice.png",
+        "phase-2.1-after-ipad1024-hand-plan.png",
+        "phase-2.1-after-ipad1024-scoring.png",
+        "phase-2.1-after-ipad1024-scoring-detail.png",
+        "phase-2.1-after-ipad1024-safety.png"
+      ],
+      "externalRequestCount": 1,
+      "blockedExternalRequestCount": 1,
+      "pageErrors": [],
+      "adviceLayout": {
+        "x": 224,
+        "y": 165.296875,
+        "right": 800,
+        "bottom": 602.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "adviceScroll": {
+        "height": 291,
+        "scrollHeight": 291
+      },
+      "planLayout": {
+        "x": 224,
+        "y": 57.59375,
+        "right": 800,
+        "bottom": 710.390625,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "scoringRows": [
+        "Completed patternDiscard winSelf-draw",
+        "Lesser Honors and Knitted Tiles12 examples1216",
+        "Greater Honors and Knitted Tiles6 examples2428",
+        "Lesser Honors and Knitted Tiles + Knitted Straight3 examples2428"
+      ],
+      "scoringLayout": {
+        "x": 224,
+        "y": 114.5,
+        "right": 800,
+        "bottom": 653.5,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "expandedScoringLayout": {
+        "x": 224,
+        "y": 57.59375,
+        "right": 800,
+        "bottom": 710.390625,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "safetyText": "B6\n\n6 Bamboo\n\n3 unseen of 4\n\nMEDIUM RISK\n\nNo strong safety signal either way yet.",
+      "safetyLayout": {
+        "x": 224,
+        "y": 244.296875,
+        "right": 800,
+        "bottom": 523.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "workerCount": 1,
+      "recommendationWithExternalNetworkBlocked": true,
+      "status": "passed"
+    },
+    {
+      "name": "narrow",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshots": [
+        "phase-2.1-after-narrow-advice.png",
+        "phase-2.1-after-narrow-hand-plan.png",
+        "phase-2.1-after-narrow-scoring.png",
+        "phase-2.1-after-narrow-scoring-detail.png",
+        "phase-2.1-after-narrow-safety.png"
+      ],
+      "externalRequestCount": 1,
+      "blockedExternalRequestCount": 1,
+      "pageErrors": [],
+      "adviceLayout": {
+        "x": 8,
+        "y": 171.296875,
+        "right": 382,
+        "bottom": 672.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "adviceScroll": {
+        "height": 331,
+        "scrollHeight": 331
+      },
+      "planLayout": {
+        "x": 8,
+        "y": 63.296875,
+        "right": 382,
+        "bottom": 780.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "scoringRows": [
+        "Completed patternDiscard winSelf-draw",
+        "Lesser Honors and Knitted Tiles12 examples1216",
+        "Greater Honors and Knitted Tiles6 examples2428",
+        "Lesser Honors and Knitted Tiles + Knitted Straight3 examples2428"
+      ],
+      "scoringLayout": {
+        "x": 8,
+        "y": 124.5,
+        "right": 382,
+        "bottom": 719.5,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "expandedScoringLayout": {
+        "x": 8,
+        "y": 63.296875,
+        "right": 382,
+        "bottom": 780.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "safetyText": "B6\n\n6 Bamboo\n\n3 unseen of 4\n\nMEDIUM RISK\n\nNo strong safety signal either way yet.",
+      "safetyLayout": {
+        "x": 8,
+        "y": 270.296875,
+        "right": 382,
+        "bottom": 573.6875,
+        "panelOverflow": 0,
+        "pageOverflow": 0,
+        "tabs": [
+          {
+            "label": "Advice",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Hand plan",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Scoring",
+            "height": 44,
+            "overflow": 0
+          },
+          {
+            "label": "Safety",
+            "height": 44,
+            "overflow": 0
+          }
+        ],
+        "contentOverflow": 0
+      },
+      "workerCount": 1,
+      "recommendationWithExternalNetworkBlocked": true,
+      "status": "passed"
+    }
+  ]
+}

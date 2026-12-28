@@ -1,0 +1,76 @@
+[
+  {
+    "key": "narrow-mixed",
+    "pendingSafetyMs": 299,
+    "responseMs": 3002,
+    "timerMaxGapMs": 142,
+    "advice": "Hand Coach\nMove\nDrag to move this window, or use the arrow keys. Press Home to recenter it.\nFan encyclopedia\nClose\nAdvice\nHand plan\nScoring\nSafety\nDR\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard Red Dragon\n\nRelease this tile while keeping 8 tiles that support the main plan.\n\nSUPPORTED SCORING PLANS\n\nMixed Shifted Chows\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nMixed Straight + Mixed Double Chow\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nLook for 4 Bamboo or 8 Bamboo — useful to both checked plans. Reassess after the next draw.\n\nWhite Dragon is a close alternative under the checked conditions. More search may change this choice.\n\nSee what to collect →",
+    "scroll": {
+      "height": 453,
+      "total": 453,
+      "overflow": 0
+    },
+    "Advice": {
+      "height": 453,
+      "total": 453,
+      "overflow": 0,
+      "text": "DR\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard Red Dragon\n\nRelease this tile while keeping 8 tiles that support the main plan.\n\nSUPPORTED SCORING PLANS\n\nMixed Shifted Chows\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nMixed Straight + Mixed Double Chow\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nLook for 4 Bamboo or 8 Bamboo — useful to both checked plans. Reassess after the next draw.\n\nWhite Dragon is a close alternative under the checked conditions. More search may change this choice.\n\nSee what to collect →"
+    },
+    "Hand plan": {
+      "height": 547,
+      "total": 1412,
+      "overflow": 0,
+      "text": "After discarding Red Dragon\n\nMAIN PLAN\n\nMixed Shifted Chows\n\nFour groups and a pair\n\nOne way to use your retained tiles\n\nPair\n\nC5\n\nCollect 5 Characters for this pair.\n\nChow\n\nC2\nC3\n\nCollect 4 Characters for this chow.\n\nChow\n\nD1\nD2\n\nCollect 3 Dots for this chow.\n\nChow\n\nD7\nD8\n\nCollect 6 Dots for this chow.\n\nChow\n\nB4\nB5\n\nCollect 3 Bamboo for this chow.\n\nEach held copy is used once in this arrangement. Other checked finishes may arrange the tiles differently.\n\nCollect this set for one checked finish\n\nThis is one valid set, including repeated copies where shown. Other draws can lead to different finishes.\n\nOne example needs\n\nC4\nC5\nD3\nD6\nB3\n\n1 × 4 Characters · 1 × 5 Characters · 1 × 3 Dots · 1 × 6 Dots · 1 × 3 Bamboo\n\nCalling changes the shape and may remove points for keeping the hand closed. Recheck the new hand before committing to a call.\n\nAnother supported scoring plan\nIf the tiles don’t come\nUnseen copies and a concrete example\nOther structures and search details\nCheck the points →"
+    },
+    "Scoring": {
+      "height": 547,
+      "total": 624,
+      "overflow": 0,
+      "text": "After discarding Red Dragon\n\nScoring plans for this discard\nMixed Shifted Chows\nDiscard win\tSelf-draw\n10 points\nAt least 8 before flowers\n12 points\nAt least 8 before flowers\n\nShow this plan’s worked finish\nMixed Straight + Mixed Double Chow\nDiscard win\tSelf-draw\n13 points\nAt least 8 before flowers\n15 points\nAt least 8 before flowers\n\nShow this plan’s worked finish\n\nOrdinary wins with current winds, before flowers. No future last-wall, kong-replacement or robbing-a-kong bonus is assumed. Example counts are not odds.\n\nOther checked scoring plans (13)\nChecked finishes below eight"
+    },
+    "Safety": {
+      "height": 133,
+      "total": 133,
+      "overflow": 0,
+      "text": "DR\n\nRed Dragon\n\n2 unseen of 4\n\nMEDIUM RISK\n\nNo strong safety signal either way yet."
+    },
+    "status": "passed"
+  },
+  {
+    "key": "ipad-mixed",
+    "pendingSafetyMs": 728,
+    "responseMs": 3645,
+    "timerMaxGapMs": 516,
+    "advice": "Hand Coach\nMove\nDrag to move this window, or use the arrow keys. Press Home to recenter it.\nFan encyclopedia\nClose\nAdvice\nHand plan\nScoring\nSafety\nDR\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard Red Dragon\n\nRelease this tile while keeping 8 tiles that support the main plan.\n\nSUPPORTED SCORING PLANS\n\nMixed Shifted Chows\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nMixed Straight + Mixed Double Chow\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nLook for 4 Bamboo or 8 Bamboo — useful to both checked plans. Reassess after the next draw.\n\nWhite Dragon is a close alternative under the checked conditions. More search may change this choice.\n\nSee what to collect →",
+    "scroll": {
+      "height": 393,
+      "total": 393,
+      "overflow": 0
+    },
+    "Advice": {
+      "height": 393,
+      "total": 393,
+      "overflow": 0,
+      "text": "DR\n\nCLOSE CALL — SUGGESTED DISCARD\n\nDiscard Red Dragon\n\nRelease this tile while keeping 8 tiles that support the main plan.\n\nSUPPORTED SCORING PLANS\n\nMixed Shifted Chows\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nMixed Straight + Mixed Double Chow\n\nKeep 2, 3 Characters and 1, 2 Dots working toward this finish.\n\nLook for 4 Bamboo or 8 Bamboo — useful to both checked plans. Reassess after the next draw.\n\nWhite Dragon is a close alternative under the checked conditions. More search may change this choice.\n\nSee what to collect →"
+    },
+    "Hand plan": {
+      "height": 507,
+      "total": 1125,
+      "overflow": 0,
+      "text": "After discarding Red Dragon\n\nMAIN PLAN\n\nMixed Shifted Chows\n\nFour groups and a pair\n\nOne way to use your retained tiles\n\nPair\n\nC5\n\nCollect 5 Characters for this pair.\n\nChow\n\nC2\nC3\n\nCollect 4 Characters for this chow.\n\nChow\n\nD1\nD2\n\nCollect 3 Dots for this chow.\n\nChow\n\nD7\nD8\n\nCollect 6 Dots for this chow.\n\nChow\n\nB4\nB5\n\nCollect 3 Bamboo for this chow.\n\nEach held copy is used once in this arrangement. Other checked finishes may arrange the tiles differently.\n\nCollect this set for one checked finish\n\nThis is one valid set, including repeated copies where shown. Other draws can lead to different finishes.\n\nOne example needs\n\nC4\nC5\nD3\nD6\nB3\n\n1 × 4 Characters · 1 × 5 Characters · 1 × 3 Dots · 1 × 6 Dots · 1 × 3 Bamboo\n\nCalling changes the shape and may remove points for keeping the hand closed. Recheck the new hand before committing to a call.\n\nAnother supported scoring plan\nIf the tiles don’t come\nUnseen copies and a concrete example\nOther structures and search details\nCheck the points →"
+    },
+    "Scoring": {
+      "height": 507,
+      "total": 608,
+      "overflow": 0,
+      "text": "After discarding Red Dragon\n\nScoring plans for this discard\nMixed Shifted Chows\nDiscard win\tSelf-draw\n10 points\nAt least 8 before flowers\n12 points\nAt least 8 before flowers\n\nShow this plan’s worked finish\nMixed Straight + Mixed Double Chow\nDiscard win\tSelf-draw\n13 points\nAt least 8 before flowers\n15 points\nAt least 8 before flowers\n\nShow this plan’s worked finish\n\nOrdinary wins with current winds, before flowers. No future last-wall, kong-replacement or robbing-a-kong bonus is assumed. Example counts are not odds.\n\nOther checked scoring plans (13)\nChecked finishes below eight"
+    },
+    "Safety": {
+      "height": 133,
+      "total": 133,
+      "overflow": 0,
+      "text": "DR\n\nRed Dragon\n\n2 unseen of 4\n\nMEDIUM RISK\n\nNo strong safety signal either way yet."
+    },
+    "status": "passed"
+  }
+]

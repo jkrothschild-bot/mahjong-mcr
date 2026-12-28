@@ -2,22 +2,34 @@ import {
   computeHandPlan,
   computeRouteToPoints,
   FAN_REGISTRY,
+  fanMetaForMatch,
+  pointsForFanMatch,
   groupConcealedByType,
   rawOffendingTileCount,
   type FanProgress,
   type FanTargetEstimate,
   type Hand,
+  type PreTenpaiAnalysis,
   type RouteToPointsResult,
+  type ReadyHandAnalysis,
+  type Seat,
   type TileTypeId,
   type Wind,
 } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
+import { StrategicScoring } from './StrategicViews.js'
+import { CompletionTable } from '../hand/CompletionTable.js'
 
 export interface RouteToPointsTabProps {
   hand: Hand
   prevailingWind: Wind
   seatWind: Wind
   onFanClick?: (fanId: number) => void
+  analysis?: ReadyHandAnalysis
+  strategy?: PreTenpaiAnalysis
+  forSeat?: Seat
+  viewedHand?: Hand
+  afterDiscard?: TileTypeId
 }
 
 interface RouteToPointsPanelProps {
@@ -35,7 +47,7 @@ function FanName({ fanId, name, onFanClick }: { fanId: number; name: string; onF
     <button
       type="button"
       onClick={() => onFanClick(fanId)}
-      className="text-left underline decoration-dotted underline-offset-2 hover:text-amber-300"
+      className="min-h-11 text-left underline decoration-dotted underline-offset-2 hover:text-amber-300"
     >
       {name}
     </button>
@@ -75,14 +87,8 @@ function proximityText(candidate: FanTargetEstimate, concealedCounts: Readonly<R
     return `${candidate.unitProgress.held} of ${candidate.unitProgress.of} held`
   }
   if (candidate.tilesNeeded.kind === 'acquire') {
-    // Seven Pairs (19) / All Pungs (49) today — tilesNeeded's own (deduped)
-    // length is itself an exact, already-computed count, not a
-    // re-derivation of shanten.
     const n = candidate.tilesNeeded.tiles.length
-    // Empty here is the decisions.md #40/#41/#44 "unnameable, not near" case
-    // (estimateAllPungs, mid-distance with no count-1/count-2 structure to
-    // point at) — never claim proximity we can't name a tile for.
-    return n > 0 ? `${n} tile type${n === 1 ? '' : 's'} still needed` : 'no specific tile stands out yet'
+    return n > 0 ? `${candidate.distance} structural step${candidate.distance === 1 ? '' : 's'} remaining; ${n} helpful tile type${n === 1 ? '' : 's'}` : 'no specific tile stands out yet'
   }
   const raw = rawOffendingTileCount(concealedCounts, candidate.tilesNeeded.tiles)
   if (raw <= 1) return 'close'
@@ -111,7 +117,7 @@ function CandidateRow({ candidate, concealedCounts, onFanClick }: { candidate: F
       ? 'border-sky-700 bg-sky-950/30'
       : 'border-dashed border-amber-800 bg-amber-950/20'
   const testId = locked ? 'route-candidate-locked' : exact ? 'route-candidate-exact' : 'route-candidate-rough'
-  const provenanceLabel = locked ? '✓ Locked' : exact ? '◆ Exact' : '◇ Rough estimate'
+  const provenanceLabel = locked ? 'Pattern present — conditional' : exact ? '◆ Exact' : '◇ Rough estimate'
   const tierClass = locked ? 'text-emerald-300' : exact ? 'text-sky-300' : 'text-amber-300'
 
   return (
@@ -174,27 +180,27 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
 
       <section>
         <div className="flex items-baseline justify-between">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Locked in</h4>
-          {result.lockedInPoints > 0 && <span className="font-mono text-xs text-emerald-300">{result.lockedInPoints} pts confirmed</span>}
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Patterns in your melds</h4>
         </div>
         {lockedInFans.length > 0 ? (
           <ul role="list" aria-label="Route locked-in fans" className="mt-1 flex flex-col gap-1">
             {lockedInFans.map((fan) => {
-              const meta = FAN_REGISTRY[fan.fanId]!
+              const meta = fanMetaForMatch(fan)
               return (
                 <li key={fan.fanId} className="flex items-center justify-between rounded-md border border-emerald-800 bg-emerald-950/25 px-3 py-2 text-sm shadow-sm">
                   <span className="text-emerald-100">
                     ✓ <FanName fanId={fan.fanId} name={meta.name} onFanClick={onFanClick} />
                     {fan.count > 1 ? ` x${fan.count}` : ''}
                   </span>
-                  <span className="font-mono text-emerald-300">{meta.points * fan.count} pts</span>
+                  <span className="font-mono text-emerald-300">{pointsForFanMatch(fan)} pts</span>
                 </li>
               )
             })}
           </ul>
         ) : (
-          <p className="mt-1 rounded-md border border-neutral-700 bg-neutral-800/50 px-3 py-2 text-sm text-neutral-400">No fan points are locked in yet.</p>
+          <p className="mt-1 rounded-md border border-neutral-700 bg-neutral-800/50 px-3 py-2 text-sm text-neutral-400">No scoring patterns identified in your melds yet.</p>
         )}
+        <p className="mt-1 text-xs text-neutral-400">These patterns still depend on a completed hand and scoring exclusions. The verified winning-tile table takes priority.</p>
       </section>
 
       <section>
@@ -221,11 +227,37 @@ export function RouteToPointsPanel({ result, lockedInFans, concealedCounts, onFa
   )
 }
 
-export function RouteToPointsTab({ hand, prevailingWind, seatWind, onFanClick }: RouteToPointsTabProps) {
+export function RouteToPointsTab({ hand, prevailingWind, seatWind, onFanClick, analysis, strategy, forSeat = 0, viewedHand: sharedHand, afterDiscard }: RouteToPointsTabProps) {
+  const proposed = analysis?.discards.find(discard => afterDiscard ? discard.tileType === afterDiscard : discard.tile === analysis.recommendedDiscard)
+  const viewedHand = sharedHand ?? proposed?.projectedState.players[forSeat].hand ?? hand
+  const discardType = afterDiscard ?? proposed?.tileType
+  const waits = proposed ?? analysis?.current
+  const event = analysis?.currentWin ?? analysis?.currentClaim
+  if (event) return <div className="flex flex-col gap-3 text-sm">
+    <h4 className="font-semibold">Current winning conditions — {event.score.basicPoints} points</h4>
+    <p className="text-neutral-300">{event.label}. {event.meetsMinimum ? 'At least 8 points before flowers.' : 'Below 8 points before flowers under this event.'}</p>
+    <ul aria-label="Current win scoring patterns" className="flex flex-col gap-1">{event.score.fanMatches.map(match => {
+      const meta = fanMetaForMatch(match)
+      return <li key={match.fanId} className="flex items-center justify-between gap-3"><FanName fanId={match.fanId} name={`${meta.name}${match.count > 1 ? ` ×${match.count}` : ''}`} onFanClick={onFanClick} /><span>{pointsForFanMatch(match)} pts</span></li>
+    })}</ul>
+  </div>
+  if (waits && waits.completions.length > 0) return <div className="flex flex-col gap-3">
+    <p className="text-xs text-sky-200">{discardType ? `After discarding ${tileDisplayName(discardType)}` : 'Current hand — waiting tiles'}</p>
+    <h4 className="text-sm font-semibold">How your finishing tiles score</h4>
+    <CompletionTable completions={waits.completions} onFanClick={onFanClick} />
+  </div>
+  if (strategy) return <StrategicScoring analysis={strategy} onFanClick={onFanClick} />
   const context = { prevailingWind, seatWind }
-  const result = computeRouteToPoints(hand, context)
-  const { lockedInFans } = computeHandPlan(hand, context)
-  const concealedCounts = groupConcealedByType(hand.concealedTiles)
+  const result = computeRouteToPoints(viewedHand, context)
+  const { lockedInFans } = computeHandPlan(viewedHand, context)
+  const concealedCounts = groupConcealedByType(viewedHand.concealedTiles)
 
-  return <RouteToPointsPanel result={result} lockedInFans={lockedInFans} concealedCounts={concealedCounts} onFanClick={onFanClick} />
+  return <>
+    <p className="mb-2 text-xs text-sky-200">{discardType ? `After discarding ${tileDisplayName(discardType)}` : 'Current hand'}</p>
+    <p className="text-sm text-neutral-300">No completed scoring example is available for this position yet. These independent estimates describe possible patterns, with no proof of a completed eight-point hand.</p>
+    <details className="mt-3 rounded-md border border-neutral-700 p-2">
+      <summary className="min-h-11 cursor-pointer py-3 text-sm text-sky-200">Independent pattern estimates</summary>
+      <RouteToPointsPanel result={result} lockedInFans={lockedInFans} concealedCounts={concealedCounts} onFanClick={onFanClick} />
+    </details>
+  </>
 }

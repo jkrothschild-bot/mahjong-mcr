@@ -1,0 +1,351 @@
+{
+  "row": {
+    "key": "evaluation-play-29286300-late",
+    "stage": "late",
+    "source": "seeded-play",
+    "seed": 29286300,
+    "elapsedMs": 454.9956000000002,
+    "higherMs": 1780.0231000000003,
+    "recommendation": "D2",
+    "authoritativeReadyRecommendation": null,
+    "legalWinPriority": false,
+    "scored": 160,
+    "reachable": 396,
+    "partial": true,
+    "higherPartial": true,
+    "higherRecommendation": "DR",
+    "comparisonComplete": false,
+    "melds": 2,
+    "missedViableAlternatives": [
+      {
+        "key": "standard:59:1:|64:1:|73:1:|75:1:",
+        "distance": 5,
+        "methodSupport": "conditional"
+      }
+    ],
+    "scoredScenarioWork": 1464,
+    "higherScored": 384,
+    "disagreement": "different-supported-tradeoff",
+    "missedCloser": false,
+    "examplesChecked": 100,
+    "scenariosRescored": 894,
+    "exhaustedCheck": false,
+    "contextContrasts": 0,
+    "plans": [
+      {
+        "name": "Half Flush",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "All Pungs",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Upper Four + Tile Hog + Pung of Terminals or Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "All Pungs + Half Flush + Dragon Pung + Pung of Terminals or Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Tile Hog + Mixed Double Chow + Pung of Terminals or Honors + One Voided Suit + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Tile Hog + Pung of Terminals or Honors + One Voided Suit + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Tile Hog + Pung of Terminals or Honors + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Pung of Terminals or Honors + One Voided Suit + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Pung of Terminals or Honors + One Voided Suit + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Dragon Pung + Pung of Terminals or Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Dragon Pung + Pung of Terminals or Honors + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Tile Hog + Mixed Double Chow + Pung of Terminals or Honors + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Tile Hog + Mixed Double Chow + Pung of Terminals or Honors + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Tile Hog + Pung of Terminals or Honors + One Voided Suit + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Tile Hog + Pung of Terminals or Honors + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Pung of Terminals or Honors + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Pung of Terminals or Honors + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Mixed Double Chow + Pung of Terminals or Honors + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Mixed Double Chow + Pung of Terminals or Honors + One Voided Suit + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Mixed Double Chow + Pung of Terminals or Honors + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      }
+    ],
+    "problems": []
+  },
+  "publicPosition": {
+    "key": "evaluation-play-29286300-late",
+    "seed": 29286300,
+    "phase": "awaitingDiscard",
+    "currentSeat": 0,
+    "prevailingWind": "east",
+    "dealerSeat": 0,
+    "wallRemaining": 33,
+    "players": [
+      {
+        "seat": 0,
+        "wind": "east",
+        "concealed": [
+          21,
+          127,
+          131,
+          43,
+          2,
+          101,
+          59,
+          91
+        ],
+        "melds": [
+          {
+            "id": "0-0",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              28,
+              31,
+              29
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 29
+            }
+          },
+          {
+            "id": "0-1",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              33,
+              35,
+              34
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 2,
+              "discardTile": 34
+            }
+          }
+        ],
+        "discards": [
+          118,
+          10,
+          103,
+          124,
+          3,
+          132,
+          19,
+          81,
+          8,
+          82,
+          65,
+          110,
+          75,
+          24
+        ],
+        "flowers": [
+          140
+        ]
+      },
+      {
+        "seat": 1,
+        "wind": "south",
+        "melds": [
+          {
+            "id": "1-0",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              5,
+              7,
+              6
+            ],
+            "ownerSeat": 1,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 6
+            }
+          }
+        ],
+        "discards": [
+          20,
+          125,
+          23,
+          100,
+          4,
+          112,
+          70,
+          46,
+          96,
+          27,
+          97,
+          122,
+          60,
+          49,
+          12
+        ],
+        "flowers": []
+      },
+      {
+        "seat": 2,
+        "wind": "west",
+        "melds": [],
+        "discards": [
+          106,
+          64,
+          9,
+          48,
+          69,
+          54,
+          15,
+          113,
+          79,
+          42,
+          130,
+          66
+        ],
+        "flowers": [
+          138,
+          139,
+          141
+        ]
+      },
+      {
+        "seat": 3,
+        "wind": "north",
+        "melds": [
+          {
+            "id": "3-0",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              90,
+              95,
+              99
+            ],
+            "ownerSeat": 3,
+            "claimedFrom": {
+              "seat": 2,
+              "discardTile": 95
+            }
+          },
+          {
+            "id": "3-1",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              73,
+              76,
+              83
+            ],
+            "ownerSeat": 3,
+            "claimedFrom": {
+              "seat": 2,
+              "discardTile": 73
+            }
+          }
+        ],
+        "discards": [
+          116,
+          107,
+          88,
+          38,
+          93,
+          51,
+          40,
+          98,
+          123,
+          44,
+          109,
+          63
+        ],
+        "flowers": [
+          137
+        ]
+      }
+    ]
+  },
+  "reproduce": "npm run coach:audit --workspace=@mahjong-mcr/validation -- --release --fresh --games=40 --case=evaluation-play-29286300-late"
+}

@@ -65,10 +65,9 @@ export const RAW_EXCLUSION_PAIRS: readonly [number, number][] = [
   // Double Pung's (65) own definition — without this, a hand could score
   // Triple Pung (16) AND Double Pung again for a sub-pair of the same pungs.
   [32, 65],
-  // 41 -> 70: derived, same pattern again. Mixed Triple Chow (41, all 3
-  // suits share a chow rank) trivially contains 2 of those 3 suits, which is
-  // Mixed Double Chow's (70) own definition.
-  [41, 70],
+  // Chow subset implications are not whole-fan exclusions. App.1 p.36,
+  // Mixed Triple Chow example2 permits an additional Mixed Double Chow
+  // involving the fourth chow. set-usage.ts resolves the actual sets.
   // 48 -> 67: derived, same pattern. Two Concealed Kongs (48, named/flat
   // 8pts for exactly 2 concealed kongs) unavoidably also satisfies the
   // generic countable Concealed Kong (67, 2pts each) at count 2 = 4pts for
@@ -79,6 +78,9 @@ export const RAW_EXCLUSION_PAIRS: readonly [number, number][] = [
   // countable Melded Kong (74, 1pt each) at count 2 = 2pts for the same two
   // physical kongs.
   [57, 74],
+  // §3.8.1 p.17 / App.1 p.39: the six-point mixed-kong combination
+  // replaces its two component kong-count awards (decisions.md #62).
+  [57, 67],
   // 17/5 -> 48/57/67/74: Three Kongs (17, 32pts) and Four Kongs (5, 88pts)
   // each supersede EVERY kong-count fan (Melded Kong 74, Two Melded Kongs 57,
   // Concealed Kong 67, Two Concealed Kongs 48) outright — not just the one
@@ -108,25 +110,13 @@ export const RAW_EXCLUSION_PAIRS: readonly [number, number][] = [
   [5, 57],
   [5, 67],
   [5, 74],
-  // 28 -> 71: derived. Pure Straight (28: chow(1)+chow(4)+chow(7), same
-  // suit) trivially contains chow(1)+chow(4) as a 6-consecutive-tile run —
-  // exactly Short Straight's (71) own definition — as a sub-pair of its own
-  // 3 chows. (Four Shifted Chows, fan 16, already excludes 71 via the
-  // original rulebook-transcribed table; this adds the analogous Pure
-  // Straight case, which the book's own text for fan 28/71 doesn't mention.)
-  [28, 71],
-  // 28 -> 72: derived, same source hand shape. Pure Straight's chow(1) and
-  // chow(7) (same suit) are trivially also "Two Terminal Chows" (72, one
-  // 1-2-3 and one 7-8-9 in the same suit) — the rulebook already excludes
-  // this pairing for the OTHER two terminal-chow fans (13 and 29) but not
-  // for Pure Straight specifically.
-  [28, 72],
-  // 38 -> 73: derived, same "named exact-count wind/honor fan implies the
-  // generic per-unit Pung of Terminals or Honors fan" pattern already
-  // present for fans 1/4/8/9/11 (all of which already exclude 73 in the
-  // original table). Big Three Winds (38, 3 wind pungs) trivially also
-  // satisfies 73's count-3 for those same pungs.
-  [38, 73],
+  // App.1 p.32 Pure Straight example1 permits an additional Short Straight
+  // OR Two Terminal Chows using the fourth chow. A subset entirely inside
+  // the three-chow straight remains unscorable under set-usage.ts.
+  // Big Three Winds suppresses only its own three wind-pung units of73.
+  // An independent fourth terminal pung still counts (Non-Repeat;
+  // 2014 App.1 pp94–95 fan38; 2006 App.1 p41 fan73).
+  // fans-1.ts handles that physical-set distinction, like Seat Wind.
   // 56 -> 80: derived. Fully Concealed Hand (56) requires a self-drawn win
   // by its own definition, which is exactly Self-Drawn's (80) entire
   // definition — every hand satisfying 56 unavoidably also satisfies 80 for
@@ -193,6 +183,9 @@ export const RAW_EXCLUSION_PAIRS: readonly [number, number][] = [
   [4, 22], // Full Flush
   [4, 62], // Concealed Hand
   [4, 73], // Pung of Terminals or Honors
+  [4, 76], // Nine Gates is necessarily one suit: Non-Repeat §3.9.1.5.
+  [5, 49], // Four Kongs inevitably forms four pung/kong sets: Non-Repeat.
+  [48, 66], // Two Concealed Kongs already implies Two Concealed Pungs.
   // 5. Four Kongs
   [5, 79], // Single Wait
   // 6. Seven Shifted Pairs

@@ -1,0 +1,243 @@
+{
+  "row": {
+    "key": "evaluation-play-29238786-middle",
+    "stage": "middle",
+    "source": "seeded-play",
+    "seed": 29238786,
+    "elapsedMs": 856.0186999999999,
+    "higherMs": 2335.9782,
+    "recommendation": "WN",
+    "authoritativeReadyRecommendation": null,
+    "legalWinPriority": false,
+    "scored": 160,
+    "reachable": 2620,
+    "partial": true,
+    "higherPartial": true,
+    "higherRecommendation": "D2",
+    "comparisonComplete": false,
+    "melds": 2,
+    "missedViableAlternatives": [
+      {
+        "key": "standard:30:1:",
+        "distance": 4,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "key": "standard:63:1:|68:1:|70:1:|75:1:",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "key": "standard:63:1:|69:1:|70:1:|75:1:",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "key": "standard:63:1:|69:1:|75:1:",
+        "distance": 4,
+        "methodSupport": "conditional"
+      }
+    ],
+    "scoredScenarioWork": 1904,
+    "higherScored": 384,
+    "disagreement": "different-supported-tradeoff",
+    "missedCloser": false,
+    "examplesChecked": 160,
+    "scenariosRescored": 1068,
+    "exhaustedCheck": false,
+    "contextContrasts": 0,
+    "plans": [
+      {
+        "name": "Mixed Shifted Chows + All Chows + Mixed Double Chow",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Mixed Triple Chow + All Chows",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "All Chows + All Simples + Mixed Double Chow + Short Straight + One Voided Suit",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + All Simples + Mixed Double Chow + Short Straight",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Dragon Pung + Two Concealed Pungs + Pung of Terminals or Honors + One Voided Suit",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      }
+    ],
+    "problems": []
+  },
+  "publicPosition": {
+    "key": "evaluation-play-29238786-middle",
+    "seed": 29238786,
+    "phase": "awaitingDiscard",
+    "currentSeat": 0,
+    "prevailingWind": "east",
+    "dealerSeat": 0,
+    "wallRemaining": 67,
+    "players": [
+      {
+        "seat": 0,
+        "wind": "east",
+        "concealed": [
+          130,
+          72,
+          56,
+          123,
+          41,
+          46,
+          61,
+          74
+        ],
+        "melds": [
+          {
+            "id": "0-0",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              89,
+              94,
+              97
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 89
+            }
+          },
+          {
+            "id": "0-1",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              95,
+              96,
+              103
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 3,
+              "discardTile": 96
+            }
+          }
+        ],
+        "discards": [
+          67,
+          85,
+          54,
+          77,
+          59,
+          35
+        ],
+        "flowers": []
+      },
+      {
+        "seat": 1,
+        "wind": "south",
+        "melds": [
+          {
+            "id": "1-0",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              111,
+              110,
+              109
+            ],
+            "ownerSeat": 1,
+            "claimedFrom": {
+              "seat": 2,
+              "discardTile": 109
+            }
+          }
+        ],
+        "discards": [
+          11,
+          21,
+          98,
+          4,
+          102,
+          6
+        ],
+        "flowers": [
+          136
+        ]
+      },
+      {
+        "seat": 2,
+        "wind": "west",
+        "melds": [
+          {
+            "id": "2-0",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              8,
+              14,
+              19
+            ],
+            "ownerSeat": 2,
+            "claimedFrom": {
+              "seat": 1,
+              "discardTile": 8
+            }
+          }
+        ],
+        "discards": [
+          87,
+          17,
+          117,
+          126,
+          12
+        ],
+        "flowers": [
+          139
+        ]
+      },
+      {
+        "seat": 3,
+        "wind": "north",
+        "melds": [
+          {
+            "id": "3-0",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              40,
+              44,
+              50
+            ],
+            "ownerSeat": 3,
+            "claimedFrom": {
+              "seat": 2,
+              "discardTile": 40
+            }
+          }
+        ],
+        "discards": [
+          132,
+          23,
+          62,
+          93
+        ],
+        "flowers": [
+          137
+        ]
+      }
+    ]
+  },
+  "reproduce": "npm run coach:audit --workspace=@mahjong-mcr/validation -- --release --fresh --games=40 --case=evaluation-play-29238786-middle"
+}

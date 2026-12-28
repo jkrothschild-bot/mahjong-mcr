@@ -1,5 +1,9 @@
-import { computeHandPlan, FAN_REGISTRY, type GameState, type Hand, type Seat, type Wind } from '@mahjong-mcr/engine'
+import { computeHandPlan, fanMetaForMatch, groupConcealedByType, pointsForFanMatch, type GameState, type Hand, type PreTenpaiAnalysis, type ReadyHandAnalysis, type Seat, type TileTypeId, type Wind } from '@mahjong-mcr/engine'
 import { WaitsPanel } from '../hand/WaitsPanel.js'
+import { StrategicHandPlan } from './StrategicViews.js'
+import { tileDisplayName } from '../board/tileNames.js'
+import { TileFaceContent } from '../tiles/TileFaceContent.js'
+import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
 
 export interface HandPlanTabProps {
   hand: Hand
@@ -10,6 +14,11 @@ export interface HandPlanTabProps {
   // computeHandPlan above stays purely hand+wind based, unaffected.
   state: GameState
   forSeat: Seat
+  analysis?: ReadyHandAnalysis
+  strategy?: PreTenpaiAnalysis
+  viewedHand?: Hand
+  afterDiscard?: TileTypeId
+  onScoring?: () => void
 }
 
 const SHAPE_LABEL: Record<'standard' | 'sevenPairs' | 'thirteenOrphans', string> = {
@@ -50,14 +59,31 @@ function outsWord(n: number): string {
 // Pairs and 5-shanten by Standard is a 1-shanten gap, still within
 // VIABLE_ROUTE_SHANTEN_MARGIN, so BOTH stay listed (viable-dot marked) even
 // though only Seven Pairs is named "closest."
-export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr', state, forSeat }: HandPlanTabProps) {
-  const plan = computeHandPlan(hand, { prevailingWind, seatWind })
+export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr', state, forSeat, analysis, strategy, viewedHand = hand, afterDiscard, onScoring }: HandPlanTabProps) {
+  if (rulesMode === 'mcr' && strategy) return <StrategicHandPlan analysis={strategy} hand={hand} onScoring={onScoring} />
+  const plan = computeHandPlan(viewedHand, { prevailingWind, seatWind })
   const standardRoute = plan.routes.find((route) => route.shape === 'standard')!
+  const proposed = analysis?.discards.find(discard => afterDiscard ? discard.tileType === afterDiscard : discard.tile === analysis.recommendedDiscard)
+  const waits = proposed ?? analysis?.current
+  if (rulesMode === 'mcr' && analysis && (analysis.currentWin || analysis.currentClaim || waits?.completions.length)) {
+    const pairs = Object.entries(groupConcealedByType(viewedHand.concealedTiles)).filter(([, count]) => count >= 2)
+    return <div className="flex flex-col gap-3 text-sm">
+      <p className="text-xs text-sky-200">{afterDiscard ? `After discarding ${tileDisplayName(afterDiscard)}` : 'Current hand'}</p>
+      <h4 className="font-semibold">{analysis.currentWin ? 'Your hand is complete — take the available win.' : 'Keep the tiles that support your finishing draws.'}</h4>
+      {pairs.length > 0 && <p className="text-neutral-300">Retain your matching tiles: {pairs.map(([type, count]) => `${tileDisplayName(type as TileTypeId)} ×${count}`).join(', ')}. A matching group may already be part of a completed set.</p>}
+      {!!waits?.completions.length && <section aria-label="Tiles to complete your hand">
+        <h4 className="mb-2 font-semibold">Look for one of these finishing tiles</h4>
+        <div className="flex flex-wrap gap-3">{waits.completions.map(item => <div key={item.tileType} className="flex max-w-24 flex-col items-center gap-1 text-center text-xs"><div className={tileFaceCompactClassName()}><TileFaceContent typeId={item.tileType} /></div>{tileDisplayName(item.tileType)}{item.unseenCopies === 0 && <span className="text-amber-200">All copies accounted for</span>}</div>)}</div>
+        <p className="mt-2 text-neutral-300">Check Scoring before claiming: the winning tile and method can change which finishes reach eight points.</p>
+      </section>}
+      {onScoring && <button type="button" onClick={onScoring} className="min-h-11 rounded-md border border-indigo-500 px-3 text-indigo-200">Check the points →</button>}
+    </div>
+  }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Current shape</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400">{afterDiscard ? `After discarding ${tileDisplayName(afterDiscard)}` : 'Current shape — before discard'}</span>
         <p className="text-sm text-neutral-100">
           {rulesMode === 'practice'
             ? `${shantenLabel(standardRoute.shanten)} — make four groups and a pair`
@@ -94,14 +120,14 @@ export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr',
           <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Locked in</span>
           <ul role="list" aria-label="Locked-in fans" className="flex flex-col gap-0.5 text-sm">
             {plan.lockedInFans.map((fan) => {
-              const meta = FAN_REGISTRY[fan.fanId]!
+              const meta = fanMetaForMatch(fan)
               return (
                 <li key={fan.fanId} role="listitem" className="flex justify-between text-neutral-100">
                   <span>
                     {meta.name}
                     {fan.count > 1 ? ` x${fan.count}` : ''}
                   </span>
-                  <span className="font-mono text-neutral-300">{meta.points * fan.count}</span>
+                  <span className="font-mono text-neutral-300">{pointsForFanMatch(fan)}</span>
                 </li>
               )
             })}
@@ -110,7 +136,7 @@ export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr',
         </div>
       )}
 
-      {rulesMode === 'mcr' && <WaitsPanel state={state} forSeat={forSeat} />}
+      {rulesMode === 'mcr' && !analysis && <WaitsPanel state={state} forSeat={forSeat} />}
     </div>
   )
 }

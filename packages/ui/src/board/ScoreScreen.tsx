@@ -1,4 +1,4 @@
-import { computeHandPlan, FAN_REGISTRY, type GameState, type Seat } from '@mahjong-mcr/engine'
+import { computeHandPlan, fanMetaForMatch, pointsForFanMatch, type GameState, type Seat } from '@mahjong-mcr/engine'
 import { deriveHandOutcome } from '../game/deriveScoreContext.js'
 import { HUMAN_SEAT } from '../game/humanSeat.js'
 import { seatDisplayName } from '../game/seatDisplayName.js'
@@ -18,7 +18,7 @@ export interface ScoreScreenProps {
   matchCompleted?: boolean
   onMatchComplete?: () => void
   rulesMode?: 'mcr' | 'practice'
-  onTryFullMcr?: () => void
+  onContinueLearning?: () => void
 }
 
 const ALL_SEATS: readonly Seat[] = [0, 1, 2, 3]
@@ -39,7 +39,7 @@ function formatSigned(amount: number): string {
 // flower points are winner.hand.flowers.length * FAN_REGISTRY[81].points —
 // both derived, not hardcoded — so this can never drift from the scoring
 // engine as new fans/rulings land.
-export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onReviewHand, matchCompleted = false, onMatchComplete, rulesMode = 'mcr', onTryFullMcr }: ScoreScreenProps) {
+export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onReviewHand, matchCompleted = false, onMatchComplete, rulesMode = 'mcr', onContinueLearning }: ScoreScreenProps) {
   if (state.phase !== 'handEnded' || !state.result) return null
   const { result } = state
 
@@ -50,6 +50,7 @@ export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onRevi
         aria-label="Hand result"
         className="flex max-h-[85vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-lg border border-neutral-600 bg-neutral-800 p-5"
       >
+        {rulesMode === 'practice' && <div><h2 className="text-lg font-semibold">Practice hand complete</h2><p className="mt-1 text-sm text-neutral-300">You’ve practised building a Mahjong hand. Continue along the learning path, or play another practice hand.</p></div>}
         {result.outcome === 'exhaustiveDraw' ? (
           <div data-testid="score-screen-draw">
             <h2 className="text-lg font-semibold">No winner</h2>
@@ -75,25 +76,16 @@ export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onRevi
           </div>
         )}
 
-        <div className="flex gap-2">
-          {onReviewHand && (
-            <button
-              type="button"
-              onClick={onReviewHand}
-              className="min-h-11 flex-1 rounded-md border border-neutral-600 px-4 text-sm font-semibold hover:bg-neutral-700"
-            >
-              Review this hand
-            </button>
-          )}
-          {rulesMode === 'practice' && onTryFullMcr && <button type="button" onClick={onTryFullMcr} className="min-h-11 flex-1 rounded-md border border-emerald-400 px-4 text-sm font-semibold text-emerald-200 hover:bg-emerald-950">Try Full MCR</button>}
-          <button
-            type="button"
-            onClick={matchCompleted ? onMatchComplete ?? onNextHand : onNextHand}
-            className="min-h-11 flex-1 rounded-md border border-amber-400 bg-amber-500 px-4 text-sm font-semibold text-neutral-900 hover:bg-amber-400"
-          >
-            {matchCompleted ? 'Finish match' : rulesMode === 'practice' ? 'Keep practising' : 'Next hand'}
-          </button>
-        </div>
+        {rulesMode === 'practice' ? <>
+          <div className="flex flex-col gap-2">
+            {onContinueLearning && <button type="button" onClick={onContinueLearning} className="min-h-11 rounded-md border border-amber-400 bg-amber-500 px-4 text-sm font-semibold text-neutral-900 hover:bg-amber-400">Continue Learning</button>}
+            <button type="button" onClick={onNextHand} className="min-h-11 rounded-md border border-neutral-600 px-4 text-sm font-semibold hover:bg-neutral-700">Practice Another Hand</button>
+          </div>
+          {onReviewHand && <button type="button" onClick={onReviewHand} className="min-h-11 text-sm text-neutral-300 underline hover:text-white">Review this hand</button>}
+        </> : <div className="flex gap-2">
+          {onReviewHand && <button type="button" onClick={onReviewHand} className="min-h-11 flex-1 rounded-md border border-neutral-600 px-4 text-sm font-semibold hover:bg-neutral-700">Review this hand</button>}
+          <button type="button" onClick={matchCompleted ? onMatchComplete ?? onNextHand : onNextHand} className="min-h-11 flex-1 rounded-md border border-amber-400 bg-amber-500 px-4 text-sm font-semibold text-neutral-900 hover:bg-amber-400">{matchCompleted ? 'Finish match' : 'Next hand'}</button>
+        </div>}
       </div>
     </div>
   )
@@ -125,7 +117,7 @@ function WinDetails({ state, onFanClick, rulesMode }: { state: GameState; onFanC
       <h3 className="mt-3 text-sm font-semibold text-neutral-200">{rulesMode === 'practice' ? winnerSeat === HUMAN_SEAT ? 'Your completed-hand fan breakdown' : `${winnerName}'s completed-hand fan breakdown` : 'Fan breakdown'}</h3>
       <ul role="list" aria-label="Fan breakdown" className="mt-1 flex flex-col gap-1 text-sm">
         {scoreResult.fanMatches.map((match) => {
-          const meta = FAN_REGISTRY[match.fanId]!
+          const meta = fanMetaForMatch(match)
           return (
             <li key={match.fanId} role="listitem" className="flex justify-between">
               {onFanClick ? (
@@ -139,7 +131,7 @@ function WinDetails({ state, onFanClick, rulesMode }: { state: GameState; onFanC
                   {match.count > 1 ? ` x${match.count}` : ''}
                 </span>
               )}
-              <span className="font-mono">{meta.points * match.count}</span>
+              <span className="font-mono">{pointsForFanMatch(match)}</span>
             </li>
           )
         })}

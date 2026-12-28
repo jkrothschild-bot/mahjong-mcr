@@ -54,7 +54,7 @@ function sweepAllTabs(hand: Hand, state: GameState, rulesMode: 'mcr' | 'practice
     />,
   )
   texts.push(document.body.textContent ?? '')
-  for (const name of ['Hand plan', 'Scoring Opportunities', 'Tile Discard Safety']) {
+  for (const name of ['Hand plan', 'Scoring', 'Safety']) {
     const tab = screen.queryByRole('tab', { name })
     if (!tab) continue
     fireEvent.click(tab)

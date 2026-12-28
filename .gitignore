@@ -2,6 +2,9 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+.env
+.env.*
+!.env.example
 .vite/
 *.tsbuildinfo
 
@@ -34,4 +37,27 @@ validation/__pycache__/
 # selfplay/) — same posture as the PyMahjongGB cases above: reproducible
 # from a recorded seed range, not checked in.
 validation/selfplay-samples/
+
+# Local snapshots, scratch archives and generated diagnostics. Preserve them
+# on disk without publishing copied repositories or retired application code.
+validation/.task-*/
+_to_delete/
+Claude outputs/
+three-kongs-fix-prompt.md
+
+# Downloaded rulebook page image used for local source inspection only.
+docs/verification/engine-wide-rulebook-p19.png
+
+# Generated captures/intermediate output stay local. Reviewed report images
+# are added explicitly for a release and remain tracked thereafter.
+docs/verification/*.png
+docs/verification/**/*.png
+docs/verification/**/*.log
+docs/verification/**/initial-status.txt
+docs/verification/**/initial-user-diff.patch
+docs/verification/beta-scoring-intermediate.json
+
+# Input-only interactive briefs; implementation requirements are kept as MD.
+docs/experiments/Mahjong-Coach-Preview.html
+docs/experiments/Mahjong-Hint-Check.html
 

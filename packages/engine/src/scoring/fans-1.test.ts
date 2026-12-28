@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { FANS_1_DETECTORS } from './fans-1.js'
+import { detectWaitFan, FANS_1_DETECTORS } from './fans-1.js'
 import type { HandContext } from './types.js'
-import type { Decomposition } from '../win-detection.js'
+import { decomposeHand, type Decomposition } from '../win-detection.js'
 import type { Meld, MeldExposure } from '../meld.js'
 import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileTypeId } from '../tiles.js'
 
@@ -269,6 +269,20 @@ describe('No Honors (fan 76)', () => {
 })
 
 describe('Wait-type fans (77 Edge, 78 Closed, 79 Single)', () => {
+  it('shares classification without changing individual detectors or retaining mutable context', () => {
+    for (const ranks of [[1, 2, 3], [4, 5, 6], [7, 8, 9]]) {
+      const concealedTiles = [...ranks.flatMap(rank => idsFor(`C${rank}`, 1)), ...idsFor('D5', 3), ...idsFor('B7', 3), ...idsFor('WE', 3), ...idsFor('DR', 2)]
+      for (const decomposition of decomposeHand(concealedTiles, [])) {
+        const ctx = ctxWith({ concealedTiles, decomposition })
+        for (const winningTile of [...concealedTiles, undefined]) {
+          ctx.winningTile = winningTile
+          const before = JSON.stringify(ctx)
+          expect(detectWaitFan(ctx)).toEqual([77, 78, 79].flatMap(id => FANS_1_DETECTORS[id]!(ctx)))
+          expect(JSON.stringify(ctx)).toBe(before)
+        }
+      }
+    }
+  })
   it('classifies a "3 completes 1-2-3" wait as Edge Wait only', () => {
     const c = idsFor('C1', 1).concat(idsFor('C2', 1), idsFor('C3', 1))
     const concealedTiles = [...c, ...idsFor('D5', 3), ...idsFor('B7', 3), ...idsFor('WE', 3), ...idsFor('DR', 2)]

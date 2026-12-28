@@ -1,0 +1,249 @@
+{
+  "row": {
+    "key": "evaluation-play-29365490-middle",
+    "stage": "middle",
+    "source": "seeded-play",
+    "seed": 29365490,
+    "elapsedMs": 1157.266399999964,
+    "higherMs": 2988.373099999968,
+    "recommendation": "DG",
+    "authoritativeReadyRecommendation": null,
+    "legalWinPriority": false,
+    "scored": 139,
+    "reachable": 3711,
+    "partial": true,
+    "higherPartial": true,
+    "higherRecommendation": "WW",
+    "comparisonComplete": false,
+    "melds": 0,
+    "missedViableAlternatives": [
+      {
+        "key": "standard:59:1:|66:1:",
+        "distance": 4,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "key": "standard:64:1:|66:1:|76:1:",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "key": "standard:64:1:|65:1:|66:1:|76:1:",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "key": "standard:64:1:|70:1:|76:1:",
+        "distance": 4,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "key": "standard:59:1:|65:1:|66:1:",
+        "distance": 4,
+        "methodSupport": "discardOnly"
+      },
+      {
+        "key": "standard:59:1:|70:1:",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "key": "standard:64:1:|76:1:",
+        "distance": 4,
+        "methodSupport": "conditional"
+      }
+    ],
+    "scoredScenarioWork": 2046,
+    "higherScored": 384,
+    "disagreement": "different-supported-tradeoff",
+    "missedCloser": false,
+    "examplesChecked": 135,
+    "scenariosRescored": 1084,
+    "exhaustedCheck": false,
+    "contextContrasts": 0,
+    "plans": [
+      {
+        "name": "Seven Pairs",
+        "shape": "sevenPairs",
+        "distance": 4,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Mixed Straight + No Honors",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Double Pung + Two Concealed Pungs + No Honors",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow + Short Straight",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "name": "All Chows + Pure Double Chow + Mixed Double Chow",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "name": "Three Concealed Pungs + Double Pung",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "name": "Two Concealed Pungs + No Honors",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Short Straight",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Pure Double Chow",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Two Concealed Pungs + Pung of Terminals or Honors",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "No Honors",
+        "shape": "standard",
+        "distance": 4,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Knitted Straight",
+        "shape": "knittedStraight",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Seven Pairs + All Types",
+        "shape": "sevenPairs",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "All Chows + All Simples + Mixed Double Chow + Short Straight",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "All Chows + All Simples + Mixed Double Chow",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      }
+    ],
+    "problems": []
+  },
+  "publicPosition": {
+    "key": "evaluation-play-29365490-middle",
+    "seed": 29365490,
+    "phase": "awaitingDiscard",
+    "currentSeat": 0,
+    "prevailingWind": "east",
+    "dealerSeat": 0,
+    "wallRemaining": 68,
+    "players": [
+      {
+        "seat": 0,
+        "wind": "east",
+        "concealed": [
+          107,
+          43,
+          7,
+          100,
+          14,
+          99,
+          116,
+          131,
+          46,
+          24,
+          4,
+          59,
+          40,
+          25
+        ],
+        "melds": [],
+        "discards": [
+          21,
+          125,
+          18,
+          82,
+          26
+        ],
+        "flowers": []
+      },
+      {
+        "seat": 1,
+        "wind": "south",
+        "melds": [],
+        "discards": [
+          60,
+          50,
+          16,
+          126,
+          122
+        ],
+        "flowers": []
+      },
+      {
+        "seat": 2,
+        "wind": "west",
+        "melds": [],
+        "discards": [
+          29,
+          114,
+          39,
+          28,
+          68
+        ],
+        "flowers": [
+          143,
+          140
+        ]
+      },
+      {
+        "seat": 3,
+        "wind": "north",
+        "melds": [],
+        "discards": [
+          91,
+          129,
+          17,
+          69,
+          101
+        ],
+        "flowers": [
+          136
+        ]
+      }
+    ]
+  },
+  "reproduce": "npm run coach:audit --workspace=@mahjong-mcr/validation -- --release --fresh --games=40 --case=evaluation-play-29365490-middle"
+}

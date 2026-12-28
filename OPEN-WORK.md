@@ -25,19 +25,73 @@ nothing pointed at any more.
 | Area | Authority | Status |
 |---|---|---|
 | Rules & scoring | `docs/rules/decisions.md § Open follow-up work` | Live, well maintained |
+| Engine-wide Hand Coach audit | [Report and commands](docs/verification/engine-wide-coach-report.md), decisions.md #64 | Shared scored plans, physical-set scoring and repeatable generated-position audit; bounded-search and independent-validation limits are explicit. |
+| Hand Coach Phase 3 | [Verification and remaining limits](docs/verification/phase3-report.md), decisions.md #65 | Completed coverage/method-attribution pass; owner resumed Phase 4. |
+| Hand Coach Phase 4 | [Final update and limitations](docs/verification/phase4-report.md), decisions.md #66 | Scoring work sharing, measured refinement allowance and release validation. |
+| Hand Coach beta preparation | [Beta readiness and device checklist](docs/verification/Beta-Readiness-Report.md), decisions.md #67 | Resolves provisional scoring rules and old unexplained comparisons; fresh automated evaluation and release checks. |
+| Beta publication | [Release preparation and verification](docs/verification/Beta-Publication-Report.md) | Owner authorized main/Pages publication; retained beta device and presentation follow-ups are explicit. |
 | Validation harness | `KICKOFF-validation-harness.md § What's actually still open` | Live, 5 items |
 | Strategy Coach (Phase 10) | `KICKOFF-phase10-strategy-coach.md § State of play / resume here` | **Superseded 2026-09-06 by Hand Coach v1 (`docs/rules/decisions.md #58`) — read #58 first; the KICKOFF file's own ranking/credibility-gate work is removed, not resumable as written** |
-| Hand Coach v1 (trial-scoped) | `docs/rules/decisions.md #58/#59 § Open follow-up work` | Live, current — **top post-trial item: no shanten for Knitted Straight/Honors and Knitted Tiles (item #59, below)**; also deferred scorer fuzzing/1-shanten expansion, a narrow opportunity-row compatibility gap, Tier 4 explicitly out of scope. The "two now-dead validation scripts" item closed 2026-09-07 (turned out to be 13; see decisions.md's Open follow-up work). |
+| Hand Coach Phase 2 | `docs/rules/decisions.md #58/#59/#63 § Open follow-up work` | Five-structure pre-tenpai advice is implemented for Full MCR. Bounded score coverage, gameplay-outcome validation, and the existing three-shape bot policy remain open under #63. Earlier scorer fuzzing/1-shanten work and the opportunity-row compatibility gap remain tracked under #58. |
+| Hand Coach Phase 2.1 verification | [Verification report](docs/verification/phase-2.1-report.md) | Focused Advice / Hand plan / Scoring / Safety presentation; before/after screenshots, regression coverage and unchanged-analysis evidence. |
 | UI acceptance gaps | `SPEC.md §5b` | Live, but see §C — partly stale |
 | Product-level deferrals | `SPEC.md §11` | Live, coarse |
 | Milestones | `PLAN.md §2` | M0–M6 and M8 complete, M7 ongoing |
 | **UI / layout deferrals** | **§A below** | **New — these had no home** |
 | **Cleanup sequence & lanes** | **§E below** | **Active — Phases 0-1 done; Phase 2 (A lane) done 2026-08-07, C lane not started** |
 | **Found mid-cleanup, not worked** | **§F below** | **1 item (2026-08-08) — Dragon Pung undercounting** |
+| Windows Playwright preview teardown | §D8 below | Closed during beta preparation: Vite API setup/teardown exits normally after all21 checks. |
 
 ---
 
+## Beta release gates versus deferred enhancements (2026-12-28)
+
+The authoritative current evidence and severity assessment are in
+[Beta-Readiness-Report.md](docs/verification/Beta-Readiness-Report.md).
+Scoring release findings (#11/#13, the17 residual comparisons and23 false
+qualifications) are resolved under decisions.md #67. No additional search
+budget, kong forecasting or win-rate optimisation is required for the beta.
+
+**Owner acceptance remains open:** physical iPad touch/paint/input checks
+(§A4/§A15) before claiming an iPad beta sign-off. Automated WebKit results
+do not close that device gate. The report supplies a short checklist.
+
+**Deferred enhancements:** bounded-search coverage/alternative-plan gaps and
+gameplay-strength trials live in decisions.md § Open follow-up work;
+board rendering investigation remains §A15. Other existing UI/product
+deferrals below keep their own status and were not silently absorbed into
+this release task. No deployment or publication is authorized here.
+
 ## A. UI & layout open work
+
+### A17. Verify live Supabase project availability — release observation, 2026-12-28
+
+The authorized existing public-client configuration is now supplied to Pages
+through Actions secrets. The release environment resolves GitHub and the
+Supabase service domain, but the configured project's hostname fails DNS
+resolution; a read-only auth-settings probe cannot connect. WebKit also
+reports best-effort analytics requests failing access-control checks. Guest
+play, offline recommendations and local save/resume remain operational.
+
+Verify the project's active/paused/deleted status and authoritative project
+URL in the owner's Supabase dashboard, then perform a real-account login and
+cloud-save round trip. No test account was supplied, and frontend form checks
+must not be reported as successful authentication. This is a service/device
+beta follow-up; do not change scoring or suppress actual auth errors to hide it.
+
+### A16. More specific fallback and equally good discard explanations — beta follow-up, 2026-12-28
+
+The shipped Hand plan includes another supported plan and an “If the tiles
+don’t come” pivot. Worker-unavailable/failed fallback keeps the same proposed
+discard, visible counts and conditional scores across tabs. Close calls and
+checked alternatives are shown without a win-probability claim. These paths
+are implemented and regression-tested.
+
+Low-priority remaining presentation work: explain exactly what each equally
+good ready-hand discard retains (beyond generic close-call wording), and give
+more specific pivots when the partial search has not verified a second plan.
+This is not an engine-ranking defect or a beta publication blocker. Do not
+increase the search budget or redesign the hint engine as part of release.
 
 These were deferred inside phase KICKOFF files and never rolled up anywhere. Each is
 recorded with its origin so the original reasoning stays reachable.
@@ -183,7 +237,10 @@ removing or correcting; not done here — same convention as §C (docs corrected
 once actually verified), but recorded here rather than edited directly per this pass's own
 instruction not to touch `SPEC.md`.
 
-### A13. Strategy Coach now has a fourth tab, so the three-depth mapping docs are stale  `[code-verified 2026-08-22]`
+### ~~A13. Strategy Coach now has a fourth tab, so the three-depth mapping docs are stale~~ — closed 2026-12-27
+The owner's explicit Phase 2.1 brief establishes the four purposes. `CLAUDE.md` and `SPEC.md §6` now describe Advice / Hand plan / Scoring / Safety together; see the verification report in the map above.
+
+Historical finding `[code-verified 2026-08-22]`:
 The owner-reviewed Route to Eight Points implementation adds an **8-point route** tab alongside
 Best move / Hand plan / Tile safety. Two governing claims now need owner reconciliation in lane A:
 `CLAUDE.md` says the Strategy Coach's three tabs map to the original nudge/options/tutor depth
@@ -191,6 +248,18 @@ levels, and `SPEC.md §6` likewise defines exactly three tabs as that mapping. T
 space/clarity decision rather than a fourth depth level, so neither claim accurately describes
 the shipped tab shell. This implementation is not authorised to rewrite either governing file;
 update both together once the owner chooses how the depth model should describe the fourth view.
+
+### A15. Hand Coach WebKit board paint/input delay — measured 2026-12-27
+
+See [Phase4 profiling and limitations](docs/verification/phase4-report.md#profiling-and-limitations).
+~~Profile the scoring/worker/presentation delay~~ — completed in Phase4,
+2026-12-27. Worker scoring is faster; a post-result WebKit pause remains
+associated with board presentation. Physical iPad paint/input validation
+and a rendering fix remain open; layout checks alone do not close this.
+Beta preparation repeats desktop/WebKit and pending-tab checks, with results
+and a physical-device checklist in the beta report. This remains a device
+acceptance item; no tile-art replacement or unverified paint workaround was
+introduced.
 
 ### A14. "Route" is overloaded between Best Move's shanten table and the 8-point tab's fan combinations — logged for lane C  `[code-verified 2026-08-22]`
 Found during the same 2026-08-22 playtesting pass as A13/§F's Best-Move-vs-route-tab defect.
@@ -422,6 +491,24 @@ in its own file changed. No fix attempted: this is a timing/resource-contention 
 test itself (or its environment), not a product defect, and re-running alone is the correct
 diagnostic step before assuming a real regression the next time it fails in a full-suite
 report.
+
+### ~~D8. Windows Playwright preview teardown stalled after passing tests~~ `[closed 2026-12-28]`
+
+During Phase 2.1 verification, `npm test` passed 672 engine and 620 UI tests,
+then all 21 Playwright checks reported `ok`. The runner remained alive after
+the last test until the Vite preview child that this run started was stopped.
+It then printed `21 passed (4.1m)` and the full command exited 0. The preview
+process's termination also printed its own npm exit message; no test failed.
+See [the verification report](docs/verification/phase-2.1-report.md).
+
+Closed during beta preparation: Playwright global setup builds and owns the
+Vite preview through its API and closes the HTTP server in teardown. A
+single-Node shell launcher alone still reproduced the hang; direct API
+ownership removed the Windows taskkill dependency. All21 desktop/WebKit
+checks passed and the runner exited0 without manual termination. Assertions,
+the build requirement and the full-suite E2E gate are preserved.
+
+---
 
 ## E. Cleanup sequence (agreed 2026-08-07)
 

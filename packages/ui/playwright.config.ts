@@ -1,21 +1,12 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Used by the ux-reviewer agent (.claude/agents/ux-reviewer.md) for
-// screenshot-based UX review against SPEC.md §4-5. Not wired into CI yet —
-// M0 is scaffold only; real UI smoke tests come with the M3 board build.
+// Built-app regression checks across desktop and WebKit iPad viewports.
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  webServer: {
-    // Builds before previewing so `test:e2e` is self-sufficient — it no
-    // longer depends on a separate `npm run build` having already been run
-    // first, in CI or locally (OPEN-WORK.md §D6: folding e2e into the
-    // standard `npm test` gate needs this to "just work" without every
-    // caller having to know to build first).
-    command: 'npm run build && npm run preview -- --port 4173',
-    port: 4173,
-    reuseExistingServer: !process.env.CI,
-  },
+  // Build + preview remain self-contained; teardown uses Vite's HTTP API
+  // rather than a chain of npm/cmd processes on Windows.
+  globalSetup: './scripts/e2e-setup.mjs',
   use: {
     // vite preview serves under the configured `base` (/mahjong-mcr/), same as Pages.
     baseURL: 'http://localhost:4173/mahjong-mcr/',

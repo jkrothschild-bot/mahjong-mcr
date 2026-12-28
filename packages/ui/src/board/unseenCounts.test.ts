@@ -69,7 +69,8 @@ describe('computeUnseenCounts', () => {
   })
 
   it('counts every seat\'s discards', () => {
-    const state = stateWith({ 2: { discards: idsFor('D5', 1) }, 3: { discards: idsFor('D5', 1) } })
+    const copies = idsFor('D5', 2)
+    const state = stateWith({ 2: { discards: [copies[0]!] }, 3: { discards: [copies[1]!] } })
     expect(computeUnseenCounts(state, 0)['D5']).toBe(2)
   })
 

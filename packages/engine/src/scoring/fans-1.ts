@@ -95,7 +95,7 @@ function detectTwoTerminalChows(ctx: HandContext): FanMatch[] {
 // App.1 p.41: "A Pung or Kong of Ones, Nines, or Winds. (A Dragon pung
 // scores 2 points instead — see fan 59.)" Deliberately excludes dragons.
 // Every exact-count wind/terminal-pung fan that structurally forces this
-// (Big/Little Four Winds, Big Three Winds, All Terminals, All Honors, Nine
+// (Big/Little Four Winds, All Terminals, All Honors, Nine
 // Gates) already excludes fan 73 via the original rulebook-transcribed
 // table.
 //
@@ -116,11 +116,16 @@ function detectPungOfTerminalsOrHonors(ctx: HandContext): FanMatch[] {
   const sets = allSets(ctx.melds, ctx.decomposition)
   const prevalentWindTypeId = ctx.prevailingWind ? windTypeId(ctx.prevailingWind) : null
   const seatWindTypeId = ctx.seatWind ? windTypeId(ctx.seatWind) : null
+  // 2014 CEJ App.1 pp94–95 fan38 and mcr_EN.pdf App.1 p41 fan73,
+  // §3.9.1.5 Non-Repeat (decision #67): only the three wind units are
+  // implied. A fourth unrelated terminal pung still earns its own point.
+  const hasThreeWinds = sets.filter(set => set.kind !== 'chow' && isWindTypeId(set.typeId)).length >= 3
   const count = sets.filter(
     (s) =>
       s.kind !== 'chow' &&
       (isTerminalTypeId(s.typeId) || isWindTypeId(s.typeId)) &&
       !isDragonTypeId(s.typeId) &&
+      !(hasThreeWinds && isWindTypeId(s.typeId)) &&
       s.typeId !== prevalentWindTypeId &&
       s.typeId !== seatWindTypeId,
   ).length
@@ -230,7 +235,12 @@ function classifyWait(ctx: HandContext): WaitShape | null {
     const candidate = findAvailableInstance(type, usedInstances)
     if (candidate === null) continue
     const trialTiles = [...preWinTiles, candidate]
-    if (isWinningHand(trialTiles, ctx.melds)) completingTypes.push(type)
+    if (isWinningHand(trialTiles, ctx.melds)) {
+      completingTypes.push(type)
+      // Only uniqueness matters. A second type already proves that none
+      // of77/78/79 applies; checking the remaining types cannot change it.
+      if (completingTypes.length > 1) return null
+    }
   }
   if (completingTypes.length !== 1) return null
 
@@ -265,6 +275,14 @@ function detectClosedWait(ctx: HandContext): FanMatch[] {
 // 79. Single Wait — 1 pt.
 function detectSingleWait(ctx: HandContext): FanMatch[] {
   return classifyWait(ctx) === 'single' ? [{ fanId: 79, count: 1 }] : []
+}
+
+// The production scorer needs all three mutually exclusive classifications.
+// Run the same rulebook check once per candidate, preserving individual
+// detectors for callers/tests. No cross-hand cache or mutable context.
+export function detectWaitFan(ctx: HandContext): FanMatch[] {
+  const shape = classifyWait(ctx)
+  return shape ? [{ fanId: shape === 'edge' ? 77 : shape === 'closed' ? 78 : 79, count: 1 }] : []
 }
 
 // 80. Self-Drawn — 1 pt. §3.8.1 p.16 / App.1 p.42: "Winning by drawing the

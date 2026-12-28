@@ -103,7 +103,7 @@ describe('WaitsPanel', () => {
     render(<WaitsPanel state={state} forSeat={0} />)
 
     const c9 = screen.getByTestId('wait-C9')
-    expect(within(c9).getAllByTestId('scenario-score')[0]).toHaveTextContent('7 pts')
+    expect(within(c9).getAllByTestId('scenario-score')[0]).toHaveTextContent('5 pts') // Decision #67, discard-completed pung.
     expect(within(c9).getAllByTestId('scenario-minimum')[0]).toHaveTextContent('Minimum to win: 8 pts')
     expect(c9).not.toHaveTextContent(/cannot|impossible|not eligible/i)
 

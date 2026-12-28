@@ -6,7 +6,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "generate": "tsx src/generate.ts",
-    "selfplay:bucket-boundaries": "tsx src/selfplay/heuristic-bucket-boundaries.ts"
+    "selfplay:bucket-boundaries": "tsx src/selfplay/heuristic-bucket-boundaries.ts",
+    "coach:audit": "tsx src/coach-audit.ts",
+    "coach:audit:release": "tsx src/coach-audit.ts --release",
+    "coach:scoring-audit": "tsx src/coach-scoring-audit.ts",
+    "coach:ready-audit": "tsx src/coach-ready-audit.ts"
   },
   "dependencies": {
     "@mahjong-mcr/engine": "*"

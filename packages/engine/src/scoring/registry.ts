@@ -20,6 +20,8 @@
 // Honor" vs "All Honors", "Upper Five" vs "Upper Four") — one canonical
 // name is picked per fan below; this is presentational metadata only and
 // doesn't affect scoring logic.
+import type { FanMatch } from './types.js'
+
 export interface FanMeta {
   id: number
   name: string
@@ -112,4 +114,16 @@ export const FAN_REGISTRY: Readonly<Record<number, FanMeta>> = {
 
 if (Object.keys(FAN_REGISTRY).length !== 81) {
   throw new Error(`Expected 81 registered fans, got ${Object.keys(FAN_REGISTRY).length}`)
+}
+
+// The registry remains the official 81 named fan entries. This single
+// rulebook-stated mixed-kong value has no separate registry ID: §3.8.1 p.17
+// and App.1 p.39 explicitly give one melded + one concealed kong six points.
+export function fanMetaForMatch(match: FanMatch): FanMeta {
+  if (match.variant === 'mixedKongs') return { id: 57, name: 'Melded Kong and Concealed Kong', points: 6 }
+  return FAN_REGISTRY[match.fanId]!
+}
+
+export function pointsForFanMatch(match: FanMatch): number {
+  return fanMetaForMatch(match).points * match.count
 }

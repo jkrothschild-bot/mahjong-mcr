@@ -1,0 +1,62 @@
+[
+  {
+    "key": "development-play-925839-late",
+    "seed": 925839,
+    "partial": true,
+    "higherPartial": true,
+    "normal": [
+      {
+        "type": "D8",
+        "distance": 4,
+        "quality": {
+          "robustCopies": 19,
+          "qualifyingCopies": 19,
+          "bottleneck": 1,
+          "planDiversity": 1
+        },
+        "method": "bothMethods",
+        "flexibility": 151.05
+      },
+      {
+        "type": "B9",
+        "distance": 4,
+        "quality": {
+          "robustCopies": 18,
+          "qualifyingCopies": 22,
+          "bottleneck": 1,
+          "planDiversity": 4
+        },
+        "method": "bothMethods",
+        "flexibility": 160.96000000000004
+      }
+    ],
+    "higher": [
+      {
+        "type": "B9",
+        "distance": 4,
+        "quality": {
+          "robustCopies": 27,
+          "qualifyingCopies": 32,
+          "bottleneck": 1,
+          "planDiversity": 11
+        },
+        "method": "bothMethods",
+        "flexibility": 160.96000000000004
+      },
+      {
+        "type": "D8",
+        "distance": 4,
+        "quality": {
+          "robustCopies": 19,
+          "qualifyingCopies": 19,
+          "bottleneck": 1,
+          "planDiversity": 1
+        },
+        "method": "bothMethods",
+        "flexibility": 151.05
+      }
+    ],
+    "closeCall": true,
+    "assessment": "Compare distance first, then distinct robust/qualifying copies, bottleneck and diversity. Both results are bounded; a changed ranking is coverage evidence, not optimal-play proof."
+  }
+]

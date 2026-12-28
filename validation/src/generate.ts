@@ -13,9 +13,10 @@
 // add/subtract flower points on either side.
 //
 // Run: `npm run generate --workspace=@mahjong-mcr/validation -- [count] [runSeed]`
-import { mulberry32, nextSeed, type Rng } from '@mahjong-mcr/engine'
+import { mulberry32, nextSeed, typeIdOfInstance, type Rng } from '@mahjong-mcr/engine'
+import { scoreHandCandidates } from '../../packages/engine/src/scoring/score-hand.js'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildPmgbInput } from './build-pmgb-input.js'
 import type { GeneratedCase } from './case-types.js'
@@ -32,6 +33,9 @@ interface WrittenCase {
   label: string
   ours: ReturnType<typeof scoreWithEngine>
   pmgb: ReturnType<typeof buildPmgbInput>
+  input: GeneratedCase
+  winningTileType: string
+  alternatives: ReturnType<typeof scoreHandCandidates>
 }
 
 function buildRandomCase(masterRng: Rng): WrittenCase {
@@ -46,20 +50,21 @@ function buildRandomCase(masterRng: Rng): WrittenCase {
   } else {
     hand = generateThirteenOrphansHand(seed, rng)
   }
-  return { seed, label: hand.label, ours: scoreWithEngine(hand), pmgb: buildPmgbInput(hand) }
+  return { seed, label: hand.label, input: hand, winningTileType: typeIdOfInstance(hand.winningTile), alternatives: scoreHandCandidates(hand), ours: scoreWithEngine(hand), pmgb: buildPmgbInput(hand) }
 }
 
 function main(): void {
   const args = process.argv.slice(2)
   const count = Number(args[0] ?? 1000)
   const runSeed = Number(args[1] ?? Date.now() % 2 ** 31)
+  const outputDirectory = args[2] ? resolve(args[2]) : CASES_DIR
 
   const masterRng = mulberry32(runSeed)
   const cases: WrittenCase[] = []
 
   const targeted = runTargetedGenerators(runSeed)
   for (const hand of targeted) {
-    cases.push({ seed: hand.seed, label: hand.label, ours: scoreWithEngine(hand), pmgb: buildPmgbInput(hand) })
+    cases.push({ seed: hand.seed, label: hand.label, input: hand, winningTileType: typeIdOfInstance(hand.winningTile), alternatives: scoreHandCandidates(hand), ours: scoreWithEngine(hand), pmgb: buildPmgbInput(hand) })
   }
 
   const randomCount = Math.max(0, count - cases.length)
@@ -67,8 +72,8 @@ function main(): void {
     cases.push(buildRandomCase(masterRng))
   }
 
-  mkdirSync(CASES_DIR, { recursive: true })
-  const outPath = join(CASES_DIR, `${runSeed}.json`)
+  mkdirSync(outputDirectory, { recursive: true })
+  const outPath = join(outputDirectory, `${runSeed}.json`)
   writeFileSync(
     outPath,
     JSON.stringify(

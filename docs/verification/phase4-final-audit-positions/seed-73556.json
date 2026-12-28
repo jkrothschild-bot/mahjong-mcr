@@ -1,0 +1,193 @@
+{
+  "row": {
+    "key": "seed-73556",
+    "stage": "early",
+    "source": "opening",
+    "seed": 73556,
+    "elapsedMs": 1463.8898999999801,
+    "higherMs": 2169.3644000000204,
+    "recommendation": "DG",
+    "authoritativeReadyRecommendation": null,
+    "before": {
+      "elapsedMs": 1586.433400000009,
+      "partial": true,
+      "scored": 64,
+      "recommendation": "DW"
+    },
+    "legalWinPriority": false,
+    "scored": 160,
+    "reachable": 1124,
+    "partial": true,
+    "higherPartial": true,
+    "higherRecommendation": "C3",
+    "scoredScenarioWork": 1600,
+    "higherScored": 384,
+    "disagreement": "different-supported-tradeoff",
+    "missedCloser": false,
+    "examplesChecked": 100,
+    "scenariosRescored": 1000,
+    "exhaustedCheck": false,
+    "contextContrasts": 0,
+    "plans": [
+      {
+        "name": "Mixed Shifted Chows + All Chows",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Knitted Straight",
+        "shape": "knittedStraight",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Mixed Triple Chow + All Chows",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Seven Pairs",
+        "shape": "sevenPairs",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "Seven Pairs + All Types",
+        "shape": "sevenPairs",
+        "distance": 5,
+        "methodSupport": "bothMethods"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow + Short Straight",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "name": "Two Concealed Pungs + Pung of Terminals or Honors + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow + Short Straight + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "name": "All Chows + Mixed Double Chow + Short Straight",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Short Straight + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "selfDrawOnly"
+      },
+      {
+        "name": "Mixed Double Chow + Pung of Terminals or Honors + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Short Straight + Pung of Terminals or Honors + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "All Chows + Short Straight",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      }
+    ],
+    "problems": []
+  },
+  "publicPosition": {
+    "key": "seed-73556",
+    "seed": 73556,
+    "phase": "awaitingDiscard",
+    "currentSeat": 0,
+    "prevailingWind": "north",
+    "dealerSeat": 0,
+    "wallRemaining": 87,
+    "players": [
+      {
+        "seat": 0,
+        "wind": "east",
+        "concealed": [
+          52,
+          35,
+          11,
+          10,
+          88,
+          77,
+          49,
+          61,
+          13,
+          123,
+          129,
+          134,
+          32,
+          47
+        ],
+        "melds": [],
+        "discards": [],
+        "flowers": [
+          139,
+          140,
+          136
+        ]
+      },
+      {
+        "seat": 1,
+        "wind": "south",
+        "melds": [],
+        "discards": [],
+        "flowers": []
+      },
+      {
+        "seat": 2,
+        "wind": "west",
+        "melds": [],
+        "discards": [],
+        "flowers": [
+          138
+        ]
+      },
+      {
+        "seat": 3,
+        "wind": "north",
+        "melds": [],
+        "discards": [],
+        "flowers": []
+      }
+    ]
+  },
+  "reproduce": "npm run coach:audit --workspace=@mahjong-mcr/validation -- --release --games=12 --case=seed-73556"
+}

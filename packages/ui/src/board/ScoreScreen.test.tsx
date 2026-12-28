@@ -130,8 +130,8 @@ describe('ScoreScreen', () => {
 
   it('shows an informational MCR score and progression choices for a sub-8 Practice win', () => {
     const onNextHand = vi.fn()
-    const onTryFullMcr = vi.fn()
-    render(<ScoreScreen state={practiceWinState()} rulesMode="practice" matchScores={ZERO_SCORES} onNextHand={onNextHand} onTryFullMcr={onTryFullMcr} />)
+    const onContinueLearning = vi.fn()
+    render(<ScoreScreen state={practiceWinState()} rulesMode="practice" matchScores={ZERO_SCORES} onNextHand={onNextHand} onContinueLearning={onContinueLearning} />)
     expect(screen.getByTestId('score-screen-win')).toHaveTextContent('You win the hand')
     expect(screen.getByText(/winning method: self-drawn/i)).toBeInTheDocument()
     expect(screen.getByText(/completed four groups and a pair/i)).toBeInTheDocument()
@@ -140,10 +140,10 @@ describe('ScoreScreen', () => {
     expect(screen.getByTestId('practice-no-match-score')).toHaveTextContent(/does not affect match score/i)
     expect(screen.queryByText('Settlement')).not.toBeInTheDocument()
     expect(screen.queryByText('Match scores')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Keep practising' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Try Full MCR' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Practice Another Hand' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue Learning' }))
     expect(onNextHand).toHaveBeenCalledOnce()
-    expect(onTryFullMcr).toHaveBeenCalledOnce()
+    expect(onContinueLearning).toHaveBeenCalledOnce()
   })
 
   it('describes a bot Practice win from the winner perspective and keeps the human hand separate', () => {

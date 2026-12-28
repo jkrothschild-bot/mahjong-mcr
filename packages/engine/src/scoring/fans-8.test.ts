@@ -166,9 +166,9 @@ describe('Last Tile Claim (fan 45)', () => {
 })
 
 describe('Out with Replacement Tile (fan 46)', () => {
-  it('matches via the last-discard-of-the-game clause', () => {
+  it('does not match a last discard (2014 App.1 p.100, decision #67)', () => {
     const ctx = ctxWith({ winMethod: 'discard', isLastDiscardOfGame: true })
-    expect(FANS_8_DETECTORS[46]!(ctx)).toEqual([{ fanId: 46, count: 1 }])
+    expect(FANS_8_DETECTORS[46]!(ctx)).toEqual([])
   })
 
   it('matches via the kong-replacement clause', () => {

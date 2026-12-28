@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { computeTenpaiCompletions } from './tenpai-completions.js'
+import { analyzeTenpaiCompletions, computeTenpaiCompletions, scoreCompletionScenario } from './tenpai-completions.js'
+import { deriveWinLegalityContext } from './scoring/derive-context.js'
 import { startHand } from './game-state.js'
 import { emptyHand, type Hand } from './hand.js'
 import { MINIMUM_POINTS_TO_WIN } from './scoring/derive-context.js'
@@ -66,23 +67,16 @@ describe('computeTenpaiCompletions', () => {
     }
   })
 
-  // Grounds the "if you draw it yourself right now" primary scenario in the
-  // REAL, current wall state (via deriveWinLegalityContext — the same
-  // function moves.ts's own win-legality gate uses for a genuine win),
-  // never a silent default: a wall with zero drawable tiles left makes a
-  // self-draw win right now genuinely Last Tile Draw (fan 44, +8), and this
-  // must show up in the PRIMARY scenario, not require the caller to guess.
-  it('grounds the self-draw primary scenario in the real current wall state (Last Tile Draw when the wall is empty)', () => {
+  // A future turn cannot inherit an already-empty wall's last-draw bonus.
+  // Only the real winning event is allowed to claim fan 44.
+  it('does not carry an unrelated last-wall bonus into ordinary hypothetical turns', () => {
     const state = tenpaiState()
     state.wall = { ...state.wall, frontIndex: 1, backIndex: 0 } // drawableRemaining === 0
     const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')!
     const fanIds = c3.primary[1].score.fanMatches.map((m) => m.fanId)
-    expect(fanIds).toContain(44) // Last Tile Draw
-    // The discard scenario is a DIFFERENT win method — an empty wall there
-    // means Last Tile CLAIM territory (fan 45), never fan 44, and only when
-    // isLastDiscardOfGame is separately true (real precondition, not
-    // implied merely by wall emptiness for a discard win).
+    expect(fanIds).not.toContain(44)
     expect(c3.primary[0].score.fanMatches.map((m) => m.fanId)).not.toContain(44)
+    expect(c3.primary[0].score.fanMatches.map((m) => m.fanId)).not.toContain(45)
   })
 
   // Same grounding for isLastCopyOfItsKind (fan 58) — a real fact about
@@ -117,7 +111,7 @@ describe('computeTenpaiCompletions', () => {
     expect(c3.additional[1].label).toMatch(/kong's replacement/i)
   })
 
-  it('degrades gracefully (never throws) when every physical copy of a completing type is already accounted for elsewhere', () => {
+  it('retains the exhausted structural wait separately, without inventing a fifth scoring tile', () => {
     // All 4 physical C3 tiles spoken for across two seats' discards —
     // nothing "unseen" is left to pick as the hypothetical winning
     // instance for C3 specifically, exercising pickCandidateInstance's
@@ -128,15 +122,16 @@ describe('computeTenpaiCompletions', () => {
     state.players[1]!.discards = c3Copies.slice(0, 3)
     state.players[2]!.discards = [c3Copies[3]!]
     expect(() => computeTenpaiCompletions(state, 0)).not.toThrow()
-    const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')
-    expect(c3).toBeDefined()
+    const analysis = analyzeTenpaiCompletions(state, 0)
+    expect(analysis.completions.some(c => c.tileType === 'C3')).toBe(false)
+    expect(analysis.exhaustedTileTypes).toContain('C3')
   })
 
   // Section 5's own coverage list, items not yet exercised above:
 
   // "Structural completions scoring below the minimum" — same mixed-value
   // shanpon shape verified computationally elsewhere this session
-  // (hints.test.ts/HandPlanTab.test.tsx): claiming C9 scores 7, a real,
+  // (hints.test.ts/HandPlanTab.test.tsx): claiming C9 scores 5, a real,
   // legal-under-MCR-structure completion that still falls short of §3.9.1.1.
   it('reports a real completion scoring below the minimum as its own scenario, never withheld or reclassified', () => {
     const state = startHand({ seed: 1, handNumber: 1, prevailingWind: 'east', dealerSeat: 0 })
@@ -149,16 +144,16 @@ describe('computeTenpaiCompletions', () => {
       ],
     }
     const c9 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C9')!
-    expect(c9.primary[0].score.basicPoints).toBe(7)
+    expect(c9.primary[0].score.basicPoints).toBe(5) // Decision #67: discard completes an exposed pung.
     expect(c9.primary[0].meetsMinimum).toBe(false)
   })
 
   // "Contexts that change score or eligibility" / "bonus eligibility" — the
   // SAME completion, ordinarily short of the minimum, legally qualifies
-  // once a real situational bonus applies: the discard-win claim above (7
-  // pts) is exactly 1 point short of Last Tile Claim's own +8 (fan 45)
+  // once a real situational bonus applies: the discard-win claim above (5
+  // pts) gains Last Tile Claim's own +8 (fan 45),
   // pushing it comfortably over, when the real board state supports it.
-  it('a bonus that changes with real context can flip meetsMinimum from false to true for the same completion', () => {
+  it('a real last-discard event can flip eligibility, while the ordinary future scenario stays below eight', () => {
     const state = startHand({ seed: 1, handNumber: 1, prevailingWind: 'east', dealerSeat: 0 })
     state.players[0]!.hand = {
       ...emptyHand(),
@@ -172,9 +167,15 @@ describe('computeTenpaiCompletions', () => {
     expect(ordinary.primary[0].meetsMinimum).toBe(false)
 
     state.wall = { ...state.wall, frontIndex: 1, backIndex: 0 } // drawableRemaining === 0
-    const wallEmpty = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C9')!
-    expect(wallEmpty.primary[0].score.fanMatches.map((m) => m.fanId)).toContain(45) // Last Tile Claim
-    expect(wallEmpty.primary[0].meetsMinimum).toBe(true)
+    const ordinaryFuture = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C9')!
+    expect(ordinaryFuture.primary[0].meetsMinimum).toBe(false)
+    const candidate = idsFor('C9', 1, new Set(state.players[0].hand.concealedTiles))[0]!
+    const actual = scoreCompletionScenario('Actual last discard', 'discard', {
+      concealedTiles: [...state.players[0].hand.concealedTiles, candidate], melds: [],
+      ...deriveWinLegalityContext(state, 0, 'discard', candidate),
+    })
+    expect(actual.score.fanMatches.map(m => m.fanId)).toContain(45)
+    expect(actual.meetsMinimum).toBe(true)
   })
 
   // "Self-draw and discard scenarios" / "wind fans" — prevailing/seat wind
@@ -206,11 +207,15 @@ describe('computeTenpaiCompletions', () => {
   // must keep only the higher-scoring one (44, 8pts) — this module calls
   // scoreHand directly, so this is real conflict resolution, not a
   // hand-picked assumption about it.
-  it('respects real fan exclusions (Last Tile Draw keeps, Self-Drawn drops, per exclusions.ts [44,80])', () => {
+  it('respects real fan exclusions on an actual last-tile draw (44 keeps, 80 drops)', () => {
     const state = tenpaiState()
     state.wall = { ...state.wall, frontIndex: 1, backIndex: 0 }
-    const c3 = computeTenpaiCompletions(state, 0).find((c) => c.tileType === 'C3')!
-    const fanIds = c3.primary[1].score.fanMatches.map((m) => m.fanId)
+    const candidate = idsFor('C3', 1)[0]!
+    const actual = scoreCompletionScenario('Actual last draw', 'selfDraw', {
+      concealedTiles: [...state.players[0].hand.concealedTiles, candidate], melds: [],
+      ...deriveWinLegalityContext(state, 0, 'selfDraw', candidate),
+    })
+    const fanIds = actual.score.fanMatches.map((m) => m.fanId)
     expect(fanIds).toContain(44)
     expect(fanIds).not.toContain(80)
   })

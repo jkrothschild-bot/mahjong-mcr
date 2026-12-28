@@ -1,0 +1,182 @@
+{
+  "row": {
+    "key": "evaluation-play-1773371-middle",
+    "stage": "middle",
+    "source": "seeded-play",
+    "seed": 1773371,
+    "elapsedMs": 360.8778000000166,
+    "higherMs": 1731.156399999978,
+    "recommendation": "C4",
+    "authoritativeReadyRecommendation": null,
+    "before": {
+      "elapsedMs": 790.6655000000028,
+      "partial": true,
+      "scored": 40,
+      "recommendation": "C4"
+    },
+    "legalWinPriority": false,
+    "scored": 40,
+    "reachable": 1738,
+    "partial": true,
+    "higherPartial": true,
+    "higherRecommendation": "D9",
+    "disagreement": "different-supported-tradeoff",
+    "missedCloser": true,
+    "examplesChecked": 34,
+    "scenariosRescored": 284,
+    "exhaustedCheck": false,
+    "contextContrasts": 0,
+    "plans": [
+      {
+        "name": "Pure Double Chow + One Voided Suit",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "Pure Double Chow + One Voided Suit + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      },
+      {
+        "name": "One Voided Suit + No Honors",
+        "shape": "standard",
+        "distance": 5,
+        "methodSupport": "conditional"
+      }
+    ],
+    "problems": []
+  },
+  "publicPosition": {
+    "key": "evaluation-play-1773371-middle",
+    "seed": 1773371,
+    "phase": "awaitingDiscard",
+    "currentSeat": 0,
+    "prevailingWind": "east",
+    "dealerSeat": 0,
+    "wallRemaining": 68,
+    "players": [
+      {
+        "seat": 0,
+        "wind": "east",
+        "concealed": [
+          102,
+          111,
+          132,
+          14,
+          85,
+          96,
+          105,
+          100,
+          123,
+          68,
+          99
+        ],
+        "melds": [
+          {
+            "id": "0-0",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              20,
+              21,
+              22
+            ],
+            "ownerSeat": 0,
+            "claimedFrom": {
+              "seat": 1,
+              "discardTile": 22
+            }
+          }
+        ],
+        "discards": [
+          78,
+          101,
+          61,
+          91
+        ],
+        "flowers": []
+      },
+      {
+        "seat": 1,
+        "wind": "south",
+        "melds": [
+          {
+            "id": "1-0",
+            "kind": "chow",
+            "exposure": "exposed",
+            "tiles": [
+              7,
+              10,
+              12
+            ],
+            "ownerSeat": 1,
+            "claimedFrom": {
+              "seat": 0,
+              "discardTile": 12
+            }
+          }
+        ],
+        "discards": [
+          69,
+          130,
+          32,
+          46
+        ],
+        "flowers": [
+          140,
+          143,
+          141
+        ]
+      },
+      {
+        "seat": 2,
+        "wind": "west",
+        "melds": [],
+        "discards": [
+          15,
+          72,
+          25,
+          16
+        ],
+        "flowers": [
+          139,
+          136
+        ]
+      },
+      {
+        "seat": 3,
+        "wind": "north",
+        "melds": [
+          {
+            "id": "3-0",
+            "kind": "pung",
+            "exposure": "exposed",
+            "tiles": [
+              5,
+              6,
+              4
+            ],
+            "ownerSeat": 3,
+            "claimedFrom": {
+              "seat": 0,
+              "discardTile": 4
+            }
+          }
+        ],
+        "discards": [
+          64,
+          30,
+          93,
+          29,
+          40
+        ],
+        "flowers": [
+          142
+        ]
+      }
+    ]
+  },
+  "reproduce": "npm run coach:audit --workspace=@mahjong-mcr/validation -- --release --games=12 --case=evaluation-play-1773371-middle"
+}

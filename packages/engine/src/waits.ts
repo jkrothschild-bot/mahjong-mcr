@@ -1,7 +1,6 @@
 import type { Meld } from './meld.js'
 import { scoreHand, type ScoreHandParams } from './scoring/score-hand.js'
 import type { ScoreResult } from './scoring/types.js'
-import { calculateShanten } from './shanten.js'
 import { TILE_TYPE_BY_ID, typeIdOfInstance, type TileInstanceId, type TileTypeId, type Wind } from './tiles.js'
 import { isWinningHand, ORDERED_STANDARD_TYPE_IDS } from './win-detection.js'
 
@@ -11,11 +10,26 @@ import { isWinningHand, ORDERED_STANDARD_TYPE_IDS } from './win-detection.js'
 // specific physical copy is used, so this never touches those modules'
 // trusted logic. Every standard type has all 4 copies in the canonical
 // table, so this always finds one.
-function firstInstanceOfType(typeId: TileTypeId): TileInstanceId {
+function firstInstanceOfType(typeId: TileTypeId, used: ReadonlySet<TileInstanceId>): TileInstanceId | undefined {
   for (let i = 0; i < TILE_TYPE_BY_ID.length; i++) {
-    if (typeIdOfInstance(i) === typeId) return i
+    if (typeIdOfInstance(i) === typeId && !used.has(i)) return i
   }
-  throw new Error(`No instance found for standard type ${typeId}`)
+  return undefined
+}
+
+// Exhaustive one-tile completion, including MCR knitted shapes. Three-shape
+// shanten is intentionally not a gate: it cannot describe those shapes.
+// Availability is a separate question; every probe uses a distinct physical
+// ID outside this player's holdings and never invents a fifth copy.
+export function structuralWaitCandidates(concealedTiles: readonly TileInstanceId[], melds: readonly Meld[]): { tileType: TileTypeId; tile: TileInstanceId }[] {
+  if (concealedTiles.length + melds.length * 3 !== 13) return []
+  const used = new Set([...concealedTiles, ...melds.flatMap(m => m.tiles)])
+  const result: { tileType: TileTypeId; tile: TileInstanceId }[] = []
+  for (const tileType of ORDERED_STANDARD_TYPE_IDS) {
+    const tile = firstInstanceOfType(tileType, used)
+    if (tile !== undefined && isWinningHand([...concealedTiles, tile], melds)) result.push({ tileType, tile })
+  }
+  return result
 }
 
 export interface WaitOption {
@@ -40,11 +54,8 @@ export function computeWaits(
   melds: readonly Meld[],
   context: WinCircumstanceContext = {},
 ): WaitOption[] {
-  if (calculateShanten(concealedTiles, melds).shanten !== 0) return []
-
   const options: WaitOption[] = []
-  for (const tileType of ORDERED_STANDARD_TYPE_IDS) {
-    const candidateTile = firstInstanceOfType(tileType)
+  for (const { tileType, tile: candidateTile } of structuralWaitCandidates(concealedTiles, melds)) {
     const candidateConcealed = [...concealedTiles, candidateTile]
     if (!isWinningHand(candidateConcealed, melds)) continue
 

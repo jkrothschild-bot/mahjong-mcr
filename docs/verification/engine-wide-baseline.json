@@ -1,0 +1,5709 @@
+{
+  "created": "2026-12-27T03:58:51.450Z",
+  "note": "Frozen pre-change engine and scorer; only the target score budget was substituted. Diagnostic example counts do not establish strategy quality.",
+  "provenance": {
+    "created": "2026-12-27T03:52:44.414Z",
+    "note": "Original engine with only MAX_SCORED_TARGETS substituted for diagnostic comparison",
+    "hashes": {
+      "40": "cb5a841a5f18bcb8b52795b3f664147d1a3543c1e8a6353dcc6b215cb407252a",
+      "160": "339f90c17148815a89e45c0e5179c2d340e0cb80d745288586fc1d3e89a90adc",
+      "all": "b87dc5fe8c2809fdf083214e671a24a1813fab3f596e25a9d2bfdcce3f6e3956"
+    }
+  },
+  "corePositions": 30,
+  "recommendationChanges40to160": 6,
+  "partial40": 26,
+  "partial160": 25,
+  "performance": [
+    {
+      "budget": 40,
+      "medianMs": 1011.5573999999979,
+      "p95Ms": 2074.9657000000007
+    },
+    {
+      "budget": 160,
+      "medianMs": 2493.951700000005,
+      "p95Ms": 6295.785500000002
+    }
+  ],
+  "rows": [
+    {
+      "key": "seed-73001",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 766.0437999999999,
+          "recommendation": "DG",
+          "scored": 40,
+          "reachable": 1616,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 21,
+              "flexibility": 141.68
+            },
+            {
+              "type": "B8",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 21,
+              "flexibility": 161.51000000000002
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 21,
+              "flexibility": 151.51000000000002
+            },
+            {
+              "type": "DR",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 21,
+              "flexibility": 141.68
+            },
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 21,
+              "flexibility": 161.65
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 21,
+              "flexibility": 141.65
+            },
+            {
+              "type": "D1",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 21,
+              "flexibility": 131.68
+            },
+            {
+              "type": "C1",
+              "distance": 5,
+              "examples": 36,
+              "usefulCopies": 38,
+              "flexibility": 151.68
+            },
+            {
+              "type": "B1",
+              "distance": 5,
+              "examples": 32,
+              "usefulCopies": 26,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 32,
+              "usefulCopies": 26,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "WS",
+              "distance": 5,
+              "examples": 32,
+              "usefulCopies": 26,
+              "flexibility": 141.70000000000002
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 2069.9608,
+          "recommendation": "B4",
+          "scored": 160,
+          "reachable": 1616,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 161.65
+            },
+            {
+              "type": "B8",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 161.51000000000002
+            },
+            {
+              "type": "C1",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.68
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.51000000000002
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 141.68
+            },
+            {
+              "type": "DR",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 141.68
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 141.65
+            },
+            {
+              "type": "D1",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 131.68
+            },
+            {
+              "type": "B1",
+              "distance": 5,
+              "examples": 70,
+              "usefulCopies": 26,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 70,
+              "usefulCopies": 26,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "WS",
+              "distance": 5,
+              "examples": 70,
+              "usefulCopies": 26,
+              "flexibility": 141.70000000000002
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73038",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1629.8306999999995,
+          "recommendation": "WW",
+          "scored": 40,
+          "reachable": 1172,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WW",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 44,
+              "flexibility": 151.6
+            },
+            {
+              "type": "DW",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 44,
+              "flexibility": 151.6
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 44,
+              "flexibility": 151.59999999999997
+            },
+            {
+              "type": "B2",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 32,
+              "flexibility": 171.54
+            },
+            {
+              "type": "C8",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 32,
+              "flexibility": 151.79
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 30,
+              "usefulCopies": 74,
+              "flexibility": 161.5
+            },
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 28,
+              "usefulCopies": 62,
+              "flexibility": 141.79
+            },
+            {
+              "type": "C3",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 62,
+              "flexibility": 161.51
+            },
+            {
+              "type": "B9",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 62,
+              "flexibility": 151.54999999999998
+            },
+            {
+              "type": "C1",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 62,
+              "flexibility": 151.53999999999996
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 22,
+              "usefulCopies": 50,
+              "flexibility": 141.77999999999997
+            },
+            {
+              "type": "WS",
+              "distance": 5,
+              "examples": 22,
+              "usefulCopies": 47,
+              "flexibility": 141.76
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 3360.7641000000003,
+          "recommendation": "WW",
+          "scored": 160,
+          "reachable": 1172,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WW",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 44,
+              "flexibility": 151.6
+            },
+            {
+              "type": "DW",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 44,
+              "flexibility": 151.6
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 44,
+              "flexibility": 151.59999999999997
+            },
+            {
+              "type": "B2",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 32,
+              "flexibility": 171.54
+            },
+            {
+              "type": "C8",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 32,
+              "flexibility": 151.79
+            },
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 71,
+              "usefulCopies": 78,
+              "flexibility": 141.79
+            },
+            {
+              "type": "B9",
+              "distance": 5,
+              "examples": 60,
+              "usefulCopies": 80,
+              "flexibility": 151.54999999999998
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 58,
+              "usefulCopies": 94,
+              "flexibility": 161.5
+            },
+            {
+              "type": "WS",
+              "distance": 5,
+              "examples": 37,
+              "usefulCopies": 47,
+              "flexibility": 141.76
+            },
+            {
+              "type": "C1",
+              "distance": 5,
+              "examples": 25,
+              "usefulCopies": 66,
+              "flexibility": 151.53999999999996
+            },
+            {
+              "type": "C3",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 62,
+              "flexibility": 161.51
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 22,
+              "usefulCopies": 50,
+              "flexibility": 141.77999999999997
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73075",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 545.5790999999999,
+          "recommendation": "B4",
+          "scored": 40,
+          "reachable": 294,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 27,
+              "usefulCopies": 51,
+              "flexibility": 161.59
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 27,
+              "usefulCopies": 51,
+              "flexibility": 161.46
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 24,
+              "usefulCopies": 27,
+              "flexibility": 151.74
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 27,
+              "flexibility": 151.74
+            },
+            {
+              "type": "WW",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 27,
+              "flexibility": 151.74
+            },
+            {
+              "type": "WE",
+              "distance": 5,
+              "examples": 22,
+              "usefulCopies": 27,
+              "flexibility": 151.74
+            },
+            {
+              "type": "D6",
+              "distance": 5,
+              "examples": 17,
+              "usefulCopies": 51,
+              "flexibility": 171.43
+            },
+            {
+              "type": "D7",
+              "distance": 5,
+              "examples": 17,
+              "usefulCopies": 51,
+              "flexibility": 161.43
+            },
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 8,
+              "usefulCopies": 36,
+              "flexibility": 151.76
+            },
+            {
+              "type": "DG",
+              "distance": 5,
+              "examples": 8,
+              "usefulCopies": 36,
+              "flexibility": 131.92000000000002
+            },
+            {
+              "type": "D1",
+              "distance": 5,
+              "examples": 2,
+              "usefulCopies": 24,
+              "flexibility": 161.46
+            },
+            {
+              "type": "C5",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 151.71
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 577.5234,
+          "recommendation": "B4",
+          "scored": 160,
+          "reachable": 294,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 92,
+              "usefulCopies": 51,
+              "flexibility": 161.59
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 87,
+              "usefulCopies": 51,
+              "flexibility": 161.46
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 87,
+              "usefulCopies": 27,
+              "flexibility": 151.74
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 87,
+              "usefulCopies": 27,
+              "flexibility": 151.74
+            },
+            {
+              "type": "WE",
+              "distance": 5,
+              "examples": 86,
+              "usefulCopies": 27,
+              "flexibility": 151.74
+            },
+            {
+              "type": "WW",
+              "distance": 5,
+              "examples": 86,
+              "usefulCopies": 27,
+              "flexibility": 151.74
+            },
+            {
+              "type": "D7",
+              "distance": 5,
+              "examples": 83,
+              "usefulCopies": 51,
+              "flexibility": 161.43
+            },
+            {
+              "type": "D6",
+              "distance": 5,
+              "examples": 76,
+              "usefulCopies": 51,
+              "flexibility": 171.43
+            },
+            {
+              "type": "D1",
+              "distance": 5,
+              "examples": 72,
+              "usefulCopies": 51,
+              "flexibility": 161.46
+            },
+            {
+              "type": "C5",
+              "distance": 5,
+              "examples": 26,
+              "usefulCopies": 27,
+              "flexibility": 151.71
+            },
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 8,
+              "usefulCopies": 36,
+              "flexibility": 151.76
+            },
+            {
+              "type": "DG",
+              "distance": 5,
+              "examples": 8,
+              "usefulCopies": 36,
+              "flexibility": 131.92000000000002
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73112",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1798.6421999999984,
+          "recommendation": "WN",
+          "scored": 40,
+          "reachable": 1861,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 22,
+              "usefulCopies": 74,
+              "flexibility": 161.65
+            },
+            {
+              "type": "DR",
+              "distance": 4,
+              "examples": 22,
+              "usefulCopies": 74,
+              "flexibility": 161.65
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 55,
+              "flexibility": 151.68
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 36,
+              "flexibility": 151.68
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 14,
+              "usefulCopies": 47,
+              "flexibility": 151.68
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 20,
+              "flexibility": 161.58999999999997
+            },
+            {
+              "type": "B5",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 20,
+              "flexibility": 161.58999999999997
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 15,
+              "flexibility": 161.54
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 15,
+              "flexibility": 151.59
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 30,
+              "usefulCopies": 86,
+              "flexibility": 141.65
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 26,
+              "usefulCopies": 80,
+              "flexibility": 141.84
+            },
+            {
+              "type": "D2",
+              "distance": 5,
+              "examples": 24,
+              "usefulCopies": 80,
+              "flexibility": 141.68
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 3562.6147,
+          "recommendation": "WN",
+          "scored": 160,
+          "reachable": 1861,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 74,
+              "flexibility": 161.65
+            },
+            {
+              "type": "DR",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 74,
+              "flexibility": 161.65
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 22,
+              "usefulCopies": 55,
+              "flexibility": 151.68
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 47,
+              "flexibility": 151.68
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 18,
+              "usefulCopies": 36,
+              "flexibility": 151.68
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 20,
+              "flexibility": 161.58999999999997
+            },
+            {
+              "type": "B5",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 20,
+              "flexibility": 161.58999999999997
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 15,
+              "flexibility": 161.54
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 15,
+              "flexibility": 151.59
+            },
+            {
+              "type": "D2",
+              "distance": 5,
+              "examples": 83,
+              "usefulCopies": 95,
+              "flexibility": 141.68
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 44,
+              "usefulCopies": 80,
+              "flexibility": 141.84
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 38,
+              "usefulCopies": 86,
+              "flexibility": 141.65
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73149",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1140.5989999999983,
+          "recommendation": "WW",
+          "scored": 40,
+          "reachable": 170,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WW",
+              "distance": 5,
+              "examples": 11,
+              "usefulCopies": 57,
+              "flexibility": 131.76000000000002
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 11,
+              "usefulCopies": 57,
+              "flexibility": 131.76000000000002
+            },
+            {
+              "type": "D1",
+              "distance": 5,
+              "examples": 9,
+              "usefulCopies": 46,
+              "flexibility": 141.55999999999997
+            },
+            {
+              "type": "D8",
+              "distance": 5,
+              "examples": 9,
+              "usefulCopies": 42,
+              "flexibility": 151.53
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 6,
+              "usefulCopies": 30,
+              "flexibility": 141.77
+            },
+            {
+              "type": "C3",
+              "distance": 5,
+              "examples": 4,
+              "usefulCopies": 27,
+              "flexibility": 131.76
+            },
+            {
+              "type": "C5",
+              "distance": 5,
+              "examples": 2,
+              "usefulCopies": 28,
+              "flexibility": 141.73
+            },
+            {
+              "type": "C6",
+              "distance": 5,
+              "examples": 1,
+              "usefulCopies": 17,
+              "flexibility": 131.76
+            },
+            {
+              "type": "B1",
+              "distance": 5,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.55999999999997
+            },
+            {
+              "type": "B2",
+              "distance": 5,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.52999999999997
+            },
+            {
+              "type": "B4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 141.77
+            },
+            {
+              "type": "B6",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "WS",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.98000000000002
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 2824.5895999999993,
+          "recommendation": "D1",
+          "scored": 160,
+          "reachable": 170,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "D1",
+              "distance": 5,
+              "examples": 43,
+              "usefulCopies": 86,
+              "flexibility": 141.55999999999997
+            },
+            {
+              "type": "WW",
+              "distance": 5,
+              "examples": 42,
+              "usefulCopies": 94,
+              "flexibility": 131.76000000000002
+            },
+            {
+              "type": "D8",
+              "distance": 5,
+              "examples": 41,
+              "usefulCopies": 82,
+              "flexibility": 151.53
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 39,
+              "usefulCopies": 94,
+              "flexibility": 131.76000000000002
+            },
+            {
+              "type": "C3",
+              "distance": 5,
+              "examples": 25,
+              "usefulCopies": 64,
+              "flexibility": 131.76
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 67,
+              "flexibility": 141.77
+            },
+            {
+              "type": "C6",
+              "distance": 5,
+              "examples": 9,
+              "usefulCopies": 39,
+              "flexibility": 131.76
+            },
+            {
+              "type": "B1",
+              "distance": 5,
+              "examples": 8,
+              "usefulCopies": 55,
+              "flexibility": 141.55999999999997
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 7,
+              "usefulCopies": 39,
+              "flexibility": 141.77
+            },
+            {
+              "type": "C5",
+              "distance": 5,
+              "examples": 2,
+              "usefulCopies": 28,
+              "flexibility": 141.73
+            },
+            {
+              "type": "B2",
+              "distance": 5,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.52999999999997
+            },
+            {
+              "type": "B6",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "WS",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.98000000000002
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73186",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1324.9298000000017,
+          "recommendation": "D7",
+          "scored": 40,
+          "reachable": 6324,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "D7",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 161.37000000000003
+            },
+            {
+              "type": "C7",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.59000000000003
+            },
+            {
+              "type": "C4",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.55000000000004
+            },
+            {
+              "type": "D2",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.46000000000004
+            },
+            {
+              "type": "D5",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.46000000000004
+            },
+            {
+              "type": "D8",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.42000000000004
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 36,
+              "flexibility": 151.44000000000003
+            },
+            {
+              "type": "C2",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 20,
+              "flexibility": 151.44000000000003
+            },
+            {
+              "type": "B1",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 20,
+              "flexibility": 151.42000000000002
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 20,
+              "flexibility": 151.42000000000002
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 3792.0475000000006,
+          "recommendation": "D7",
+          "scored": 160,
+          "reachable": 6324,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "D7",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 161.37000000000003
+            },
+            {
+              "type": "C7",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.59000000000003
+            },
+            {
+              "type": "C4",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.55000000000004
+            },
+            {
+              "type": "D2",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.46000000000004
+            },
+            {
+              "type": "D5",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.46000000000004
+            },
+            {
+              "type": "D8",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.42000000000004
+            },
+            {
+              "type": "C2",
+              "distance": 4,
+              "examples": 49,
+              "usefulCopies": 42,
+              "flexibility": 151.44000000000003
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 45,
+              "usefulCopies": 42,
+              "flexibility": 151.44000000000003
+            },
+            {
+              "type": "B1",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 40,
+              "flexibility": 151.42000000000002
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 40,
+              "flexibility": 151.42000000000002
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73223",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1023.9400999999998,
+          "recommendation": "C4",
+          "scored": 40,
+          "reachable": 4541,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C4",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 161.23000000000002
+            },
+            {
+              "type": "D8",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 151.71
+            },
+            {
+              "type": "D9",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 151.62
+            },
+            {
+              "type": "WN",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 151.54000000000002
+            },
+            {
+              "type": "B2",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.51000000000002
+            },
+            {
+              "type": "B5",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.51000000000002
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 26,
+              "usefulCopies": 38,
+              "flexibility": 151.54000000000002
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 20,
+              "flexibility": 141.76000000000002
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 20,
+              "flexibility": 141.76000000000002
+            },
+            {
+              "type": "WW",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 20,
+              "flexibility": 141.76000000000002
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 1146.1468999999997,
+          "recommendation": "C4",
+          "scored": 160,
+          "reachable": 4541,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C4",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 161.23000000000002
+            },
+            {
+              "type": "D8",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 151.71
+            },
+            {
+              "type": "D9",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 151.62
+            },
+            {
+              "type": "WN",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 151.54000000000002
+            },
+            {
+              "type": "B2",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.51000000000002
+            },
+            {
+              "type": "B5",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 15,
+              "flexibility": 141.51000000000002
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 29,
+              "usefulCopies": 20,
+              "flexibility": 141.76000000000002
+            },
+            {
+              "type": "WW",
+              "distance": 4,
+              "examples": 29,
+              "usefulCopies": 20,
+              "flexibility": 141.76000000000002
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 26,
+              "usefulCopies": 38,
+              "flexibility": 151.54000000000002
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 20,
+              "flexibility": 141.76000000000002
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73260",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 550.744200000001,
+          "recommendation": "D7",
+          "scored": 40,
+          "reachable": 42,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "D7",
+              "distance": 5,
+              "examples": 40,
+              "usefulCopies": 40,
+              "flexibility": 121.99000000000001
+            },
+            {
+              "type": "D1",
+              "distance": 5,
+              "examples": 40,
+              "usefulCopies": 40,
+              "flexibility": 111.96000000000001
+            },
+            {
+              "type": "B2",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 131.84
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 131.84
+            },
+            {
+              "type": "D3",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 111.87
+            },
+            {
+              "type": "D5",
+              "distance": 5,
+              "examples": 19,
+              "usefulCopies": 28,
+              "flexibility": 131.87
+            },
+            {
+              "type": "D8",
+              "distance": 5,
+              "examples": 19,
+              "usefulCopies": 28,
+              "flexibility": 131.87
+            },
+            {
+              "type": "D2",
+              "distance": 5,
+              "examples": 19,
+              "usefulCopies": 28,
+              "flexibility": 121.84
+            },
+            {
+              "type": "C4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "DR",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "DW",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "WE",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "WS",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 101.99000000000001
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 511.5620999999992,
+          "recommendation": "D7",
+          "scored": 42,
+          "reachable": 42,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "D7",
+              "distance": 5,
+              "examples": 42,
+              "usefulCopies": 40,
+              "flexibility": 121.99000000000001
+            },
+            {
+              "type": "D1",
+              "distance": 5,
+              "examples": 42,
+              "usefulCopies": 40,
+              "flexibility": 111.96000000000001
+            },
+            {
+              "type": "D5",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 131.87
+            },
+            {
+              "type": "D8",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 131.87
+            },
+            {
+              "type": "B2",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 131.84
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 131.84
+            },
+            {
+              "type": "D2",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 121.84
+            },
+            {
+              "type": "D3",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 111.87
+            },
+            {
+              "type": "C4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "DR",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "DW",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "WE",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "WS",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.99000000000001
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 101.99000000000001
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73297",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 2074.9657000000007,
+          "recommendation": "WS",
+          "scored": 40,
+          "reachable": 5764,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WS",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 24,
+              "flexibility": 141.58
+            },
+            {
+              "type": "D7",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 24,
+              "flexibility": 131.76000000000002
+            },
+            {
+              "type": "B2",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 24,
+              "flexibility": 131.61
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 13,
+              "usefulCopies": 34,
+              "flexibility": 131.87000000000003
+            },
+            {
+              "type": "D8",
+              "distance": 4,
+              "examples": 10,
+              "usefulCopies": 37,
+              "flexibility": 151.5
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 10,
+              "usefulCopies": 31,
+              "flexibility": 141.66000000000003
+            },
+            {
+              "type": "D3",
+              "distance": 4,
+              "examples": 10,
+              "usefulCopies": 31,
+              "flexibility": 131.78
+            },
+            {
+              "type": "C8",
+              "distance": 4,
+              "examples": 9,
+              "usefulCopies": 34,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "B8",
+              "distance": 4,
+              "examples": 5,
+              "usefulCopies": 27,
+              "flexibility": 121.73000000000002
+            },
+            {
+              "type": "B5",
+              "distance": 4,
+              "examples": 5,
+              "usefulCopies": 26,
+              "flexibility": 131.71
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 27,
+              "flexibility": 141.62
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 27,
+              "flexibility": 141.62
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 6295.785500000002,
+          "recommendation": "WS",
+          "scored": 160,
+          "reachable": 5764,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WS",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 24,
+              "flexibility": 141.58
+            },
+            {
+              "type": "D7",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 24,
+              "flexibility": 131.76000000000002
+            },
+            {
+              "type": "B2",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 24,
+              "flexibility": 131.61
+            },
+            {
+              "type": "D8",
+              "distance": 4,
+              "examples": 44,
+              "usefulCopies": 61,
+              "flexibility": 151.5
+            },
+            {
+              "type": "B5",
+              "distance": 4,
+              "examples": 33,
+              "usefulCopies": 43,
+              "flexibility": 131.71
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 55,
+              "flexibility": 131.87000000000003
+            },
+            {
+              "type": "B8",
+              "distance": 4,
+              "examples": 23,
+              "usefulCopies": 48,
+              "flexibility": 121.73000000000002
+            },
+            {
+              "type": "C8",
+              "distance": 4,
+              "examples": 22,
+              "usefulCopies": 55,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 48,
+              "flexibility": 141.66000000000003
+            },
+            {
+              "type": "D3",
+              "distance": 4,
+              "examples": 10,
+              "usefulCopies": 31,
+              "flexibility": 131.78
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 27,
+              "flexibility": 141.62
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 27,
+              "flexibility": 141.62
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73334",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1121.3629,
+          "recommendation": "D9",
+          "scored": 40,
+          "reachable": 576,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 9,
+              "usefulCopies": 41,
+              "flexibility": 121.93000000000002
+            },
+            {
+              "type": "B1",
+              "distance": 5,
+              "examples": 9,
+              "usefulCopies": 41,
+              "flexibility": 121.89000000000001
+            },
+            {
+              "type": "WW",
+              "distance": 5,
+              "examples": 9,
+              "usefulCopies": 41,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "DG",
+              "distance": 5,
+              "examples": 9,
+              "usefulCopies": 41,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 7,
+              "usefulCopies": 41,
+              "flexibility": 121.89000000000001
+            },
+            {
+              "type": "C6",
+              "distance": 5,
+              "examples": 5,
+              "usefulCopies": 25,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 2,
+              "usefulCopies": 22,
+              "flexibility": 121.89000000000001
+            },
+            {
+              "type": "C2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.98000000000002
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.93
+            },
+            {
+              "type": "B7",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.89
+            },
+            {
+              "type": "D4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.89
+            },
+            {
+              "type": "D5",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.89
+            },
+            {
+              "type": "C3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 101.73
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 2810.2860999999975,
+          "recommendation": "WW",
+          "scored": 160,
+          "reachable": 576,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WW",
+              "distance": 5,
+              "examples": 78,
+              "usefulCopies": 78,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "DG",
+              "distance": 5,
+              "examples": 78,
+              "usefulCopies": 78,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "B1",
+              "distance": 5,
+              "examples": 66,
+              "usefulCopies": 74,
+              "flexibility": 121.89000000000001
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 64,
+              "usefulCopies": 70,
+              "flexibility": 121.93000000000002
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 45,
+              "usefulCopies": 71,
+              "flexibility": 121.89000000000001
+            },
+            {
+              "type": "C6",
+              "distance": 5,
+              "examples": 29,
+              "usefulCopies": 56,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 57,
+              "flexibility": 111.98000000000002
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 17,
+              "usefulCopies": 58,
+              "flexibility": 121.89000000000001
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.93
+            },
+            {
+              "type": "B7",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.89
+            },
+            {
+              "type": "D4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.89
+            },
+            {
+              "type": "D5",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.89
+            },
+            {
+              "type": "C3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 101.73
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73371",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1738.9622000000018,
+          "recommendation": "B6",
+          "scored": 40,
+          "reachable": 2214,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 22,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "B9",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 22,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "D7",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 32,
+              "flexibility": 161.43
+            },
+            {
+              "type": "B1",
+              "distance": 4,
+              "examples": 5,
+              "usefulCopies": 32,
+              "flexibility": 161.47
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 18,
+              "flexibility": 141.49
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 3,
+              "usefulCopies": 28,
+              "flexibility": 161.43
+            },
+            {
+              "type": "DR",
+              "distance": 4,
+              "examples": 3,
+              "usefulCopies": 20,
+              "flexibility": 141.68
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 3,
+              "usefulCopies": 18,
+              "flexibility": 141.62
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 16,
+              "flexibility": 161.43
+            },
+            {
+              "type": "C4",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 14,
+              "flexibility": 141.66
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 16,
+              "usefulCopies": 45,
+              "flexibility": 141.72
+            },
+            {
+              "type": "C7",
+              "distance": 5,
+              "examples": 15,
+              "usefulCopies": 57,
+              "flexibility": 141.66
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 4613.736600000004,
+          "recommendation": "B9",
+          "scored": 160,
+          "reachable": 2214,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "B9",
+              "distance": 4,
+              "examples": 23,
+              "usefulCopies": 26,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "B1",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 40,
+              "flexibility": 161.47
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 12,
+              "usefulCopies": 22,
+              "flexibility": 141.70000000000002
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 7,
+              "usefulCopies": 36,
+              "flexibility": 161.43
+            },
+            {
+              "type": "D7",
+              "distance": 4,
+              "examples": 7,
+              "usefulCopies": 36,
+              "flexibility": 161.43
+            },
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 24,
+              "flexibility": 141.72
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 22,
+              "flexibility": 141.62
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 5,
+              "usefulCopies": 32,
+              "flexibility": 161.43
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 5,
+              "usefulCopies": 22,
+              "flexibility": 141.49
+            },
+            {
+              "type": "C4",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 22,
+              "flexibility": 141.66
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 16,
+              "flexibility": 141.66
+            },
+            {
+              "type": "DR",
+              "distance": 4,
+              "examples": 3,
+              "usefulCopies": 20,
+              "flexibility": 141.68
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73408",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1011.5573999999979,
+          "recommendation": "WN",
+          "scored": 40,
+          "reachable": 2218,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 29,
+              "usefulCopies": 47,
+              "flexibility": 151.52999999999997
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 29,
+              "usefulCopies": 47,
+              "flexibility": 151.52999999999997
+            },
+            {
+              "type": "D7",
+              "distance": 4,
+              "examples": 23,
+              "usefulCopies": 47,
+              "flexibility": 141.52999999999997
+            },
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 21,
+              "flexibility": 151.60999999999999
+            },
+            {
+              "type": "B8",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 21,
+              "flexibility": 151.60999999999999
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 21,
+              "flexibility": 131.77
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 21,
+              "flexibility": 131.77
+            },
+            {
+              "type": "C5",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 24,
+              "flexibility": 151.42000000000002
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 18,
+              "flexibility": 161.31
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 38,
+              "usefulCopies": 50,
+              "flexibility": 141.62
+            },
+            {
+              "type": "WW",
+              "distance": 5,
+              "examples": 38,
+              "usefulCopies": 50,
+              "flexibility": 141.62
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 2062.457699999999,
+          "recommendation": "WN",
+          "scored": 160,
+          "reachable": 2218,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 47,
+              "usefulCopies": 47,
+              "flexibility": 151.52999999999997
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 47,
+              "usefulCopies": 47,
+              "flexibility": 151.52999999999997
+            },
+            {
+              "type": "D7",
+              "distance": 4,
+              "examples": 47,
+              "usefulCopies": 47,
+              "flexibility": 141.52999999999997
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 41,
+              "usefulCopies": 39,
+              "flexibility": 161.31
+            },
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.60999999999999
+            },
+            {
+              "type": "B8",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.60999999999999
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 131.77
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 131.77
+            },
+            {
+              "type": "C5",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 24,
+              "flexibility": 151.42000000000002
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 94,
+              "usefulCopies": 54,
+              "flexibility": 141.62
+            },
+            {
+              "type": "WW",
+              "distance": 5,
+              "examples": 86,
+              "usefulCopies": 50,
+              "flexibility": 141.62
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73445",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 989.4983999999968,
+          "recommendation": "C9",
+          "scored": 40,
+          "reachable": 745,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C9",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 151.56
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.59
+            },
+            {
+              "type": "DW",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.59
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.56
+            },
+            {
+              "type": "B7",
+              "distance": 5,
+              "examples": 26,
+              "usefulCopies": 89,
+              "flexibility": 131.62
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 26,
+              "usefulCopies": 86,
+              "flexibility": 131.62
+            },
+            {
+              "type": "D3",
+              "distance": 5,
+              "examples": 24,
+              "usefulCopies": 78,
+              "flexibility": 131.63
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 12,
+              "usefulCopies": 46,
+              "flexibility": 131.62
+            },
+            {
+              "type": "C5",
+              "distance": 5,
+              "examples": 6,
+              "usefulCopies": 39,
+              "flexibility": 131.63
+            },
+            {
+              "type": "D8",
+              "distance": 5,
+              "examples": 6,
+              "usefulCopies": 30,
+              "flexibility": 121.75
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 1,
+              "usefulCopies": 19,
+              "flexibility": 131.63
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 2686.311600000001,
+          "recommendation": "C9",
+          "scored": 160,
+          "reachable": 745,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C9",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 151.56
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.59
+            },
+            {
+              "type": "DW",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.59
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 141.56
+            },
+            {
+              "type": "B7",
+              "distance": 5,
+              "examples": 118,
+              "usefulCopies": 93,
+              "flexibility": 131.62
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 115,
+              "usefulCopies": 90,
+              "flexibility": 131.62
+            },
+            {
+              "type": "D3",
+              "distance": 5,
+              "examples": 90,
+              "usefulCopies": 82,
+              "flexibility": 131.63
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 65,
+              "usefulCopies": 94,
+              "flexibility": 131.63
+            },
+            {
+              "type": "C5",
+              "distance": 5,
+              "examples": 42,
+              "usefulCopies": 88,
+              "flexibility": 131.63
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 12,
+              "usefulCopies": 46,
+              "flexibility": 131.62
+            },
+            {
+              "type": "D8",
+              "distance": 5,
+              "examples": 6,
+              "usefulCopies": 30,
+              "flexibility": 121.75
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73482",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1093.912000000004,
+          "recommendation": "WN",
+          "scored": 40,
+          "reachable": 558,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WN",
+              "distance": 5,
+              "examples": 28,
+              "usefulCopies": 74,
+              "flexibility": 141.57999999999998
+            },
+            {
+              "type": "DG",
+              "distance": 5,
+              "examples": 28,
+              "usefulCopies": 74,
+              "flexibility": 141.57999999999998
+            },
+            {
+              "type": "WS",
+              "distance": 5,
+              "examples": 28,
+              "usefulCopies": 74,
+              "flexibility": 141.57999999999998
+            },
+            {
+              "type": "D2",
+              "distance": 5,
+              "examples": 24,
+              "usefulCopies": 51,
+              "flexibility": 141.78000000000003
+            },
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 24,
+              "usefulCopies": 43,
+              "flexibility": 141.78000000000003
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 14,
+              "usefulCopies": 67,
+              "flexibility": 151.55
+            },
+            {
+              "type": "D6",
+              "distance": 5,
+              "examples": 14,
+              "usefulCopies": 59,
+              "flexibility": 161.51999999999998
+            },
+            {
+              "type": "B2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 141.73
+            },
+            {
+              "type": "C7",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 141.63000000000002
+            },
+            {
+              "type": "C9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.86
+            },
+            {
+              "type": "D8",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.78
+            },
+            {
+              "type": "B1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.76
+            },
+            {
+              "type": "B3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.6
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 2493.951700000005,
+          "recommendation": "DG",
+          "scored": 160,
+          "reachable": 558,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "DG",
+              "distance": 5,
+              "examples": 64,
+              "usefulCopies": 82,
+              "flexibility": 141.57999999999998
+            },
+            {
+              "type": "WN",
+              "distance": 5,
+              "examples": 62,
+              "usefulCopies": 82,
+              "flexibility": 141.57999999999998
+            },
+            {
+              "type": "WS",
+              "distance": 5,
+              "examples": 56,
+              "usefulCopies": 82,
+              "flexibility": 141.57999999999998
+            },
+            {
+              "type": "D2",
+              "distance": 5,
+              "examples": 54,
+              "usefulCopies": 59,
+              "flexibility": 141.78000000000003
+            },
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 54,
+              "usefulCopies": 51,
+              "flexibility": 141.78000000000003
+            },
+            {
+              "type": "C7",
+              "distance": 5,
+              "examples": 42,
+              "usefulCopies": 57,
+              "flexibility": 141.63000000000002
+            },
+            {
+              "type": "D6",
+              "distance": 5,
+              "examples": 30,
+              "usefulCopies": 63,
+              "flexibility": 161.51999999999998
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 28,
+              "usefulCopies": 75,
+              "flexibility": 151.55
+            },
+            {
+              "type": "B2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 141.73
+            },
+            {
+              "type": "C9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.86
+            },
+            {
+              "type": "D8",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.78
+            },
+            {
+              "type": "B1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.76
+            },
+            {
+              "type": "B3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73519",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 452.8053,
+          "recommendation": "B5",
+          "scored": 0,
+          "reachable": 0,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "B5",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.87
+            },
+            {
+              "type": "B7",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "D2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "D9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "C5",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.93
+            },
+            {
+              "type": "D4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.93
+            },
+            {
+              "type": "B6",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88
+            },
+            {
+              "type": "DR",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88
+            },
+            {
+              "type": "DW",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88
+            },
+            {
+              "type": "WN",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88
+            },
+            {
+              "type": "D1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.93
+            },
+            {
+              "type": "B9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.88
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 497.55249999999796,
+          "recommendation": "B5",
+          "scored": 0,
+          "reachable": 0,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "B5",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.87
+            },
+            {
+              "type": "B7",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "D2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "D9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.85
+            },
+            {
+              "type": "C5",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.93
+            },
+            {
+              "type": "D4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.93
+            },
+            {
+              "type": "B6",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88
+            },
+            {
+              "type": "DR",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88
+            },
+            {
+              "type": "DW",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88
+            },
+            {
+              "type": "WN",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88
+            },
+            {
+              "type": "D1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.93
+            },
+            {
+              "type": "B9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.88
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73556",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 963.9949999999953,
+          "recommendation": "WN",
+          "scored": 40,
+          "reachable": 1124,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WN",
+              "distance": 5,
+              "examples": 30,
+              "usefulCopies": 87,
+              "flexibility": 151.77
+            },
+            {
+              "type": "DG",
+              "distance": 5,
+              "examples": 30,
+              "usefulCopies": 87,
+              "flexibility": 151.77
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 30,
+              "usefulCopies": 87,
+              "flexibility": 151.77
+            },
+            {
+              "type": "B2",
+              "distance": 5,
+              "examples": 18,
+              "usefulCopies": 61,
+              "flexibility": 141.74
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 18,
+              "usefulCopies": 57,
+              "flexibility": 141.74
+            },
+            {
+              "type": "D7",
+              "distance": 5,
+              "examples": 15,
+              "usefulCopies": 49,
+              "flexibility": 141.74
+            },
+            {
+              "type": "D5",
+              "distance": 5,
+              "examples": 14,
+              "usefulCopies": 56,
+              "flexibility": 151.65
+            },
+            {
+              "type": "C9",
+              "distance": 5,
+              "examples": 13,
+              "usefulCopies": 50,
+              "flexibility": 141.8
+            },
+            {
+              "type": "C4",
+              "distance": 5,
+              "examples": 11,
+              "usefulCopies": 41,
+              "flexibility": 161.59
+            },
+            {
+              "type": "D3",
+              "distance": 5,
+              "examples": 11,
+              "usefulCopies": 41,
+              "flexibility": 151.65
+            },
+            {
+              "type": "C3",
+              "distance": 5,
+              "examples": 10,
+              "usefulCopies": 36,
+              "flexibility": 151.65
+            },
+            {
+              "type": "D4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.74
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 2618.4737000000023,
+          "recommendation": "WN",
+          "scored": 160,
+          "reachable": 1124,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WN",
+              "distance": 5,
+              "examples": 125,
+              "usefulCopies": 87,
+              "flexibility": 151.77
+            },
+            {
+              "type": "DG",
+              "distance": 5,
+              "examples": 125,
+              "usefulCopies": 87,
+              "flexibility": 151.77
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 125,
+              "usefulCopies": 87,
+              "flexibility": 151.77
+            },
+            {
+              "type": "B2",
+              "distance": 5,
+              "examples": 97,
+              "usefulCopies": 75,
+              "flexibility": 141.74
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 87,
+              "usefulCopies": 71,
+              "flexibility": 141.74
+            },
+            {
+              "type": "C4",
+              "distance": 5,
+              "examples": 81,
+              "usefulCopies": 92,
+              "flexibility": 161.59
+            },
+            {
+              "type": "D7",
+              "distance": 5,
+              "examples": 72,
+              "usefulCopies": 63,
+              "flexibility": 141.74
+            },
+            {
+              "type": "D5",
+              "distance": 5,
+              "examples": 14,
+              "usefulCopies": 56,
+              "flexibility": 151.65
+            },
+            {
+              "type": "C9",
+              "distance": 5,
+              "examples": 13,
+              "usefulCopies": 50,
+              "flexibility": 141.8
+            },
+            {
+              "type": "D3",
+              "distance": 5,
+              "examples": 11,
+              "usefulCopies": 41,
+              "flexibility": 151.65
+            },
+            {
+              "type": "C3",
+              "distance": 5,
+              "examples": 10,
+              "usefulCopies": 36,
+              "flexibility": 151.65
+            },
+            {
+              "type": "D4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.74
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73593",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1699.231700000004,
+          "recommendation": "DW",
+          "scored": 40,
+          "reachable": 4902,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "DW",
+              "distance": 3,
+              "examples": 1,
+              "usefulCopies": 12,
+              "flexibility": 171.51
+            },
+            {
+              "type": "B2",
+              "distance": 3,
+              "examples": 1,
+              "usefulCopies": 12,
+              "flexibility": 171.48000000000002
+            },
+            {
+              "type": "B4",
+              "distance": 3,
+              "examples": 1,
+              "usefulCopies": 12,
+              "flexibility": 171.48000000000002
+            },
+            {
+              "type": "D8",
+              "distance": 4,
+              "examples": 18,
+              "usefulCopies": 75,
+              "flexibility": 161.54
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 71,
+              "flexibility": 161.54
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 68,
+              "flexibility": 161.54
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 14,
+              "usefulCopies": 79,
+              "flexibility": 161.54
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 9,
+              "usefulCopies": 42,
+              "flexibility": 161.67000000000002
+            },
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 18,
+              "flexibility": 161.57
+            },
+            {
+              "type": "C4",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 15,
+              "flexibility": 161.54
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 15,
+              "flexibility": 151.54
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 4917.0118000000075,
+          "recommendation": "DW",
+          "scored": 160,
+          "reachable": 4902,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "DW",
+              "distance": 3,
+              "examples": 1,
+              "usefulCopies": 12,
+              "flexibility": 171.51
+            },
+            {
+              "type": "B2",
+              "distance": 3,
+              "examples": 1,
+              "usefulCopies": 12,
+              "flexibility": 171.48000000000002
+            },
+            {
+              "type": "B4",
+              "distance": 3,
+              "examples": 1,
+              "usefulCopies": 12,
+              "flexibility": 171.48000000000002
+            },
+            {
+              "type": "D8",
+              "distance": 4,
+              "examples": 85,
+              "usefulCopies": 83,
+              "flexibility": 161.54
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 76,
+              "usefulCopies": 76,
+              "flexibility": 161.54
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 65,
+              "usefulCopies": 87,
+              "flexibility": 161.54
+            },
+            {
+              "type": "C4",
+              "distance": 4,
+              "examples": 64,
+              "usefulCopies": 87,
+              "flexibility": 161.54
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 62,
+              "usefulCopies": 87,
+              "flexibility": 161.54
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 58,
+              "flexibility": 161.67000000000002
+            },
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 18,
+              "flexibility": 161.57
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 15,
+              "flexibility": 151.54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73630",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 773.5587999999989,
+          "recommendation": "C2",
+          "scored": 40,
+          "reachable": 220,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C2",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 20,
+              "flexibility": 161.65
+            },
+            {
+              "type": "C4",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 20,
+              "flexibility": 151.65
+            },
+            {
+              "type": "C9",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 20,
+              "flexibility": 141.57999999999998
+            },
+            {
+              "type": "DW",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 34,
+              "flexibility": 151.5
+            },
+            {
+              "type": "DR",
+              "distance": 4,
+              "examples": 18,
+              "usefulCopies": 34,
+              "flexibility": 151.5
+            },
+            {
+              "type": "WW",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 34,
+              "flexibility": 151.5
+            },
+            {
+              "type": "WS",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 34,
+              "flexibility": 151.5
+            },
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D8",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 1386.3239999999932,
+          "recommendation": "C2",
+          "scored": 160,
+          "reachable": 220,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C2",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 20,
+              "flexibility": 161.65
+            },
+            {
+              "type": "C4",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 20,
+              "flexibility": 151.65
+            },
+            {
+              "type": "C9",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 20,
+              "flexibility": 141.57999999999998
+            },
+            {
+              "type": "WW",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 34,
+              "flexibility": 151.5
+            },
+            {
+              "type": "DR",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 34,
+              "flexibility": 151.5
+            },
+            {
+              "type": "DW",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 34,
+              "flexibility": 151.5
+            },
+            {
+              "type": "WS",
+              "distance": 4,
+              "examples": 19,
+              "usefulCopies": 34,
+              "flexibility": 151.5
+            },
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D8",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 23,
+              "flexibility": 151.53
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73667",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 601.1356000000087,
+          "recommendation": "DG",
+          "scored": 40,
+          "reachable": 1528,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 23,
+              "usefulCopies": 21,
+              "flexibility": 151.46999999999997
+            },
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 22,
+              "usefulCopies": 21,
+              "flexibility": 151.46999999999997
+            },
+            {
+              "type": "WS",
+              "distance": 4,
+              "examples": 22,
+              "usefulCopies": 21,
+              "flexibility": 151.46999999999997
+            },
+            {
+              "type": "B9",
+              "distance": 4,
+              "examples": 22,
+              "usefulCopies": 21,
+              "flexibility": 141.49999999999997
+            },
+            {
+              "type": "D9",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 21,
+              "flexibility": 161.44
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 21,
+              "flexibility": 151.47
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 20,
+              "usefulCopies": 21,
+              "flexibility": 151.47
+            },
+            {
+              "type": "C4",
+              "distance": 4,
+              "examples": 3,
+              "usefulCopies": 18,
+              "flexibility": 151.47
+            },
+            {
+              "type": "B3",
+              "distance": 5,
+              "examples": 40,
+              "usefulCopies": 46,
+              "flexibility": 151.45999999999998
+            },
+            {
+              "type": "C6",
+              "distance": 5,
+              "examples": 38,
+              "usefulCopies": 26,
+              "flexibility": 151.66
+            },
+            {
+              "type": "C9",
+              "distance": 5,
+              "examples": 38,
+              "usefulCopies": 26,
+              "flexibility": 131.78
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 679.9619000000093,
+          "recommendation": "D9",
+          "scored": 160,
+          "reachable": 1528,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "D9",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 161.44
+            },
+            {
+              "type": "B6",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.47
+            },
+            {
+              "type": "C4",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.47
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.47
+            },
+            {
+              "type": "DG",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.46999999999997
+            },
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.46999999999997
+            },
+            {
+              "type": "WS",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 151.46999999999997
+            },
+            {
+              "type": "B9",
+              "distance": 4,
+              "examples": 35,
+              "usefulCopies": 21,
+              "flexibility": 141.49999999999997
+            },
+            {
+              "type": "B3",
+              "distance": 5,
+              "examples": 72,
+              "usefulCopies": 46,
+              "flexibility": 151.45999999999998
+            },
+            {
+              "type": "C6",
+              "distance": 5,
+              "examples": 70,
+              "usefulCopies": 26,
+              "flexibility": 151.66
+            },
+            {
+              "type": "C9",
+              "distance": 5,
+              "examples": 70,
+              "usefulCopies": 26,
+              "flexibility": 131.78
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73704",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 2918.8907000000036,
+          "recommendation": "WW",
+          "scored": 40,
+          "reachable": 12066,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WW",
+              "distance": 2,
+              "examples": 3,
+              "usefulCopies": 16,
+              "flexibility": 141.76000000000002
+            },
+            {
+              "type": "B9",
+              "distance": 2,
+              "examples": 2,
+              "usefulCopies": 12,
+              "flexibility": 131.76000000000002
+            },
+            {
+              "type": "B6",
+              "distance": 2,
+              "examples": 1,
+              "usefulCopies": 8,
+              "flexibility": 131.65
+            },
+            {
+              "type": "D9",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.86
+            },
+            {
+              "type": "C6",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.83
+            },
+            {
+              "type": "D3",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.83
+            },
+            {
+              "type": "C4",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.65
+            },
+            {
+              "type": "D5",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.65
+            },
+            {
+              "type": "C5",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.60999999999999
+            },
+            {
+              "type": "D4",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.60999999999999
+            },
+            {
+              "type": "D7",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.60999999999999
+            },
+            {
+              "type": "D8",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.60999999999999
+            },
+            {
+              "type": "B1",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 18,
+              "flexibility": 121.93
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 7707.364100000006,
+          "recommendation": "WW",
+          "scored": 160,
+          "reachable": 12066,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WW",
+              "distance": 2,
+              "examples": 3,
+              "usefulCopies": 16,
+              "flexibility": 141.76000000000002
+            },
+            {
+              "type": "B9",
+              "distance": 2,
+              "examples": 2,
+              "usefulCopies": 12,
+              "flexibility": 131.76000000000002
+            },
+            {
+              "type": "B6",
+              "distance": 2,
+              "examples": 1,
+              "usefulCopies": 8,
+              "flexibility": 131.65
+            },
+            {
+              "type": "D3",
+              "distance": 3,
+              "examples": 10,
+              "usefulCopies": 31,
+              "flexibility": 141.83
+            },
+            {
+              "type": "D9",
+              "distance": 3,
+              "examples": 9,
+              "usefulCopies": 31,
+              "flexibility": 141.86
+            },
+            {
+              "type": "B1",
+              "distance": 3,
+              "examples": 8,
+              "usefulCopies": 32,
+              "flexibility": 121.93
+            },
+            {
+              "type": "C6",
+              "distance": 3,
+              "examples": 8,
+              "usefulCopies": 31,
+              "flexibility": 141.83
+            },
+            {
+              "type": "C4",
+              "distance": 3,
+              "examples": 6,
+              "usefulCopies": 23,
+              "flexibility": 141.65
+            },
+            {
+              "type": "D5",
+              "distance": 3,
+              "examples": 5,
+              "usefulCopies": 23,
+              "flexibility": 141.65
+            },
+            {
+              "type": "C5",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.60999999999999
+            },
+            {
+              "type": "D4",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.60999999999999
+            },
+            {
+              "type": "D7",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.60999999999999
+            },
+            {
+              "type": "D8",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 141.60999999999999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73741",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1258.7518000000127,
+          "recommendation": "WS",
+          "scored": 40,
+          "reachable": 691,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WS",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 62,
+              "flexibility": 161.73
+            },
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 62,
+              "flexibility": 161.73
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 12,
+              "usefulCopies": 48,
+              "flexibility": 171.67
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 51,
+              "flexibility": 171.67
+            },
+            {
+              "type": "C4",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 47,
+              "flexibility": 161.72
+            },
+            {
+              "type": "B2",
+              "distance": 5,
+              "examples": 27,
+              "usefulCopies": 74,
+              "flexibility": 161.70000000000002
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 26,
+              "usefulCopies": 74,
+              "flexibility": 161.70000000000002
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 25,
+              "usefulCopies": 74,
+              "flexibility": 161.70000000000002
+            },
+            {
+              "type": "B1",
+              "distance": 5,
+              "examples": 24,
+              "usefulCopies": 85,
+              "flexibility": 151.8
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 24,
+              "usefulCopies": 74,
+              "flexibility": 151.73
+            },
+            {
+              "type": "C1",
+              "distance": 5,
+              "examples": 16,
+              "usefulCopies": 68,
+              "flexibility": 151.73
+            },
+            {
+              "type": "D6",
+              "distance": 5,
+              "examples": 16,
+              "usefulCopies": 65,
+              "flexibility": 151.70000000000002
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 3115.838300000003,
+          "recommendation": "WS",
+          "scored": 160,
+          "reachable": 691,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WS",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 62,
+              "flexibility": 161.73
+            },
+            {
+              "type": "WN",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 62,
+              "flexibility": 161.73
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 14,
+              "usefulCopies": 51,
+              "flexibility": 171.67
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 14,
+              "usefulCopies": 48,
+              "flexibility": 171.67
+            },
+            {
+              "type": "C4",
+              "distance": 4,
+              "examples": 14,
+              "usefulCopies": 47,
+              "flexibility": 161.72
+            },
+            {
+              "type": "D9",
+              "distance": 5,
+              "examples": 82,
+              "usefulCopies": 82,
+              "flexibility": 151.73
+            },
+            {
+              "type": "C1",
+              "distance": 5,
+              "examples": 74,
+              "usefulCopies": 86,
+              "flexibility": 151.73
+            },
+            {
+              "type": "B2",
+              "distance": 5,
+              "examples": 71,
+              "usefulCopies": 86,
+              "flexibility": 161.70000000000002
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 68,
+              "usefulCopies": 82,
+              "flexibility": 161.70000000000002
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 51,
+              "usefulCopies": 86,
+              "flexibility": 161.70000000000002
+            },
+            {
+              "type": "B1",
+              "distance": 5,
+              "examples": 42,
+              "usefulCopies": 99,
+              "flexibility": 151.8
+            },
+            {
+              "type": "D6",
+              "distance": 5,
+              "examples": 19,
+              "usefulCopies": 65,
+              "flexibility": 151.70000000000002
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73778",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1845.8428999999887,
+          "recommendation": "WW",
+          "scored": 40,
+          "reachable": 2301,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WW",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 42,
+              "flexibility": 121.87000000000002
+            },
+            {
+              "type": "DW",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 42,
+              "flexibility": 121.87000000000002
+            },
+            {
+              "type": "C8",
+              "distance": 4,
+              "examples": 16,
+              "usefulCopies": 39,
+              "flexibility": 111.87000000000002
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 29,
+              "flexibility": 131.82000000000002
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 25,
+              "flexibility": 131.78
+            },
+            {
+              "type": "C5",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 25,
+              "flexibility": 111.78000000000002
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 22,
+              "flexibility": 131.78
+            },
+            {
+              "type": "B5",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 22,
+              "flexibility": 131.78
+            },
+            {
+              "type": "D3",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 21,
+              "flexibility": 131.71000000000004
+            },
+            {
+              "type": "D7",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 21,
+              "flexibility": 121.79000000000002
+            },
+            {
+              "type": "D6",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 19,
+              "flexibility": 121.79000000000002
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 16,
+              "flexibility": 131.63000000000002
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 4165.967199999999,
+          "recommendation": "WW",
+          "scored": 160,
+          "reachable": 2301,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "WW",
+              "distance": 4,
+              "examples": 39,
+              "usefulCopies": 51,
+              "flexibility": 121.87000000000002
+            },
+            {
+              "type": "DW",
+              "distance": 4,
+              "examples": 39,
+              "usefulCopies": 51,
+              "flexibility": 121.87000000000002
+            },
+            {
+              "type": "C8",
+              "distance": 4,
+              "examples": 30,
+              "usefulCopies": 51,
+              "flexibility": 111.87000000000002
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 9,
+              "usefulCopies": 31,
+              "flexibility": 131.78
+            },
+            {
+              "type": "B5",
+              "distance": 4,
+              "examples": 9,
+              "usefulCopies": 31,
+              "flexibility": 131.78
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 8,
+              "usefulCopies": 31,
+              "flexibility": 131.78
+            },
+            {
+              "type": "C5",
+              "distance": 4,
+              "examples": 8,
+              "usefulCopies": 31,
+              "flexibility": 111.78000000000002
+            },
+            {
+              "type": "D2",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 29,
+              "flexibility": 131.82000000000002
+            },
+            {
+              "type": "D6",
+              "distance": 4,
+              "examples": 6,
+              "usefulCopies": 21,
+              "flexibility": 121.79000000000002
+            },
+            {
+              "type": "D3",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 21,
+              "flexibility": 131.71000000000004
+            },
+            {
+              "type": "D7",
+              "distance": 4,
+              "examples": 4,
+              "usefulCopies": 21,
+              "flexibility": 121.79000000000002
+            },
+            {
+              "type": "D5",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 16,
+              "flexibility": 131.63000000000002
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73815",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1962.4921999999933,
+          "recommendation": "C1",
+          "scored": 40,
+          "reachable": 5779,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C1",
+              "distance": 4,
+              "examples": 17,
+              "usefulCopies": 40,
+              "flexibility": 161.51000000000002
+            },
+            {
+              "type": "D7",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 61,
+              "flexibility": 161.59
+            },
+            {
+              "type": "B2",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 45,
+              "flexibility": 141.79
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 36,
+              "flexibility": 161.51
+            },
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 14,
+              "usefulCopies": 65,
+              "flexibility": 151.81000000000003
+            },
+            {
+              "type": "B5",
+              "distance": 4,
+              "examples": 13,
+              "usefulCopies": 41,
+              "flexibility": 141.75000000000003
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 11,
+              "usefulCopies": 58,
+              "flexibility": 161.55
+            },
+            {
+              "type": "D6",
+              "distance": 4,
+              "examples": 8,
+              "usefulCopies": 41,
+              "flexibility": 151.61
+            },
+            {
+              "type": "D3",
+              "distance": 4,
+              "examples": 7,
+              "usefulCopies": 50,
+              "flexibility": 151.74
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 5,
+              "usefulCopies": 46,
+              "flexibility": 151.74
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 2,
+              "usefulCopies": 16,
+              "flexibility": 151.58
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 5743.612600000008,
+          "recommendation": "C1",
+          "scored": 160,
+          "reachable": 5779,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C1",
+              "distance": 4,
+              "examples": 75,
+              "usefulCopies": 46,
+              "flexibility": 161.51000000000002
+            },
+            {
+              "type": "B2",
+              "distance": 4,
+              "examples": 60,
+              "usefulCopies": 59,
+              "flexibility": 141.79
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 47,
+              "usefulCopies": 42,
+              "flexibility": 161.51
+            },
+            {
+              "type": "D3",
+              "distance": 4,
+              "examples": 45,
+              "usefulCopies": 56,
+              "flexibility": 151.74
+            },
+            {
+              "type": "C7",
+              "distance": 4,
+              "examples": 43,
+              "usefulCopies": 56,
+              "flexibility": 151.74
+            },
+            {
+              "type": "B5",
+              "distance": 4,
+              "examples": 38,
+              "usefulCopies": 55,
+              "flexibility": 141.75000000000003
+            },
+            {
+              "type": "D4",
+              "distance": 4,
+              "examples": 31,
+              "usefulCopies": 60,
+              "flexibility": 161.55
+            },
+            {
+              "type": "D7",
+              "distance": 4,
+              "examples": 27,
+              "usefulCopies": 67,
+              "flexibility": 161.59
+            },
+            {
+              "type": "B4",
+              "distance": 4,
+              "examples": 14,
+              "usefulCopies": 65,
+              "flexibility": 151.81000000000003
+            },
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 14,
+              "usefulCopies": 44,
+              "flexibility": 151.58
+            },
+            {
+              "type": "D6",
+              "distance": 4,
+              "examples": 8,
+              "usefulCopies": 41,
+              "flexibility": 151.61
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73852",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1382.9168999999965,
+          "recommendation": "C3",
+          "scored": 40,
+          "reachable": 1099,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 34,
+              "flexibility": 151.58
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 13,
+              "usefulCopies": 55,
+              "flexibility": 161.53
+            },
+            {
+              "type": "WS",
+              "distance": 4,
+              "examples": 13,
+              "usefulCopies": 55,
+              "flexibility": 151.56
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 13,
+              "usefulCopies": 31,
+              "flexibility": 141.59
+            },
+            {
+              "type": "C9",
+              "distance": 4,
+              "examples": 12,
+              "usefulCopies": 39,
+              "flexibility": 141.59
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D6",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 151.53
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 86,
+              "flexibility": 131.8
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 64,
+              "flexibility": 131.72000000000003
+            },
+            {
+              "type": "D4",
+              "distance": 5,
+              "examples": 18,
+              "usefulCopies": 77,
+              "flexibility": 131.8
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 3346.547399999996,
+          "recommendation": "C3",
+          "scored": 160,
+          "reachable": 1099,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C3",
+              "distance": 4,
+              "examples": 15,
+              "usefulCopies": 34,
+              "flexibility": 151.58
+            },
+            {
+              "type": "B3",
+              "distance": 4,
+              "examples": 13,
+              "usefulCopies": 55,
+              "flexibility": 161.53
+            },
+            {
+              "type": "WS",
+              "distance": 4,
+              "examples": 13,
+              "usefulCopies": 55,
+              "flexibility": 151.56
+            },
+            {
+              "type": "C6",
+              "distance": 4,
+              "examples": 13,
+              "usefulCopies": 31,
+              "flexibility": 141.59
+            },
+            {
+              "type": "C9",
+              "distance": 4,
+              "examples": 12,
+              "usefulCopies": 39,
+              "flexibility": 141.59
+            },
+            {
+              "type": "B7",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D6",
+              "distance": 4,
+              "examples": 1,
+              "usefulCopies": 16,
+              "flexibility": 151.53
+            },
+            {
+              "type": "D4",
+              "distance": 5,
+              "examples": 46,
+              "usefulCopies": 88,
+              "flexibility": 131.8
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 36,
+              "usefulCopies": 94,
+              "flexibility": 131.8
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 35,
+              "usefulCopies": 72,
+              "flexibility": 131.72000000000003
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "seed-73889",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 455.6728999999905,
+          "recommendation": "C6",
+          "scored": 21,
+          "reachable": 21,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "C6",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 151.65
+            },
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 151.65
+            },
+            {
+              "type": "B9",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 141.67999999999998
+            },
+            {
+              "type": "D4",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 141.65
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 111.86000000000001
+            },
+            {
+              "type": "DG",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.71
+            },
+            {
+              "type": "WN",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.71
+            },
+            {
+              "type": "WS",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.71
+            },
+            {
+              "type": "B2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.67999999999998
+            },
+            {
+              "type": "D3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.67999999999998
+            },
+            {
+              "type": "D6",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.67999999999998
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.71
+            },
+            {
+              "type": "D9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.71
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 485.2448999999906,
+          "recommendation": "C6",
+          "scored": 21,
+          "reachable": 21,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "C6",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 151.65
+            },
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 151.65
+            },
+            {
+              "type": "B9",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 141.67999999999998
+            },
+            {
+              "type": "D4",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 141.65
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 28,
+              "flexibility": 111.86000000000001
+            },
+            {
+              "type": "DG",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.71
+            },
+            {
+              "type": "WN",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.71
+            },
+            {
+              "type": "WS",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.71
+            },
+            {
+              "type": "B2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.67999999999998
+            },
+            {
+              "type": "D3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.67999999999998
+            },
+            {
+              "type": "D6",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 131.67999999999998
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.71
+            },
+            {
+              "type": "D9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.71
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "phase1-A",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 495.9631000000081,
+          "recommendation": "DR",
+          "scored": 40,
+          "reachable": 3878,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "DR",
+              "distance": 1,
+              "examples": 2,
+              "usefulCopies": 3,
+              "flexibility": 80.03
+            },
+            {
+              "type": "D5",
+              "distance": 2,
+              "examples": 6,
+              "usefulCopies": 18,
+              "flexibility": 70.18
+            },
+            {
+              "type": "D9",
+              "distance": 2,
+              "examples": 4,
+              "usefulCopies": 10,
+              "flexibility": 70.1
+            },
+            {
+              "type": "WN",
+              "distance": 2,
+              "examples": 4,
+              "usefulCopies": 5,
+              "flexibility": 70.05
+            },
+            {
+              "type": "D7",
+              "distance": 2,
+              "examples": 2,
+              "usefulCopies": 6,
+              "flexibility": 70.06
+            },
+            {
+              "type": "D8",
+              "distance": 2,
+              "examples": 2,
+              "usefulCopies": 6,
+              "flexibility": 70.06
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 1366.3896999999997,
+          "recommendation": "DR",
+          "scored": 160,
+          "reachable": 3878,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "DR",
+              "distance": 1,
+              "examples": 2,
+              "usefulCopies": 3,
+              "flexibility": 80.03
+            },
+            {
+              "type": "D5",
+              "distance": 2,
+              "examples": 6,
+              "usefulCopies": 18,
+              "flexibility": 70.18
+            },
+            {
+              "type": "D9",
+              "distance": 2,
+              "examples": 4,
+              "usefulCopies": 10,
+              "flexibility": 70.1
+            },
+            {
+              "type": "WN",
+              "distance": 2,
+              "examples": 4,
+              "usefulCopies": 5,
+              "flexibility": 70.05
+            },
+            {
+              "type": "D7",
+              "distance": 2,
+              "examples": 2,
+              "usefulCopies": 6,
+              "flexibility": 70.06
+            },
+            {
+              "type": "D8",
+              "distance": 2,
+              "examples": 2,
+              "usefulCopies": 6,
+              "flexibility": 70.06
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "phase1-B",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 45.835699999995995,
+          "recommendation": "D4",
+          "scored": 32,
+          "reachable": 32,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "D4",
+              "distance": 1,
+              "examples": 1,
+              "usefulCopies": 2,
+              "flexibility": 80.02
+            },
+            {
+              "type": "C6",
+              "distance": 2,
+              "examples": 25,
+              "usefulCopies": 92,
+              "flexibility": 70.4
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 40.968900000007125,
+          "recommendation": "D4",
+          "scored": 32,
+          "reachable": 32,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "D4",
+              "distance": 1,
+              "examples": 1,
+              "usefulCopies": 2,
+              "flexibility": 80.02
+            },
+            {
+              "type": "C6",
+              "distance": 2,
+              "examples": 25,
+              "usefulCopies": 92,
+              "flexibility": 70.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "phase1-C",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 290.3953000000038,
+          "recommendation": "C6",
+          "scored": 40,
+          "reachable": 1630,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C6",
+              "distance": 1,
+              "examples": 2,
+              "usefulCopies": 6,
+              "flexibility": 80.06
+            },
+            {
+              "type": "B3",
+              "distance": 1,
+              "examples": 1,
+              "usefulCopies": 1,
+              "flexibility": 80.01
+            },
+            {
+              "type": "B6",
+              "distance": 1,
+              "examples": 1,
+              "usefulCopies": 1,
+              "flexibility": 80.01
+            },
+            {
+              "type": "B4",
+              "distance": 2,
+              "examples": 5,
+              "usefulCopies": 14,
+              "flexibility": 70.14
+            },
+            {
+              "type": "B5",
+              "distance": 2,
+              "examples": 5,
+              "usefulCopies": 14,
+              "flexibility": 70.14
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 802.4940999999963,
+          "recommendation": "C6",
+          "scored": 160,
+          "reachable": 1630,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C6",
+              "distance": 1,
+              "examples": 2,
+              "usefulCopies": 6,
+              "flexibility": 80.06
+            },
+            {
+              "type": "B3",
+              "distance": 1,
+              "examples": 1,
+              "usefulCopies": 1,
+              "flexibility": 80.01
+            },
+            {
+              "type": "B6",
+              "distance": 1,
+              "examples": 1,
+              "usefulCopies": 1,
+              "flexibility": 80.01
+            },
+            {
+              "type": "B4",
+              "distance": 2,
+              "examples": 6,
+              "usefulCopies": 14,
+              "flexibility": 70.14
+            },
+            {
+              "type": "B5",
+              "distance": 2,
+              "examples": 6,
+              "usefulCopies": 14,
+              "flexibility": 70.14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "phase1-D",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 530.3009999999922,
+          "recommendation": "C9",
+          "scored": 40,
+          "reachable": 4405,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C9",
+              "distance": 2,
+              "examples": 1,
+              "usefulCopies": 5,
+              "flexibility": 80.02
+            },
+            {
+              "type": "C8",
+              "distance": 2,
+              "examples": 1,
+              "usefulCopies": 5,
+              "flexibility": 80.01
+            },
+            {
+              "type": "B5",
+              "distance": 3,
+              "examples": 3,
+              "usefulCopies": 17,
+              "flexibility": 70.1
+            },
+            {
+              "type": "B3",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 14,
+              "flexibility": 70.25
+            },
+            {
+              "type": "B7",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 13,
+              "flexibility": 70.1
+            },
+            {
+              "type": "B6",
+              "distance": 3,
+              "examples": 2,
+              "usefulCopies": 13,
+              "flexibility": 70.06
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 1321.2850000000035,
+          "recommendation": "C9",
+          "scored": 160,
+          "reachable": 4405,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "C9",
+              "distance": 2,
+              "examples": 1,
+              "usefulCopies": 5,
+              "flexibility": 80.02
+            },
+            {
+              "type": "C8",
+              "distance": 2,
+              "examples": 1,
+              "usefulCopies": 5,
+              "flexibility": 80.01
+            },
+            {
+              "type": "B3",
+              "distance": 3,
+              "examples": 8,
+              "usefulCopies": 38,
+              "flexibility": 70.25
+            },
+            {
+              "type": "B6",
+              "distance": 3,
+              "examples": 7,
+              "usefulCopies": 23,
+              "flexibility": 70.06
+            },
+            {
+              "type": "B5",
+              "distance": 3,
+              "examples": 6,
+              "usefulCopies": 23,
+              "flexibility": 70.1
+            },
+            {
+              "type": "B7",
+              "distance": 3,
+              "examples": 5,
+              "usefulCopies": 23,
+              "flexibility": 70.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "phase2-north-knitted",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 581.5681999999942,
+          "recommendation": "B6",
+          "scored": 21,
+          "reachable": 21,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 141.83999999999997
+            },
+            {
+              "type": "B9",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 131.83999999999997
+            },
+            {
+              "type": "C9",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 131.83999999999997
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 121.85000000000001
+            },
+            {
+              "type": "C3",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 121.85000000000001
+            },
+            {
+              "type": "C4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.98000000000002
+            },
+            {
+              "type": "D3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.98000000000002
+            },
+            {
+              "type": "D6",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.98000000000002
+            },
+            {
+              "type": "WS",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88000000000001
+            },
+            {
+              "type": "DG",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.87
+            },
+            {
+              "type": "DR",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.87
+            },
+            {
+              "type": "DW",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.87
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.98000000000002
+            },
+            {
+              "type": "D9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.98000000000002
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 571.5329999999958,
+          "recommendation": "B6",
+          "scored": 21,
+          "reachable": 21,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "B6",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 141.83999999999997
+            },
+            {
+              "type": "B9",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 131.83999999999997
+            },
+            {
+              "type": "C9",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 131.83999999999997
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 121.85000000000001
+            },
+            {
+              "type": "C3",
+              "distance": 5,
+              "examples": 21,
+              "usefulCopies": 27,
+              "flexibility": 121.85000000000001
+            },
+            {
+              "type": "C4",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.98000000000002
+            },
+            {
+              "type": "D3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.98000000000002
+            },
+            {
+              "type": "D6",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.98000000000002
+            },
+            {
+              "type": "WS",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.88000000000001
+            },
+            {
+              "type": "DG",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.87
+            },
+            {
+              "type": "DR",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.87
+            },
+            {
+              "type": "DW",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 121.87
+            },
+            {
+              "type": "C1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.98000000000002
+            },
+            {
+              "type": "D9",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.98000000000002
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "mixed-chows-replay",
+      "runs": [
+        {
+          "budget": 40,
+          "elapsedMs": 1224.1294000000053,
+          "recommendation": "B8",
+          "scored": 40,
+          "reachable": 186,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 38,
+              "flexibility": 121.87
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 38,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 23,
+              "usefulCopies": 38,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 20,
+              "usefulCopies": 36,
+              "flexibility": 111.89999999999999
+            },
+            {
+              "type": "C8",
+              "distance": 5,
+              "examples": 12,
+              "usefulCopies": 35,
+              "flexibility": 121.87
+            },
+            {
+              "type": "C5",
+              "distance": 5,
+              "examples": 8,
+              "usefulCopies": 32,
+              "flexibility": 121.87
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 3,
+              "usefulCopies": 26,
+              "flexibility": 121.87
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 3,
+              "usefulCopies": 19,
+              "flexibility": 121.87
+            },
+            {
+              "type": "D2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "D8",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "C3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.87
+            },
+            {
+              "type": "D1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 91.92000000000002
+            },
+            {
+              "type": "D7",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 91.92000000000002
+            }
+          ]
+        },
+        {
+          "budget": 160,
+          "elapsedMs": 3449.613999999987,
+          "recommendation": "DW",
+          "scored": 160,
+          "reachable": 186,
+          "partial": true,
+          "candidates": [
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 87,
+              "usefulCopies": 69,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 86,
+              "usefulCopies": 70,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 69,
+              "usefulCopies": 65,
+              "flexibility": 121.87
+            },
+            {
+              "type": "C8",
+              "distance": 5,
+              "examples": 69,
+              "usefulCopies": 65,
+              "flexibility": 121.87
+            },
+            {
+              "type": "C5",
+              "distance": 5,
+              "examples": 51,
+              "usefulCopies": 63,
+              "flexibility": 121.87
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 44,
+              "usefulCopies": 62,
+              "flexibility": 121.87
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 31,
+              "usefulCopies": 41,
+              "flexibility": 111.89999999999999
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 18,
+              "usefulCopies": 56,
+              "flexibility": 121.87
+            },
+            {
+              "type": "D2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "D8",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "C3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.87
+            },
+            {
+              "type": "D1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 91.92000000000002
+            },
+            {
+              "type": "D7",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 91.92000000000002
+            }
+          ]
+        },
+        {
+          "budget": "all",
+          "elapsedMs": 3679.7934000000096,
+          "recommendation": "DR",
+          "scored": 186,
+          "reachable": 186,
+          "partial": false,
+          "candidates": [
+            {
+              "type": "DR",
+              "distance": 5,
+              "examples": 89,
+              "usefulCopies": 70,
+              "flexibility": 111.93000000000002
+            },
+            {
+              "type": "DW",
+              "distance": 5,
+              "examples": 89,
+              "usefulCopies": 69,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "B8",
+              "distance": 5,
+              "examples": 74,
+              "usefulCopies": 65,
+              "flexibility": 121.87
+            },
+            {
+              "type": "C8",
+              "distance": 5,
+              "examples": 74,
+              "usefulCopies": 65,
+              "flexibility": 121.87
+            },
+            {
+              "type": "C5",
+              "distance": 5,
+              "examples": 56,
+              "usefulCopies": 63,
+              "flexibility": 121.87
+            },
+            {
+              "type": "B5",
+              "distance": 5,
+              "examples": 44,
+              "usefulCopies": 62,
+              "flexibility": 121.87
+            },
+            {
+              "type": "B4",
+              "distance": 5,
+              "examples": 36,
+              "usefulCopies": 44,
+              "flexibility": 111.89999999999999
+            },
+            {
+              "type": "C2",
+              "distance": 5,
+              "examples": 18,
+              "usefulCopies": 56,
+              "flexibility": 121.87
+            },
+            {
+              "type": "D2",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "D8",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.92000000000002
+            },
+            {
+              "type": "C3",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 111.87
+            },
+            {
+              "type": "D1",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 91.92000000000002
+            },
+            {
+              "type": "D7",
+              "distance": null,
+              "examples": 0,
+              "usefulCopies": 0,
+              "flexibility": 91.92000000000002
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

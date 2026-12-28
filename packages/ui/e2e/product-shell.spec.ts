@@ -15,7 +15,16 @@ test('a fresh hand opens directly on the completed post-deal board and restores 
   const beginnerGuide = page.getByRole('dialog', { name: 'Beginner Mahjong Guide' })
   await expect(beginnerGuide.getByRole('heading', { name: 'The Goal of Mahjong' })).toBeVisible()
   await beginnerGuide.getByRole('button', { name: 'Next' }).click()
-  await expect(beginnerGuide.getByRole('heading', { name: 'Tiles and Groups' })).toBeVisible()
+  await expect(beginnerGuide.getByRole('heading', { name: 'Meet the Tiles' })).toBeVisible()
+  await expect(beginnerGuide.getByText('Step 2 of 9')).toBeVisible()
+  await expect(beginnerGuide.getByRole('heading', { name: 'Honour Tiles', exact: true })).toBeVisible()
+  await expect(beginnerGuide.getByLabel('Chow: 3 4 5 Bamboo')).toHaveCount(0)
+  await beginnerGuide.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(beginnerGuide.getByRole('heading', { name: 'Build Sets and a Pair' })).toBeVisible()
+  await expect(beginnerGuide.getByText('Step 3 of 9')).toBeVisible()
+  await expect(beginnerGuide.getByLabel('Kong of 8 Characters')).toBeVisible()
+  await beginnerGuide.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(beginnerGuide.getByRole('heading', { name: 'Meet the Tiles' })).toBeVisible()
   const guideBox = (await beginnerGuide.boundingBox())!
   const guideViewport = page.viewportSize()!
   expect(guideBox.x).toBeGreaterThanOrEqual(0)
@@ -105,14 +114,24 @@ test('guest can start Learning Mode, reload and resume the same game', async ({ 
 
   // Sample through the following bot flow: authoritative occupancy can only
   // decrease, and a completed/cancelled draw must leave no proxy behind.
+  // A bot can offer a tile the human may claim. Passing that prompt lets the
+  // turn continue before we assert that the next wall draw has happened.
+  const passClaimIfOffered = async () => {
+    const claim = page.getByRole('dialog', { name: 'Claim this discard' })
+    if (await claim.isVisible()) await claim.getByRole('button', { name: 'Pass' }).click()
+  }
   let previousWallCount = wallBeforeTurn
   for (let sample = 0; sample < 20; sample++) {
+    await passClaimIfOffered()
     const currentWallCount = Number(await page.getByTestId('wall-count').textContent())
     expect(currentWallCount).toBeLessThanOrEqual(previousWallCount)
     previousWallCount = currentWallCount
     await page.waitForTimeout(100)
   }
-  await expect.poll(async () => Number(await page.getByTestId('wall-count').textContent()), { timeout: 15_000 })
+  await expect.poll(async () => {
+    await passClaimIfOffered()
+    return Number(await page.getByTestId('wall-count').textContent())
+  }, { timeout: 15_000 })
     .toBeLessThan(wallBeforeTurn)
   await expect(page.locator('[data-wall-draw-overlay]')).toHaveCount(0, { timeout: 5_000 })
   await expect.poll(async () => {
@@ -128,6 +147,9 @@ test('guest can start Learning Mode, reload and resume the same game', async ({ 
   await expect(page.getByRole('heading', { name: 'Learn Mahjong by actually playing it' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('link', { name: 'Resume Game' }).first()).toBeVisible()
   await expect(page.getByRole('link', { name: 'Start Playing Free' })).toHaveCount(0)
+  // A bot may have claimed the first discard. Compare the resumed river with
+  // the actual autosave, rather than assuming that tile is still in the river.
+  const savedDiscardCount = await page.evaluate(() => JSON.parse(localStorage.getItem('mcr-mahjong:active-game:v1')!).game.gameState.players[0].discards.length as number)
 
   await page.getByRole('button', { name: 'Start New Game' }).click()
   const newGameDialog = page.getByRole('dialog', { name: 'Start a new game?' })
@@ -136,10 +158,10 @@ test('guest can start Learning Mode, reload and resume the same game', async ({ 
   await expect(page.getByRole('link', { name: 'Resume Game' }).first()).toBeVisible()
 
   await page.getByRole('link', { name: 'Resume Game' }).first().click()
-  await expect(page.getByRole('list', { name: 'You discards' }).getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByRole('list', { name: 'You discards' }).getByRole('listitem')).toHaveCount(savedDiscardCount)
   await page.reload()
   await expect(page.getByTestId('game-stage')).toBeVisible()
-  await expect(page.getByRole('list', { name: 'You discards' }).getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByRole('list', { name: 'You discards' }).getByRole('listitem')).toHaveCount(savedDiscardCount)
 })
 
 test('guest can select Practice Mahjong on the existing board', async ({ page }) => {
@@ -158,7 +180,7 @@ test('guest can select Practice Mahjong on the existing board', async ({ page })
   await expect(practiceHelp.getByRole('button', { name: 'MCR Scoring Basics' })).toHaveCount(0)
   await practiceHelp.getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Hint' }).click()
-  await expect(page.getByRole('tab', { name: 'Scoring Opportunities' })).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: 'Scoring' })).toHaveCount(0)
 })
 
 test('Full MCR Help teaches scoring in a compact five-page guide', async ({ page }) => {
@@ -177,7 +199,7 @@ test('Full MCR Help teaches scoring in a compact five-page guide', async ({ page
   const guide = page.getByRole('dialog', { name: 'MCR Scoring Basics' })
   const expectedPages = [
     'Getting to 8 Points',
-    'Patterns That Get You to 8',
+    'Examples of Patterns That Can Get You to 8',
     'Get Close With 6 Points',
     'Add Smaller Points',
     'What Should I Aim For?',
@@ -319,13 +341,14 @@ test('independent play removes strategic assistance but keeps the scoring refere
 test('landing and account forms remain usable at configured iPad viewport', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Start Playing Free' }).first()).toBeVisible()
   const benefits = page.locator('section[aria-labelledby="benefits-heading"]')
-  await expect(benefits.getByRole('heading', { name: 'Practice without scoring' })).toBeVisible()
-  await expect(benefits.getByRole('heading', { name: 'Play with a strategy coach' })).toBeVisible()
+  await expect(benefits.getByRole('heading', { name: 'Learn by playing' })).toBeVisible()
+  await expect(benefits.getByRole('heading', { name: 'Understand why' })).toBeVisible()
+  await expect(benefits.getByRole('heading', { name: 'Get help when you want it' })).toBeVisible()
   const how = page.locator('section[aria-labelledby="how-heading"]')
   expect(await how.getByRole('listitem').locator('h3').allTextContents()).toEqual([
     'Learn the basics',
-    'Practice a real hand',
-    'Learn how scoring works',
+    'Practice without scoring',
+    'Learn MCR scoring',
     'Play full MCR',
   ])
   await page.getByRole('link', { name: 'Create Account' }).first().click()
