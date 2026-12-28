@@ -64,8 +64,8 @@
     align-items: flex-start !important;
     justify-content: space-between !important;
     gap: 4mm !important;
-    margin-bottom: 1.3mm !important;
-    padding-bottom: 1mm !important;
+    margin-bottom: 0.5mm !important;
+    padding-bottom: 0.5mm !important;
     border-bottom: 0.6mm solid #064e3b !important;
   }
 
@@ -121,7 +121,9 @@
     grid-template-columns: minmax(0, 1fr) !important;
     align-items: start !important;
     align-content: start !important;
-    gap: 0.6mm !important;
+    gap: 0.3mm !important;
+    /* Do not silently squeeze the grid behind its footer on wider fonts. */
+    flex-shrink: 0 !important;
     min-height: 0 !important;
   }
 
@@ -129,7 +131,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     grid-auto-flow: row !important;
     align-items: stretch !important;
-    gap: 0.35mm !important;
+    gap: 0.25mm !important;
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -138,6 +140,7 @@
   [data-print-points='24'] .cheat-sheet-fan-grid,
   [data-print-points='16'] .cheat-sheet-fan-grid,
   [data-print-points='12'] .cheat-sheet-fan-grid,
+  [data-print-points='8'] .cheat-sheet-fan-grid,
   [data-print-points='6'] .cheat-sheet-fan-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
@@ -149,8 +152,8 @@
   }
 
   .cheat-sheet-point-group h3 {
-    margin: 0 0 0.35mm !important;
-    padding: 0.25mm 1.3mm !important;
+    margin: 0 0 0.1mm !important;
+    padding: 0.1mm 1.3mm !important;
     border: 0 !important;
     border-radius: 1.2mm !important;
     background: #065f46 !important;

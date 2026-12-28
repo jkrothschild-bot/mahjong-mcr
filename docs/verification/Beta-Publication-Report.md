@@ -61,6 +61,15 @@ sizes retained. The existing strict overflow/footer/legibility assertions
 remain, and an additional fallback-font check strengthens the same test.
 This release fix changes printing only; no hint/scoring logic was modified.
 
+The next remote run passed page-size checks but exposed footer overlap that
+Windows Arial did not reproduce. An isolated Liberation Sans font probe
+reproduced the Linux overlap in both browsers. The final correction gives
+8-point cards three wider columns, tightens print-only heading/grid gaps,
+and prevents the grid from flex-shrinking behind its footer. In the Linux-font
+probe, pages2/3 now leave about36/14px before the footer. All original
+containment protections remain; failures now report the offending geometry.
+No diagnostic fonts or downloaded packages are included in the release.
+
 ## Publication verification
 
 The release reran:

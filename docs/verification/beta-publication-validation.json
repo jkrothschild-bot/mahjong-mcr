@@ -215,6 +215,10 @@
     "initialRemoteCiRun": 52220843362,
     "initialRemoteFailures": "Three Linux browser-project print overflow checks, 3..14px beyond A4 height; engine/UI tests passed.",
     "correction": "Print spacing only; retain type/tile sizes, three pages and all81 fans. Preserve default-font assertions and add wider fallback-font fit/containment checks.",
+    "followupRemoteCiRun": 52222649819,
+    "followupFinding": "Page overflow fixed, but Linux fonts still overlap the footer. Reproduced in isolated Liberation Sans probes in Chromium and WebKit.",
+    "finalCorrection": "Use three columns for 8-point cards, tighter print heading/grid spacing, and disable print grid flex shrinking. Preserve containment assertions and report offending geometry.",
+    "linuxFontFooterGapsPx": { "chromium": [198.92, 35.88, 14.25], "webkit": [199.33, 36.38, 14.83] },
     "fullLocalRerun": {
       "enginePassed": 731,
       "uiPassed": 631,

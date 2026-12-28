@@ -282,14 +282,16 @@ test('Full MCR Help teaches scoring in a compact five-page guide', async ({ page
     expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.clientHeight)
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
   }
-  expect(await printPages.evaluateAll((pages) => pages.every((sheetPage) => {
+  const printContainment = await printPages.evaluateAll((pages) => pages.flatMap((sheetPage) => {
     const pageRect = sheetPage.getBoundingClientRect()
     const footerTop = sheetPage.querySelector('footer')!.getBoundingClientRect().top
-    return [...sheetPage.querySelectorAll('.cheat-sheet-print-header, .cheat-sheet-print-intro, .cheat-sheet-point-group, .cheat-sheet-fan-row')].every((element) => {
+    return [...sheetPage.querySelectorAll('.cheat-sheet-print-header, .cheat-sheet-print-intro, .cheat-sheet-point-group, .cheat-sheet-fan-row')].flatMap((element) => {
       const rect = element.getBoundingClientRect()
-      return rect.left >= pageRect.left - 0.5 && rect.right <= pageRect.right + 0.5 && rect.top >= pageRect.top - 0.5 && rect.bottom <= footerTop + 0.5
+      const fits = rect.left >= pageRect.left - 0.5 && rect.right <= pageRect.right + 0.5 && rect.top >= pageRect.top - 0.5 && rect.bottom <= footerTop + 0.5
+      return fits ? [] : [{ page: sheetPage.getAttribute('data-page'), fan: element.getAttribute('data-print-fan-id'), text: element.textContent?.slice(0, 60), rect: rect.toJSON(), pageRect: pageRect.toJSON(), footerTop }]
     })
-  }))).toBe(true)
+  }))
+  expect(printContainment, 'Every printed group/card must fit above its footer').toEqual([])
   const printType = await printPages.first().evaluate((sheetPage) => {
     const view = sheetPage.ownerDocument.defaultView!
     return {
