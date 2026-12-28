@@ -48,12 +48,38 @@ that look for `AGENTS.md` find them too.
   scoring go to `docs/rules/decisions.md` § Open follow-up work; UI and layout to
   `OPEN-WORK.md` §A. Saying it in chat does not count.
 
-## Before every commit
+## Risk-based local testing
 
-- Run typecheck **and** the full test suite. Never commit red.
+Choose local checks by the highest-risk area touched. Do not run the root-level
+full suite by default for every change, and do not skip a relevant test to save
+time. GitHub CI still runs the full regression suite for each main push and pull
+request; wait for required CI checks before considering a change release-ready.
+
+- **Low risk:** wording, labels, help text, tooltips, colours, and CSS. Run the
+  relevant component tests and visual checks. Typecheck the affected workspace
+  where appropriate. Presentation-only changes do not need engine tests.
+- **Medium risk:** UI behaviour, navigation, responsiveness, game controls, and
+  presentation of hint results. Run affected UI unit tests and relevant browser
+  tests, plus the affected workspace typecheck. Expand coverage when dependencies
+  or shared components make it relevant.
+- **High risk:** scoring, hint ranking, tile availability, winning-hand
+  validation, game rules, persistence, authentication, and shared architecture.
+  Run comprehensive relevant regression tests and the full local suite where the
+  affected dependencies warrant it. Scoring changes still require all validation
+  specified in `CLAUDE.md`.
+- If a change crosses categories, use the highest applicable category. Inspect
+  concise summaries first; open detailed logs when a check fails. Avoid rerunning
+  successful checks whose inputs were not affected.
+
+Before committing, review the complete diff and ensure no relevant check is red.
 - Every scoring bug found becomes a permanent test fixture *before* it is fixed.
 - Record any rulebook-ambiguity ruling in `docs/rules/decisions.md`.
 - Keep `git status` clean of noise — it is part of the stop-condition report.
+
+GitHub CI owns the full automated regression run. Do not duplicate it locally
+for low- or medium-risk work unless the relevant tests or dependencies warrant
+that coverage. Pages deployment must follow a successful CI run for the same
+commit.
 
 ## When this file and the code disagree
 

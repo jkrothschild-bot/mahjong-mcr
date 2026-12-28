@@ -95,7 +95,24 @@ from that intent.
   forever: PyMahjongGB's own house-rule extensions, and one still-
   provisional rulebook ambiguity, #11). Stage 2 (CI integration, gating
   every push) is separate follow-up work, not started.
-- Run typecheck + full test suite before every commit. Never commit red.
+- Local testing is risk-based; the highest-risk touched area sets the required
+  coverage. For low-risk wording, labels, help text, tooltips, colours, and CSS,
+  run relevant component tests and visual checks, plus the affected workspace
+  typecheck where appropriate. Presentation-only changes do not need engine
+  tests. For medium-risk UI behaviour, navigation, responsiveness, controls, and
+  hint-result presentation, run affected UI unit tests and relevant browser
+  tests, plus the affected workspace typecheck. Expand only when dependencies or
+  shared components warrant it. For high-risk scoring, hint ranking, tile
+  availability, winning-hand validation, game rules, persistence, authentication,
+  and shared architecture, run comprehensive relevant regression tests and the
+  full local suite where warranted. Scoring changes also require the validation
+  above. Cross-category changes use the highest applicable risk. Never skip a
+  relevant test to save time. Review concise summaries first, inspect detailed
+  logs on failure, and avoid rerunning successful unaffected checks. GitHub CI
+  retains the full regression suite for every main push and pull request; do not
+  duplicate that full run locally for low- or medium-risk changes without a
+  dependency-based reason. Pages deployment must follow successful CI for the
+  same commit.
 - Every scoring bug found becomes a permanent test fixture before it is fixed.
 - Record any rulebook-ambiguity ruling in docs/rules/decisions.md.
 - **Nothing is deferred until it is written down outside this session.** Any
