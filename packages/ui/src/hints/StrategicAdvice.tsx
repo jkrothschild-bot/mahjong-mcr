@@ -71,6 +71,8 @@ export function StrategicBestMove({ analysis, hand, state, forSeat, unseenCounts
       {plans.every(plan => plan.methodSupport === plans[0]!.methodSupport) && plans[0]!.methodSupport !== 'bothMethods' && <p className="text-neutral-300">{plans[0]!.methodSupport === 'selfDrawOnly' ? 'The shown combination uses self-draw.' : plans[0]!.methodSupport === 'discardOnly' ? 'The shown combination uses a discard win.' : 'The qualifying win method depends on the final tile; see Scoring.'}</p>}
     </section>}
     {honour && <p className="text-sm text-neutral-300" data-testid="honour-pung-potential">{honour}</p>}
+    {analysis.tieBreakExplanation && <p className="text-sm text-neutral-300">{analysis.tieBreakExplanation}</p>}
+    {unseenCounts?.[selected.tileType] === 0 && /^[CDB][1-9]$/.test(selected.tileType) && <p className="text-sm text-neutral-300">No unseen copies of {tileDisplayName(selected.tileType)} remain. You cannot collect another copy for a pair or pung; its use in chows, existing groups and special structures is assessed separately.</p>}
     {nextTiles.length > 0 && <p className="text-sm text-neutral-200">Look for {nextTiles.map(tile => tileDisplayName(tile.type)).join(' or ')}{plans.length > 1 && useful.length > 0 ? ' — useful to both checked plans' : ' to develop the plan'}. Reassess after the next draw.</p>}
     {comparison && <details className="rounded-md border border-neutral-700 px-3 py-1 text-sm">
       <summary className="min-h-11 cursor-pointer py-3 font-medium text-indigo-200">Why keep {tileDisplayName(comparison.other.tileType)}?</summary>

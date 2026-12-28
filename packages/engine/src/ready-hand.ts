@@ -1,4 +1,5 @@
 import type { GameState } from './game-state.js'
+import { availabilityPreference } from './strategy/availability-tie.js'
 import type { Seat } from './meld.js'
 import { legalMoves } from './moves.js'
 import { computePlayerVisibleTiles, type PlayerVisibleTiles } from './player-visible.js'
@@ -93,7 +94,8 @@ export function analyzeReadyHand(state: GameState, forSeat: Seat): ReadyHandAnal
   // Every legal discard is examined before any three-shape structural tie
   // breaker. Keep both self-draw-only and discard-only alternatives.
   const qualifying = result.discards.filter(d => d.summary.qualifyingCopies > 0)
-  qualifying.sort((a, b) => b.summary.qualifyingCopies - a.summary.qualifyingCopies || b.summary.discardQualifyingCopies - a.summary.discardQualifyingCopies || b.summary.selfDrawQualifyingCopies - a.summary.selfDrawQualifyingCopies || a.tileType.localeCompare(b.tileType))
+  const safety = new Map(qualifying.map(item => [item.tile, availabilityPreference(state, forSeat, item.tileType, 0, 0, true).safety]))
+  qualifying.sort((a, b) => b.summary.qualifyingCopies - a.summary.qualifyingCopies || b.summary.discardQualifyingCopies - a.summary.discardQualifyingCopies || b.summary.selfDrawQualifyingCopies - a.summary.selfDrawQualifyingCopies || safety.get(a.tile)! - safety.get(b.tile)! || a.tileType.localeCompare(b.tileType))
   result.recommendedDiscard = qualifying[0]?.tile
   return result
 }

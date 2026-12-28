@@ -12,6 +12,21 @@ function pairedFinish(publicExtra = ''): ScoringCoachFixture {
 }
 
 describe('ready-hand discard comparisons', () => {
+  it('uses visible suit pressure to break equal wait totals without promising safety', () => {
+    const state = buildScoringCoachState(pairedFinish('C1 C2 C3 C7 C8 C9'))
+    const opponent = state.players[1]
+    const publicTiles = opponent.discards
+    opponent.discards = []
+    opponent.hand.melds = [publicTiles.slice(0, 3), publicTiles.slice(3)].map((tiles, index) => ({
+      id: `safety-${index}`, kind: 'chow', exposure: 'exposed', ownerSeat: 1, tiles,
+    }))
+    const analysis = analyzeReadyHand(state, 0)
+    expect(typeIdOfInstance(analysis.recommendedDiscard!)).toBe('D6')
+    expect(analysis.discards[0]!.summary).toEqual(analysis.discards[1]!.summary)
+    render(<ReadyHandAdvice analysis={analysis} state={state} forSeat={0} />)
+    expect(screen.getByTestId('ready-hand-advice')).toHaveTextContent('visible-table safety evidence favours this discard')
+    expect(screen.getByTestId('ready-hand-advice')).toHaveTextContent('not a guarantee against an opponent winning')
+  })
   it('identifies a suited exact tie by wait counts and explains each retained tile and live finish', () => {
     const state = buildScoringCoachState(pairedFinish())
     const analysis = analyzeReadyHand(state, 0)

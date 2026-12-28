@@ -1,4 +1,5 @@
 import type { GameState } from './game-state.js'
+import { availabilityPreference, compareAvailabilityPreference } from './strategy/availability-tie.js'
 import { computeBestMoveHint } from './hints.js'
 import type { Meld, Seat } from './meld.js'
 import { computePlayerVisibleTiles } from './player-visible.js'
@@ -113,6 +114,7 @@ export interface PreTenpaiAnalysis {
     perDiscard: { tileType: TileTypeId; reachableTargets: number; scoredTargets: number; qualifyingTargets: number; unscoredTargets: number }[]
   }
   discardExamples?: { tileType: TileTypeId; examples: StrategicScoredExample[] }[]
+  tieBreakExplanation?: string
 }
 
 function distanceAfterDiscard(target: Target, held: TileCounts, discarded: TileTypeId): number {
@@ -436,19 +438,45 @@ export function analyzePreTenpai(state: GameState, forSeat: Seat, options: PreTe
     })
   }
   const prior = computeBestMoveHint(hand, { prevailingWind: state.prevailingWind, seatWind: player.seatWind })?.recommendedDiscard
+  const retained = new Set<TileTypeId>()
+  const nearestChecked = Math.min(...[...evaluated.values()].map(item => item.nearestQualifyingDistance ?? Infinity))
+  for (const examples of examplesByDiscard.values()) {
+    for (const example of examples.filter(example => example.distance === nearestChecked && example.scenarios.some(scenario => scenario.basicPoints >= 8)))
+      for (const tile of example.retainedTiles) retained.add(tile.type)
+  }
+  const preferences = new Map([...evaluated.values()].map(item => [item.tile, availabilityPreference(state, forSeat, item.tileType, get(held, item.tileType), visible.unseenCounts[item.tileType] ?? 0, retained.has(item.tileType))]))
   const discards = [...evaluated.values()].sort((a, b) => compareStrategicDiscards(a, b) ||
     (a.tile === prior ? -1 : b.tile === prior ? 1 : a.tileType.localeCompare(b.tileType)))
+  // Reorder only equal strategic/method groups in their existing slots.
+  // A pairwise conditional comparator could otherwise create sorting cycles.
+  const processed = new Set<number>()
+  for (let index = 0; index < discards.length; index++) {
+    if (processed.has(index)) continue
+    const first = discards[index]!
+    if (first.nearestQualifyingDistance === null) continue
+    const slots = discards.flatMap((item, slot) => !processed.has(slot) && compareStrategicDiscards(first, item) === 0 && first.methodSupport === item.methodSupport ? [slot] : [])
+    const group = slots.map(slot => discards[slot]!).sort((a, b) => compareAvailabilityPreference(preferences.get(a.tile)!, preferences.get(b.tile)!))
+    slots.forEach((slot, offset) => { discards[slot] = group[offset]!; processed.add(slot) })
+  }
   const selected = discards[0]
   const scoredExamples = selected ? examplesByDiscard.get(selected.tileType)! : []
   const plans = selected ? plansByDiscard.get(selected.tileType)! : []
   const unknownCloser = partial && !!selected && work.some(item => !scored.has(item.key) &&
     [...item.distances.values()].some(distance => distance < (selected.nearestQualifyingDistance ?? Infinity)))
   const comparison = classifyStrategicDiscards(selected, discards, { partial, unknownCloser })
+  const preferredOver = selected && discards.find(other => other.tile !== selected.tile && compareStrategicDiscards(selected, other) === 0 && selected.methodSupport === other.methodSupport && compareAvailabilityPreference(preferences.get(selected.tile)!, preferences.get(other.tile)!) < 0)
+  const preference = selected && preferences.get(selected.tile)!
+  const tieBreakExplanation = preferredOver && preference ? preference.isolatedHonour && preference.dead
+    ? 'Among the checked strategic ties, release this isolated honour: no unseen copies remain to make a pair or pung, and no nearest checked scoring finish retains it.'
+    : preference.potentialPungPoints < preferences.get(preferredOver.tile)!.potentialPungPoints
+      ? 'Among the checked strategic ties, this preserves an honour whose available copies can still develop into a scoring pung. Whole-hand exclusions still apply.'
+      : 'Among the checked strategic ties, visible-table safety evidence favours this discard. This is a defensive heuristic, not a guarantee against an opponent winning.' : undefined
   return {
     recommendedDiscard: selected?.tile, discards, searchDepth,
     scoredTargets: scored.size, generatedTargets: generated.targets.length, reachableTargets: work.length,
     scoreBudgetReached: work.length > scored.size, assumptions: ASSUMPTIONS,
     scoredExamples, generationBounded: generated.bounded, plans, comparison,
+    ...(tieBreakExplanation ? { tieBreakExplanation } : {}),
     diagnostics: { scoringComplete: scored.size === work.length, generationComplete: !generated.bounded, budgetLimit: limit, refinementUsed, scenarioWork: scoringUnits,
       scoredScenarioWork: [...scored.keys()].reduce((sum, key) => sum + workUnits.get(key)!, 0),
       perDiscard: discardTypes.map(tileType => {

@@ -1,4 +1,4 @@
-import { groupConcealedByType, typeIdOfInstance, type GameState, type ReadyHandAnalysis, type Seat, type TenpaiCompletion } from '@mahjong-mcr/engine'
+import { assessTileSafety, groupConcealedByType, typeIdOfInstance, type GameState, type ReadyHandAnalysis, type Seat, type TenpaiCompletion } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
 import { CompletionTable } from '../hand/CompletionTable.js'
 
@@ -58,6 +58,8 @@ export function ReadyHandAdvice({ analysis, state, forSeat, onFanClick, fallback
     discard.summary.selfDrawQualifyingCopies <= selected.summary.selfDrawQualifyingCopies &&
     (discard.summary.discardQualifyingCopies < selected.summary.discardQualifyingCopies ||
       discard.summary.selfDrawQualifyingCopies < selected.summary.selfDrawQualifyingCopies))
+  const safetyRank = { low: 0, medium: 1, high: 2 }
+  const saferTie = selected && equalAlternatives.some(other => safetyRank[assessTileSafety(state, forSeat, selected.tileType).level] < safetyRank[assessTileSafety(state, forSeat, other.tileType).level])
   const tradeoffs = alternativeRoutes.filter(discard => selected && (
     discard.summary.selfDrawQualifyingCopies > selected.summary.selfDrawQualifyingCopies ||
     discard.summary.discardQualifyingCopies > selected.summary.discardQualifyingCopies
@@ -66,6 +68,7 @@ export function ReadyHandAdvice({ analysis, state, forSeat, onFanClick, fallback
     <div>
       <h4 className="font-semibold text-neutral-100">{discardName ? `Discard ${discardName}.` : 'Current hand — waiting tiles'}</h4>
       {equalAlternatives.length > 0 && <p data-testid="ready-equal-alternatives" className="text-neutral-200">{equalAlternatives.map(discard => tileDisplayName(discard.tileType)).join(', ')} {equalAlternatives.length === 1 ? 'is an equally effective alternative' : 'are equally effective alternatives'} by the checked wait counts. These choices have the same number of qualifying unseen copies, with matching counts for discard wins and self-draws.</p>}
+      {saferTie && <p className="text-neutral-300">Among these equal wait counts, visible-table safety evidence favours this discard. This is a defensive heuristic, not a guarantee against an opponent winning.</p>}
       {!analysis.recommendedDiscard && selected && <p className="text-xs text-neutral-400">Structural fallback: no immediate finish qualifies in the ordinary scenarios checked.</p>}
       {analysis.recommendedDiscard && selected && <p className="text-neutral-200">This keeps {selected.summary.qualifyingCopies} unseen cop{selected.summary.qualifyingCopies === 1 ? 'y' : 'ies'} that qualify under at least one ordinary win method.</p>}
       {pairs.length > 0 && <p className="text-neutral-200">Keep {pairs.length === 2 ? 'both pairs' : pairs.length === 1 ? 'your pair' : 'these pairs'}: {pairs.join(', ')}.</p>}
