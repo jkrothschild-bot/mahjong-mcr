@@ -88,14 +88,39 @@ describe('App', () => {
     expect(screen.getByText(/make four groups and a pair/i)).toBeInTheDocument()
   })
 
-  it('keeps Sort and the first-discard instructions in Practice without strategic assistance', () => {
+  it('keeps Sort and the controls tip in Practice without strategic assistance', () => {
     render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'none' }} />)
 
     expect(screen.getByRole('button', { name: 'Sort hand' })).toBeInTheDocument()
     const instructions = screen.getByTestId('discard-hint')
-    expect(instructions).toHaveTextContent(/Double-click a tile, or drag it to the discard area/i)
-    expect(instructions).toHaveTextContent(/Drag tiles left or right within your hand/i)
+    expect(instructions).toHaveTextContent('Discard: drag to table, or double-click')
+    expect(instructions).toHaveTextContent('Arrange: drag along hand, or use Sort')
     expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
+  })
+
+  it('shows the controls tip in Full MCR Without Help', () => {
+    render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'mcr', mode: 'solo', assistance: 'none' }} />)
+    expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('discard-hint')).toBeInTheDocument()
+  })
+
+  it('hides and shows the controls tip on request, remembers it, and never touches a tile', () => {
+    window.localStorage.removeItem('mcr-mahjong:settings:v1')
+    const first = render(<App matchSeed={42} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Hide tip' }))
+    expect(screen.queryByTestId('discard-hint')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('tile-inspector')).not.toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'You discards' }).querySelectorAll('[role="listitem"]')).toHaveLength(0)
+    first.unmount()
+
+    const second = render(<App matchSeed={42} />)
+    expect(screen.queryByTestId('discard-hint')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show tip' }))
+    expect(screen.getByTestId('discard-hint')).toBeInTheDocument()
+    second.unmount()
+
+    render(<App matchSeed={42} />)
+    expect(screen.getByTestId('discard-hint')).toBeInTheDocument()
   })
 
   it('hides MCR Scoring Basics from Practice Help', () => {
@@ -409,7 +434,7 @@ describe('App', () => {
     const [firstTile] = hand.querySelectorAll('[role="listitem"]')
     fireEvent.doubleClick(firstTile!)
     expect(screen.getByRole('list', { name: 'You discards' }).querySelectorAll('[role="listitem"]')).toHaveLength(1)
-    expect(screen.queryByTestId('discard-hint')).not.toBeInTheDocument()
+    expect(screen.getByTestId('discard-hint')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
     const dialog = screen.getByRole('dialog', { name: 'Confirm restart' })

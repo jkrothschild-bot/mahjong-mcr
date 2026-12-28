@@ -26,6 +26,10 @@ export interface Settings {
   // but this is intentionally fixed to Large and is not user-configurable.
   tileScale: TileScale
   soundEffects: boolean
+  // The discard/arrange tip beside the hand (hand/DiscardHint.tsx). Changed
+  // only by its own in-place Hide tip / Show tip button — deliberately not
+  // listed in SettingsPanel, which was cut down on purpose (see above).
+  showControlTips: boolean
 }
 
 // SPEC.md §7's bot-speed presets. A named preset, not a raw slider value,
@@ -43,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   botSpeedMs: BOT_SPEED_PRESETS.normal,
   tileScale: 'large',
   soundEffects: true,
+  showControlTips: true,
 }
 
 const STORAGE_KEY = 'mcr-mahjong:settings:v1'
@@ -77,6 +82,7 @@ export function loadSettings(raw: string | null): Settings {
     // Ignore legacy persisted Normal values: tile size is now always Large.
     tileScale: 'large',
     soundEffects: typeof candidate.soundEffects === 'boolean' ? candidate.soundEffects : DEFAULT_SETTINGS.soundEffects,
+    showControlTips: typeof candidate.showControlTips === 'boolean' ? candidate.showControlTips : DEFAULT_SETTINGS.showControlTips,
   }
 }
 

@@ -55,13 +55,11 @@ export interface BoardProps {
   // of maintaining an independent one.
   selectedTypeId: TileTypeId | null
   onInspectTile: (id: number) => void
-  // Shows the one-time "how do I discard?" cue beside the Sort button. Owned
-  // by App (session-scoped, latched on the human's first discard) rather than
-  // derived here from the current hand's discard pile — a per-hand derivation
-  // would make the hint reappear at the start of every one of the 16 hands.
-  // Optional: ReplayView doesn't carry the latch and shouldn't
-  // need to stub it.
+  // The discard/arrange tip beside the Sort button, and its Hide/Show toggle.
+  // Owned by App because the choice is a persisted setting. Both optional:
+  // ReplayView has nothing to discard, so it passes neither and shows neither.
   showDiscardHint?: boolean
+  onToggleDiscardHint?: () => void
   showBoardHelp?: boolean
   onDismissBoardHelp?: () => void
   // Synthetic occupancy previews reuse tile ids, so their tile positions
@@ -99,6 +97,7 @@ export function Board({
   selectedTypeId,
   onInspectTile,
   showDiscardHint,
+  onToggleDiscardHint,
   showBoardHelp = false,
   onDismissBoardHelp,
   enableSharedLayout = true,
@@ -330,6 +329,7 @@ export function Board({
                   overId={isHuman ? overId : undefined}
                   onSort={isHuman ? sort : undefined}
                   showDiscardHint={isHuman ? showDiscardHint : undefined}
+                  onToggleDiscardHint={isHuman ? onToggleDiscardHint : undefined}
                   justDrawnTileId={isHuman ? justDrawnTileId : undefined}
                   onInspectTile={onInspectTile}
                   revealConcealed={revealConcealed}

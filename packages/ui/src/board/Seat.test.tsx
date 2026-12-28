@@ -173,6 +173,7 @@ describe('Seat', () => {
           handOrder={p.hand.concealedTiles}
           onSort={vi.fn()}
           showDiscardHint={showDiscardHint}
+          onToggleDiscardHint={vi.fn()}
         />,
       )
     }
@@ -186,22 +187,24 @@ describe('Seat', () => {
       })
     }
 
-    it('appears beside the Sort button when the player has not discarded yet', () => {
+    it('appears beneath the Sort button, controlled by the toggle beside it', () => {
       renderHuman(true)
       const hint = screen.getByTestId('discard-hint')
       expect(hint).toBeInTheDocument()
       expect(hint.closest('.absolute')).toHaveClass('z-30', 'pointer-events-none')
       expect(screen.getByRole('button', { name: 'Sort hand' }).closest('.absolute')).toHaveClass('z-30')
+      expect(screen.getByRole('button', { name: 'Hide tip' })).toHaveAttribute('aria-controls', hint.id)
     })
 
-    it('is gone once the player has discarded', () => {
+    it('is gone once the player hides it, leaving the toggle to bring it back', () => {
       renderHuman(false)
       expect(screen.queryByTestId('discard-hint')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Show tip' })).toBeInTheDocument()
     })
 
     // THE test for this feature. The hint's slot width is reserved out of the
     // hand row unconditionally (Seat.tsx's SORT_CONTROL_WIDTH), precisely so
-    // that the hint disappearing after the first discard doesn't re-solve
+    // that hiding or showing the tip doesn't re-solve
     // fitRowTileWidth and shift every tile mid-hand — CLAUDE.md's standing
     // "layout never reflows mid-hand" rule. If someone later makes the
     // reservation conditional on visibility, this is what catches it.
@@ -223,11 +226,12 @@ describe('Seat', () => {
 
     it('leaves the Sort button in exactly the same place either way', () => {
       const withHint = renderHuman(true)
-      const buttonBox = (screen.getByRole('button', { name: 'Sort hand' }).parentElement as HTMLElement).style.cssText
+      const buttonBox = positionedAncestor(screen.getByRole('button', { name: 'Sort hand' })).style.cssText
+      expect(buttonBox).toContain('left')
       withHint.unmount()
 
       renderHuman(false)
-      expect((screen.getByRole('button', { name: 'Sort hand' }).parentElement as HTMLElement).style.cssText).toBe(buttonBox)
+      expect(positionedAncestor(screen.getByRole('button', { name: 'Sort hand' })).style.cssText).toBe(buttonBox)
     })
   })
 })

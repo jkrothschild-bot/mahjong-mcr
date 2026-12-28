@@ -1,8 +1,9 @@
+import { useId } from 'react'
 import type { PlayerState, Seat as SeatId } from '@mahjong-mcr/engine'
 import type { SortMode } from '../hand/handOrder.js'
 import { DISCARD_ZONE_ID, END_ZONE_ID } from '../hand/resolveReorderTarget.js'
 import { HandTiles, HUMAN_RACK_PAD_PX } from '../hand/HandTiles.js'
-import { DiscardHint } from '../hand/DiscardHint.js'
+import { DiscardHint, DiscardHintToggle } from '../hand/DiscardHint.js'
 import { SortToolbar } from '../hand/SortToolbar.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
 import { useStageMetrics } from '../stage/StageMetricsContext.js'
@@ -23,13 +24,13 @@ import { SeatLine } from './SeatLine.js'
 // the same way it's handed any other region, and centers/reserves within
 // whatever it's given.
 // Was 130 for the 6-mode dropdown, briefly 88 for the bare "Sort" button,
-// now 150 because the slot also hosts the one-time discard hint
-// (DiscardHint.tsx) stacked beneath the button.
+// now 150 because the slot also hosts the controls tip (DiscardHint.tsx)
+// stacked beneath the button, and the tip's toggle beside it.
 //
 // This width is reserved UNCONDITIONALLY — whether the hint is currently
 // showing or not. Sizing it to the visible content would mean the hand row's
-// budget changed the moment the player made their first discard and the hint
-// disappeared, re-solving fitRowTileWidth and shifting every tile mid-hand.
+// budget changed the moment the player hid or showed the tip, re-solving
+// fitRowTileWidth and shifting every tile mid-hand.
 // CLAUDE.md's standing rule is that layout never reflows mid-hand, so the
 // reservation is constant and the hint simply vacates space that stays
 // reserved. The cost is ~50px of hand row at every designWidth; at the 1768
@@ -103,11 +104,13 @@ export interface SeatProps {
   // Only used when isHuman — renders next to the hand, inside the human
   // row's own reserved left-edge slot (see SORT_CONTROL_WIDTH above).
   onSort?: (mode: SortMode) => void
-  // Only used when isHuman — the one-time "how do I discard?" cue, stacked
-  // under the Sort button in that same slot. Shares onSort's own gate: the
-  // slot is only carved out of the hand row when there's a Sort control to
-  // put in it, so the hint has nowhere to live without it.
+  // Only used when isHuman — the discard/arrange tip, stacked under the Sort
+  // button in that same slot. Shares onSort's own gate: the slot is only
+  // carved out of the hand row when there's a Sort control to put in it, so
+  // the tip has nowhere to live without it.
   showDiscardHint?: boolean
+  // Renders the Hide tip / Show tip button beside Sort when provided.
+  onToggleDiscardHint?: () => void
   // The tile the human just drew this turn (GameState.lastDrawnTile) — only
   // meaningful while it's actually their turn to discard.
   justDrawnTileId?: number | null
@@ -165,7 +168,8 @@ export function Seat({
   activeId,
   overId,
   onSort,
-  showDiscardHint,
+  showDiscardHint = false,
+  onToggleDiscardHint,
   justDrawnTileId,
   onInspectTile,
   revealConcealed,
@@ -175,6 +179,7 @@ export function Seat({
   recentMeldId,
   sideHolderFlowerDemand,
 }: SeatProps) {
+  const discardHintId = useId()
   const { designWidth } = useStageMetrics()
   const { tileScale } = useSettingsContext()
   const board = getBoardRegions(designWidth)
@@ -293,7 +298,12 @@ export function Seat({
                 naturalHeight={SORT_CONTROL_HEIGHT}
                 className="z-30"
               >
-                <SortToolbar onSort={onSort} />
+                <div className="flex w-full items-center justify-between">
+                  <SortToolbar onSort={onSort} />
+                  {onToggleDiscardHint && (
+                    <DiscardHintToggle controlsId={discardHintId} visible={showDiscardHint} onToggle={onToggleDiscardHint} />
+                  )}
+                </div>
               </Positioned>
               {showDiscardHint && (
                 <Positioned
@@ -303,7 +313,7 @@ export function Seat({
                   naturalHeight={DISCARD_HINT_HEIGHT}
                   className="pointer-events-none z-30"
                 >
-                  <DiscardHint visible />
+                  <DiscardHint id={discardHintId} visible />
                 </Positioned>
               )}
             </>

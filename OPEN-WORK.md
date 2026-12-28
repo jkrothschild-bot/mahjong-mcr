@@ -66,6 +66,23 @@ this release task. No deployment or publication is authorized here.
 
 ## A. UI & layout open work
 
+### A18. Persistent controls tip — known limits, 2026-12-29
+
+The discard/arrange tip and its Hide tip / Show tip button (`hand/DiscardHint.tsx`) sit in
+the 150px slot beside the hand. The owner's brief accepted these limits for now:
+
+- **Small text on iPad portrait.** The board scales to about 0.81, so the 13px tip displays
+  at about 10.5px (about 8px before this change). Larger text needs a wider slot, which
+  would shrink the hand tiles.
+- **Touch targets below 44px.** The same scaling makes Sort and the toggle about 35px high
+  on iPad portrait and 41px on landscape (measured in Playwright's iPad Pro 11 profiles). Sort already had this problem; see also §A4.
+- **`?occupancy=worst`.** Sort and the tip cover some of the left player's flowers, and the
+  toggle covers more. The fixture (four kongs and all eight flowers at every seat) cannot
+  occur in a real game. One left-hand player with four melds and most of the flowers can,
+  but very rarely. `preview` (two melds, eight flowers) has no overlap.
+- **`?occupancy=threeMelds`, iPad landscape.** The toggle slightly overlaps the edge of the
+  wooden rack, but no tiles.
+
 ### A17. Verify live Supabase project availability — release observation, 2026-12-28
 
 The authorized existing public-client configuration is now supplied to Pages

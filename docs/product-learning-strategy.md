@@ -94,6 +94,10 @@ Introductory guidance must be revisitable whenever a player forgets something, r
 than appearing once at the start. This was a deliberate alternative to leaving large
 instruction panels permanently visible around the board.
 
+> **Exception (owner decision, Dec 2026):** a compact discard/arrange tip stays beside
+> the hand until the player hides it. It uses space already reserved next to Sort.
+> Other guidance remains on demand.
+
 ---
 
 ## 4. Controls and tooltips

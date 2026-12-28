@@ -186,21 +186,8 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
     recordHandResult(state, HUMAN_SEAT)
   }, [state, recordHandResult])
 
-  // Match-scoped latch for the discard hint (DiscardHint.tsx): true until
-  // the human's first discard, then restored when Restart begins a fresh
-  // match.
-  //
-  // Deliberately NOT derived from state.players[HUMAN_SEAT].discards.length —
-  // that resets with every deal, so the hint would reappear at the start of
-  // all 16 hands. Deliberately not persisted either: it costs one obvious
-  // line to relearn and persisting it would mean a storage decision (and a
-  // "why won't this come back?" support case) for a one-sentence cue.
-  const [hasHumanDiscarded, setHasHumanDiscarded] = useState(false)
   const onSubmitDiscard = useCallback(
-    (tile: number) => {
-      setHasHumanDiscarded(true)
-      submitHumanMove({ kind: 'discard', tile })
-    },
+    (tile: number) => submitHumanMove({ kind: 'discard', tile }),
     [submitHumanMove],
   )
   const { selectedTileId, selectTile, requestDiscardTile } = useDiscardFlow({ onSubmitDiscard })
@@ -365,10 +352,10 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
           onRequestDiscardTile={!boardPreviewActive && isHumanTurn ? requestDiscardTile : undefined}
           selectedTypeId={selectedTypeId}
           onInspectTile={inspectTile}
-          // Sorting and the one-time discard cue teach the board controls,
-          // not scoring strategy. Practice must keep them even when the
-          // player's saved assistance preference is "without help".
-          showDiscardHint={(rulesModeFor(config) === 'practice' || capabilities.showStrategyCoach) && !hasHumanDiscarded}
+          // The tip teaches the board controls, not scoring strategy, so it
+          // ignores rules mode and assistance: only the player hides it.
+          showDiscardHint={settings.showControlTips}
+          onToggleDiscardHint={() => update({ showControlTips: !settings.showControlTips })}
           showBoardHelp={boardHelpOpen}
           onDismissBoardHelp={() => setBoardHelpOpen(false)}
         />
@@ -458,12 +445,8 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
         open={restartConfirmOpen}
         onConfirm={() => {
           setRestartConfirmOpen(false)
-          const restartWithDeal = () => {
-            resetMatch()
-            setHasHumanDiscarded(false)
-          }
-          if (!onRestart) { restartWithDeal(); return }
-          void Promise.resolve(onRestart()).catch(() => {}).finally(restartWithDeal)
+          if (!onRestart) { resetMatch(); return }
+          void Promise.resolve(onRestart()).catch(() => {}).finally(resetMatch)
         }}
         onCancel={() => setRestartConfirmOpen(false)}
       />

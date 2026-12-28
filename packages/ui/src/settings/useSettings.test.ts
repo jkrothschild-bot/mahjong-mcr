@@ -17,7 +17,7 @@ describe('loadSettings', () => {
   })
 
   it('round-trips a fully valid settings object', () => {
-    const settings = { botSpeedMs: 3000, tileScale: 'large' as const, soundEffects: false }
+    const settings = { botSpeedMs: 3000, tileScale: 'large' as const, soundEffects: false, showControlTips: false }
     expect(loadSettings(serializeSettings(settings))).toEqual(settings)
   })
 
@@ -40,7 +40,7 @@ describe('loadSettings', () => {
       reducedMotion: true,
       stepMode: true,
     })
-    expect(loadSettings(raw)).toEqual({ botSpeedMs: 3000, tileScale: 'large', soundEffects: true })
+    expect(loadSettings(raw)).toEqual({ botSpeedMs: 3000, tileScale: 'large', soundEffects: true, showControlTips: true })
   })
 
   it('normalizes legacy tileScale values to Large', () => {
@@ -51,6 +51,17 @@ describe('loadSettings', () => {
   it('loads and round-trips the sound preference', () => {
     const raw = serializeSettings({ ...DEFAULT_SETTINGS, soundEffects: false })
     expect(loadSettings(raw).soundEffects).toBe(false)
+  })
+})
+
+describe('showControlTips', () => {
+  it('defaults to shown for stored settings that predate it or hold an invalid value', () => {
+    expect(loadSettings(JSON.stringify({ botSpeedMs: 500, soundEffects: false })).showControlTips).toBe(true)
+    expect(loadSettings(JSON.stringify({ showControlTips: 'false' })).showControlTips).toBe(true)
+  })
+
+  it('loads a stored choice to hide the tip', () => {
+    expect(loadSettings(JSON.stringify({ showControlTips: false })).showControlTips).toBe(false)
   })
 })
 
