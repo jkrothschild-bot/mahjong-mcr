@@ -8,7 +8,10 @@ const PASSWORD = 'secret-password'
 const user = (identities?: unknown[]) => ({ id: 'user-1', email: EMAIL, user_metadata: {}, ...(identities ? { identities } : {}) })
 
 function signUp(response: unknown) {
-  const client = { auth: { signUp: vi.fn(async () => response) } } as unknown as SupabaseClient
+  const client = { auth: {
+    signUp: vi.fn(async () => response),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+  } } as unknown as SupabaseClient
   return new SupabaseAuthService(client).signUp(EMAIL, PASSWORD)
 }
 const failure = (code?: string) => ({ data: { user: null, session: null }, error: new AuthError(`Supabase text about ${EMAIL} and ${PASSWORD}`, 422, code) })
