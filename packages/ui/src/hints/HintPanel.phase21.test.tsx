@@ -89,9 +89,8 @@ describe('Phase 2.1 shared Hand Coach presentation', () => {
     expect(plan).toHaveTextContent(/concealed|closed/i)
     expect(plan).not.toHaveTextContent('Scoring Opportunities')
     expect(plan.querySelectorAll('details').length).toBeGreaterThan(0)
-    // Copy and methodology detail stay available here, not on Advice.
-    expect(plan).toHaveTextContent(/27/)
-    expect(plan).toHaveTextContent(/3.*West|West.*3/)
+    expect(plan).not.toHaveTextContent('27 useful copies')
+    expect(within(plan).getByLabelText('Useful draw candidates').querySelector('[data-tile="WW"]')).toHaveAttribute('aria-description', '3 unseen copies')
 
     plan.scrollTop = 250
     choose('Scoring')

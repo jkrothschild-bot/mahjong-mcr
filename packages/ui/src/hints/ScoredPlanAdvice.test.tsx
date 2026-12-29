@@ -91,13 +91,13 @@ describe('shared scored plans across the five hand structures', () => {
     view.rerender(<StrategicHandPlan analysis={analysis} hand={state.players[0].hand} />)
     const plan = screen.getByTestId('strategic-hand-plan')
     expect(plan).toHaveTextContent('Pass on meld claims')
-    fireEvent.click(screen.getByText('Other ways to complete your hand'))
+    fireEvent.click(screen.getByText('When to consider another strategy'))
     fireEvent.click(screen.getByRole('button', { name: /Another arrangement/ }))
     expect(plan.querySelector('details')!.open).toBe(false)
     expect(plan.querySelector('[data-tile="D8"][data-missing="true"]')).toBeInTheDocument()
     expect(plan.querySelector('[data-tile="D2"][data-missing="true"]')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByText('Other ways to complete your hand'))
-    fireEvent.click(screen.getByRole('button', { name: /Alternative/ }))
+    fireEvent.click(screen.getByText('When to consider another strategy'))
+    fireEvent.click(screen.getByRole('button', { name: /View alternative arrangement/ }))
     expect(plan).not.toHaveTextContent('Pass on meld claims')
     expect(plan).not.toHaveTextContent('reaches 8')
   })
@@ -123,8 +123,9 @@ describe('shared scored plans across the five hand structures', () => {
     view.rerender(<StrategicHandPlan analysis={analysis} hand={hand} />)
     for (const index of [0, 1]) {
       if (index === 1) {
-        fireEvent.click(screen.getByText('Other ways to complete your hand'))
-        fireEvent.click(screen.getByRole('button', { name: /Alternative/ }))
+        fireEvent.click(screen.getByText('When to consider another strategy'))
+        fireEvent.click(screen.getByRole('button', { name: /View the alternative from Advice/ }))
+        expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(scoringPlanName(featuredPlans(analysis)[1]!))
       }
       const arrangement = screen.getByRole('region', { name: 'One scored arrangement' })
       expect([...arrangement.querySelectorAll('[data-missing="true"]')].map(tile => tile.getAttribute('data-tile')).sort()).toEqual(targets[index]!.sort())
@@ -162,7 +163,16 @@ describe('shared scored plans across the five hand structures', () => {
     expect(fallback.plan.shape).toBe('standard')
     expect(fallback.plan.key).not.toBe(plans[0]!.key)
     view.rerender(<StrategicHandPlan analysis={analysis} hand={state.players[0].hand} />)
-    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent(scoringPlanName(fallback.plan))
+    const guidance = screen.getByTestId('strategic-fallback')
+    expect(guidance).toHaveTextContent(scoringPlanName(fallback.plan))
+    fireEvent.click(screen.getByText('When to consider another strategy'))
+    fireEvent.click(within(guidance).getByRole('button', { name: 'View alternative arrangement' }))
+    const missing = screen.getByRole('region', { name: 'One scored arrangement' }).querySelectorAll<HTMLElement>('[data-missing="true"]')
+    expect([...missing].map(tile => tile.dataset.tile).sort()).toEqual(
+      fallback.example.missingTiles.flatMap(tile => Array(tile.count).fill(tile.type)).sort())
+    fireEvent.click(screen.getByText('When to consider another strategy'))
+    fireEvent.click(screen.getByRole('button', { name: /View main plan/ }))
+    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(scoringPlanName(plans[0]!))
   }, 30000)
 
   it('does not turn a structural or incomplete plan payload into a supported score claim', () => {

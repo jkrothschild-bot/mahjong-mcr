@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react'
 import { fanMetaForMatch, pointsForFanMatch, type Hand, type PreTenpaiAnalysis, type StrategicScoringPlan } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
-import { TargetHand, TileStrip } from './CoachTiles.js'
+import { AvailableTiles, CoachTile, TargetHand, TileStrip } from './CoachTiles.js'
 import { planAdvice } from './planAdvice.js'
-import { strategicFallback } from './strategicFallback.js'
+import { strategicFallback, type StrategicFallback } from './strategicFallback.js'
 import {
   compactTiles, featuredPlans, handCounts, groupScoredExamples, interchangeableDrawCount, primaryExamples, primaryStrategy, representativePlanFinish,
-  scoringPlanName, selectedStrategy, supportedPlans, STRATEGIC_SHAPE_LABEL, type ScoredGroup, type ScoredScenario,
+  scoringPlanName, selectedStrategy, supportedPlans, STRATEGIC_SHAPE_LABEL, type ScoredExample, type ScoredGroup, type ScoredScenario,
 } from './strategicPresentation.js'
 
 function DiscardContext({ analysis }: { analysis: PreTenpaiAnalysis }) {
@@ -17,58 +17,69 @@ function DiscardContext({ analysis }: { analysis: PreTenpaiAnalysis }) {
 const disclosureClass = 'rounded-md border border-neutral-700 px-3 py-1 text-sm'
 const summaryClass = 'min-h-11 cursor-pointer py-3 font-medium text-indigo-200'
 
-function SwitchGuidance({ fallback }: { fallback: NonNullable<ReturnType<typeof strategicFallback>> }) {
-  const { plan, draw, remaining, distance, mainDistance, commonMethods } = fallback
-  return <div data-testid="strategic-fallback" className="flex flex-col gap-1 border-t border-neutral-700 pt-2">
-    <h5 className="font-semibold text-indigo-200">If you draw {tileDisplayName(draw)}</h5>
-    <p>Consider {scoringPlanName(plan)}. {distance === 0
-      ? 'This completes a winning hand by self-draw.'
+function SwitchGuidance({ fallback, onView }: { fallback: StrategicFallback; onView: () => void }) {
+  const { plan, draw, remaining, distance, mainDistance, commonMethods, example } = fallback
+  const drawn = example.missingTiles.find(tile => tile.type === draw)!
+  const warning = planAdvice({ ...plan, examples: [example] })?.warning
+  return <div data-testid="strategic-fallback" className="flex flex-col gap-2 rounded-lg border border-indigo-800 bg-indigo-950/30 p-3">
+    <div className="flex items-center gap-3">
+      <CoachTile type={draw} unseen={drawn.unseen} />
+      <div>
+        <h5 className="font-semibold text-indigo-200">If you draw {tileDisplayName(draw)}</h5>
+        <p className="text-base font-semibold text-neutral-100">{scoringPlanName(plan)}</p>
+      </div>
+    </div>
+    <p>{distance === 0 ? 'This completes a winning hand by self-draw.'
       : distance === mainDistance
-        ? `Both plans would need ${distance} more tile${distance === 1 ? '' : 's'}.`
-        : `You’d need ${distance} more instead of ${mainDistance}.`}</p>
-    {remaining.length > 0 && <p>Then collect {compactTiles(remaining)}.</p>}
+        ? `This plan catches up. Both plans would need ${distance} more tile${distance === 1 ? '' : 's'}.`
+        : `This plan would need ${distance} more tile${distance === 1 ? '' : 's'}, compared with ${mainDistance} for the main plan.`}</p>
+    {remaining.length > 0 && <div className="flex flex-wrap items-center gap-3">
+      <span>Then collect</span>
+      <AvailableTiles tiles={remaining} label="Tiles to collect after the draw" />
+    </div>}
+    {remaining.length > 0 && commonMethods.length === 2 && <p className="text-emerald-200">You can win on a discard or by self-draw.</p>}
     {remaining.length > 0 && commonMethods.length < 2 && <p className="text-amber-200">{commonMethods.length === 0
       ? 'The winning method depends on the final tile.'
+      : plan.methodSupport === 'selfDrawOnly' ? 'Win by self-draw for this plan.'
+      : plan.methodSupport === 'discardOnly' ? 'Win on a discard for this plan.'
       : `${commonMethods[0] === 'selfDraw' ? 'Self-draw' : 'A discard win'} works with every remaining final tile. Other methods may depend on the final tile.`}</p>}
-    {plan.claimInvalidates ? <p className="text-amber-200">{plan.shape === 'knittedStraight'
-      ? 'You already have the only group outside the knitted tiles. Don’t claim another.'
-      : 'Calling a chow, pung or exposed kong would rule out this alternative.'}</p>
-      : plan.requiresConcealmentPoints && <p className="text-amber-200">This finish includes points for keeping the hand closed. Recheck its score before making a call.</p>}
+    {warning && <p className="text-amber-200">{warning}</p>}
+    <button type="button" className="min-h-11 rounded-md border border-indigo-500 px-3 text-indigo-200 hover:bg-indigo-950"
+      onClick={onView}>View alternative arrangement</button>
   </div>
 }
 
 export function StrategicHandPlan({ analysis, hand }: { analysis: PreTenpaiAnalysis; hand?: Hand }) {
-  const [key, setKey] = useState<string>()
-  const [secondFinish, setSecondFinish] = useState(false)
+  const [selection, setSelection] = useState<{ analysis: PreTenpaiAnalysis; plan: StrategicScoringPlan; example?: ScoredExample }>()
   const details = useRef<HTMLDetailsElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const selected = selectedStrategy(analysis)
   const primary = primaryStrategy(analysis)
   if (!selected || !primary) return <p className="text-sm text-neutral-300">No plan is available for this position.</p>
   const plans = featuredPlans(analysis)
-  const plan = plans.find(item => item.key === key) ?? plans[0]
+  const chosen = selection?.analysis === analysis ? selection : undefined
+  const plan = chosen?.plan ?? plans[0]
   const first = plan && planAdvice(plan)
   // Offer a second verified collection for the same pattern only if the
   // missing tiles differ. Each selection uses one complete engine example.
   const variant = plan?.examples.find(item => item !== first?.example &&
     item.scenarios.some(s => s.supportsPlan !== false && s.basicPoints >= 8) &&
     compactTiles(item.missingTiles) !== compactTiles(first?.example.missingTiles ?? []))
-  const card = secondFinish && plan && variant ? planAdvice({ ...plan, examples: [variant] }) : first
+  const card = chosen?.example && plan ? planAdvice({ ...plan, examples: [chosen.example] }) : first
   const alternate = plan !== plans[0]
   const other = alternate ? plans[0] : plans[1]
   const fallback = alternate ? undefined : strategicFallback(analysis)
   const examples = alternate ? plan!.examples : primaryExamples(analysis)
   const interchangeable = interchangeableDrawCount(analysis, examples)
-  const useful = [...new Map((examples.length > 0
-    ? examples.flatMap(example => example.missingTiles)
-    : primary.usefulTiles).map(tile => [tile.type, tile])).values()]
+  const useful = interchangeable === undefined ? [] : [...new Map(
+    examples.flatMap(example => example.missingTiles).map(tile => [tile.type, tile])
+  ).values()]
   const held = hand ? handCounts(hand, selected.tile) : {}
   const surplus = card ? Object.entries(held).map(([type, count]) => ({
     type, count: count - (card.example.retainedTiles.find(tile => tile.type === type)?.count ?? 0),
   })).filter(tile => tile.count > 0) : []
-  const showArrangement = (next: StrategicScoringPlan, second = false) => {
-    setKey(next.key)
-    setSecondFinish(second)
+  const showArrangement = (next: StrategicScoringPlan, example?: ScoredExample) => {
+    setSelection({ analysis, plan: next, example })
     if (details.current) details.current.open = false
     heading.current?.focus()
     heading.current?.scrollIntoView?.({ block: 'start' })
@@ -91,23 +102,29 @@ export function StrategicHandPlan({ analysis, hand }: { analysis: PreTenpaiAnaly
       <TileStrip tiles={surplus} label="Surplus tiles" small />
     </div>}
     {card?.warning && <p className="text-amber-200">{card.warning}</p>}
-    {(other || useful.length > 0 || fallback) && <details ref={details} className={disclosureClass}>
-      <summary className={summaryClass}>Other ways to complete your hand</summary>
+    {(other || variant || interchangeable !== undefined || fallback) && <details ref={details} className={disclosureClass}
+      onToggle={event => {
+        if (event.currentTarget.open) event.currentTarget.scrollIntoView?.({ block: 'nearest' })
+      }}>
+      <summary className={summaryClass}>When to consider another strategy</summary>
       <div className="flex flex-col gap-3 pb-2 text-neutral-200">
-        {other && <button type="button" onClick={() => showArrangement(other)}
-          className="min-h-11 rounded-md border border-indigo-500 px-3 text-left text-indigo-200 hover:bg-indigo-950">
-          <strong>{alternate ? 'Main plan' : 'Alternative'}</strong> · {scoringPlanName(other)}
+        {fallback && <SwitchGuidance fallback={fallback} onView={() => showArrangement(fallback.plan, fallback.example)} />}
+        {other && other.key !== fallback?.plan.key && <button type="button" onClick={() => showArrangement(other)}
+          className="min-h-11 rounded-md border border-indigo-500 p-3 text-left text-indigo-200 hover:bg-indigo-950">
+          <strong>{alternate ? 'View main plan' : fallback ? 'View the alternative from Advice' : 'View alternative arrangement'}</strong>
+          <span className="block text-neutral-100">{scoringPlanName(other)}</span>
         </button>}
-        {plan && variant && interchangeable === undefined && <button type="button" onClick={() => showArrangement(plan, !secondFinish)}
-          className="min-h-11 rounded-md border border-neutral-600 px-3 text-left text-indigo-200">
-          {secondFinish ? 'Original arrangement' : 'Another arrangement'} · {compactTiles((secondFinish ? first!.example : variant).missingTiles)}
-        </button>}
+        {plan && variant && interchangeable === undefined && <div className="flex flex-wrap items-center justify-between gap-2">
+          <AvailableTiles tiles={(chosen?.example ? first!.example : variant).missingTiles} label="Tiles for another arrangement" />
+          <button type="button" onClick={() => showArrangement(plan, chosen?.example ? undefined : variant)}
+            className="min-h-11 rounded-md border border-neutral-600 px-3 text-left text-indigo-200">
+            {chosen?.example ? 'Original arrangement' : 'Another arrangement'}
+          </button>
+        </div>}
         {interchangeable !== undefined && <div className="flex flex-col gap-1">
           <p>Collect any {interchangeable} different types below</p>
-          <TileStrip tiles={useful.map(tile => ({ type: tile.type, count: 1 }))} label="Useful draw candidates" small />
+          <AvailableTiles tiles={useful.map(tile => ({ ...tile, count: 1 }))} label="Useful draw candidates" />
         </div>}
-        {useful.length > 0 && <p>{useful.reduce((sum, tile) => sum + tile.unseen, 0)} useful copies are unseen. Some may be in other hands. {useful.map(tile => `${tileDisplayName(tile.type)} (${tile.unseen})`).join(' · ')}</p>}
-        {fallback && <SwitchGuidance fallback={fallback} />}
       </div>
     </details>}
   </section>

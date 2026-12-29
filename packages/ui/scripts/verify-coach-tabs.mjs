@@ -120,7 +120,7 @@ try {
         expect(await content.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
       }
       await saveScreenshot('hand-plan')
-      await content.getByText('Other ways to complete your hand', { exact: true }).click()
+      await content.getByText('When to consider another strategy', { exact: true }).click()
       await expect(content).toContainText('Collect any 5 different types')
       const scroll = await content.evaluate(element => {
         element.scrollTop = element.scrollHeight

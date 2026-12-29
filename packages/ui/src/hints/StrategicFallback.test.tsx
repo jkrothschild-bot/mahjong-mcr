@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { buildDeck, typeIdOfInstance, type Hand, type PreTenpaiAnalysis, type StrategicScoringPlan, type TileTypeId } from '@mahjong-mcr/engine'
 import { StrategicHandPlan } from './StrategicViews.js'
@@ -67,6 +67,18 @@ describe('evidence-based Hand plan fallback', () => {
     expect(screen.queryByText('Another supported scoring plan')).not.toBeInTheDocument()
   })
 
+  it('offers a supported alternative without a switch prompt when both plans benefit from the same draws', () => {
+    const alternative = plan([['C1'], ['C2']], 51)
+    render(<StrategicHandPlan analysis={analysis(mainPlan(), alternative)} />)
+    fireEvent.click(screen.getByText('When to consider another strategy'))
+    expect(screen.queryByTestId('strategic-fallback')).not.toBeInTheDocument()
+    expect(screen.queryByText(/If you draw/)).not.toBeInTheDocument()
+    const button = screen.getByRole('button', { name: /View alternative arrangement/ })
+    expect(button).toHaveTextContent(scoringPlanName(alternative))
+    fireEvent.click(button)
+    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(scoringPlanName(alternative))
+  })
+
   it('omits a verified high-scoring alternative that still needs too many draws', () => {
     const alternative = plan([['B1'], ['B2'], ['B3'], ['B4']], 51, 'sevenPairs')
     alternative.examples[0]!.scenarios.forEach(scenario => { scenario.basicPoints = 88 })
@@ -102,7 +114,11 @@ describe('evidence-based Hand plan fallback', () => {
     expect(explanation).toHaveTextContent(scoringPlanName(alternative))
     expect(explanation).toHaveTextContent('If you draw 1 Bamboo')
     expect(explanation).toHaveTextContent('Both plans would need 2 more tiles')
-    expect(explanation).toHaveTextContent('Then collect 2, 3 Bamboo')
+    const needed = within(explanation).getByLabelText('Tiles to collect after the draw')
+    expect(within(needed).getAllByRole('img').map(tile => tile.dataset.tile)).toEqual(['B2', 'B3'])
+    expect(within(explanation).getByRole('img', { name: '1 Bamboo' })).toHaveAttribute('title', '1 Bamboo · 4 unseen copies')
+    expect(explanation).not.toHaveTextContent('useful copies')
+    expect(explanation).not.toHaveTextContent('Then collect 2, 3 Bamboo')
     expect(JSON.stringify(value)).toBe(before)
     expect(strategicFallback(value)).toEqual(fallback)
   })
@@ -169,7 +185,7 @@ describe('evidence-based Hand plan fallback', () => {
     const alternative = methodOnly(plan([['B1'], ['B2']], 51, 'sevenPairs'), 'selfDraw')
     render(<StrategicHandPlan analysis={analysis(main, alternative)} />)
     expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Self-draw works with every remaining final tile')
-    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Calling a chow, pung or exposed kong would rule out this alternative')
+    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('A chow, pung or exposed kong rules out this hand')
   })
 
   it.each(['selfDraw', 'discard'] as const)('does not turn shared %s support into an exclusive winning-method requirement', method => {
@@ -195,10 +211,15 @@ describe('evidence-based Hand plan fallback', () => {
   it('distinguishes closed-hand points from a structure that forbids calls', () => {
     const alternative = plan([['B1'], ['B2']], 51)
     alternative.requiresConcealmentPoints = true
+    for (const scenario of alternative.examples[0]!.scenarios) {
+      const draw = scenario.winMethod === 'selfDraw'
+      scenario.fanMatches = [...scenario.fanMatches, { fanId: draw ? 56 : 62, count: 1 }]
+      scenario.basicPoints = draw ? 10 : 8
+    }
     render(<StrategicHandPlan analysis={analysis(mainPlan(), alternative)} />)
-    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('includes points for keeping the hand closed')
-    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Recheck its score before making a call')
-    expect(screen.getByTestId('strategic-fallback')).not.toHaveTextContent('would rule out this alternative')
+    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Pass on meld claims')
+    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('needs the concealed hand bonus')
+    expect(screen.getByTestId('strategic-fallback')).not.toHaveTextContent('rules out this hand')
   })
 
   it('counts a second held copy as a useful draw and preserves remaining multiplicities', () => {
@@ -211,7 +232,9 @@ describe('evidence-based Hand plan fallback', () => {
     expect(fallback.remaining.find(tile => tile.type === 'B1')?.count).toBe(1)
     render(<StrategicHandPlan analysis={value} hand={hand} />)
     expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('If you draw 1 Bamboo')
-    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Then collect 1, 2 Bamboo')
+    const tiles = screen.getByLabelText('Tiles to collect after the draw')
+    expect(within(tiles).getAllByRole('img').map(tile => tile.dataset.tile)).toEqual(['B1', 'B2'])
+    expect(within(tiles).getByRole('img', { name: '1 Bamboo' })).toHaveAttribute('title', '1 Bamboo · 3 unseen copies')
   })
 
   it.each(['unsupported', 'belowEight', 'missingEvidence'] as const)('omits %s plan evidence', kind => {
@@ -231,6 +254,7 @@ describe('evidence-based Hand plan fallback', () => {
     render(<StrategicHandPlan analysis={analysis(mainPlan(), drawable)} />)
     expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('by self-draw')
     expect(screen.queryByText(/Then collect/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Tiles to collect after the draw')).not.toBeInTheDocument()
   })
 
   it('omits a redundant plan identity and old payloads without scored plans', () => {

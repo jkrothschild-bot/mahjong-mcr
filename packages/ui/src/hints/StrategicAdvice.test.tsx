@@ -48,11 +48,11 @@ describe('focused pre-tenpai Hand Coach views', () => {
     expect(arrangement.querySelectorAll('[data-missing="true"]')).toHaveLength(5)
     expect(plan).toHaveTextContent('Keep it closed')
     expect(plan.querySelectorAll('details')).toHaveLength(1)
-    const other = screen.getByText('Other ways to complete your hand').closest('details')!
+    const other = screen.getByText('When to consider another strategy').closest('details')!
     expect(other.open).toBe(false)
-    fireEvent.click(within(other).getByText('Other ways to complete your hand'))
-    expect(other).toHaveTextContent('27 useful copies')
-    expect(other).toHaveTextContent('West Wind (3)')
+    fireEvent.click(within(other).getByText('When to consider another strategy'))
+    expect(other).not.toHaveTextContent('27 useful copies')
+    expect(within(other).getByRole('img', { name: 'West Wind' })).toHaveAttribute('title', 'West Wind · 3 unseen copies')
     expect(screen.getByText('Collect any 5 different types below')).toBeInTheDocument()
     expect(within(screen.getByLabelText('Useful draw candidates')).getAllByRole('img')).toHaveLength(7)
     expect(plan).not.toHaveTextContent('Check the points')

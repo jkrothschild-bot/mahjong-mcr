@@ -4,11 +4,14 @@ import { TileFaceContent } from '../tiles/TileFaceContent.js'
 import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
 import type { ScoredExample, ScoredScenario } from './strategicPresentation.js'
 
-export function CoachTile({ type, missing = false, small = false }: { type: TileTypeId; missing?: boolean; small?: boolean }) {
+export function CoachTile({ type, missing = false, small = false, unseen }: {
+  type: TileTypeId; missing?: boolean; small?: boolean; unseen?: number
+}) {
   const name = tileDisplayName(type) + (missing ? ' — missing' : '')
+  const availability = unseen === undefined ? undefined : `${unseen} unseen cop${unseen === 1 ? 'y' : 'ies'}`
   return <div className={missing ? 'rounded ring-2 ring-amber-300 ring-offset-1 ring-offset-neutral-900' : ''}>
     <div className={tileFaceCompactClassName({ extra: small ? '!h-12 !w-10' : '' })}
-      role="img" aria-label={name} title={name} data-tile={type} data-missing={missing}>
+      role="img" aria-label={name} aria-description={availability} title={availability ? `${name} · ${availability}` : name} data-tile={type} data-missing={missing}>
       <TileFaceContent typeId={type} />
     </div>
   </div>
@@ -17,6 +20,20 @@ export function CoachTile({ type, missing = false, small = false }: { type: Tile
 export function TileStrip({ tiles, label, small }: { tiles: readonly { type: TileTypeId; count: number }[]; label: string; small?: boolean }) {
   return <div aria-label={label} className="flex flex-wrap gap-1">
     {tiles.flatMap(tile => Array.from({ length: tile.count }, (_, copy) => <CoachTile key={`${tile.type}-${copy}`} type={tile.type} small={small} />))}
+  </div>
+}
+
+export function AvailableTiles({ tiles, label }: {
+  tiles: readonly { type: TileTypeId; count: number; unseen: number }[]
+  label: string
+}) {
+  return <div aria-label={label} className="flex flex-wrap gap-2">
+    {tiles.map(tile => <div key={tile.type} className="flex flex-col items-center gap-1">
+      <div className="flex gap-1">
+        {Array.from({ length: tile.count }, (_, copy) => <CoachTile key={copy} type={tile.type} small unseen={tile.unseen} />)}
+      </div>
+      <span className="text-xs text-neutral-300">{tile.unseen} unseen</span>
+    </div>)}
   </div>
 }
 
