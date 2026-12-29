@@ -44,26 +44,32 @@ function development(example: ScoredExample, scenario: ScoredScenario, straight?
   return 'Keep these groups together as you draw.'
 }
 
-function claimAdvice(plan: StrategicScoringPlan, scenario: ScoredScenario, structural: number) {
-  if (plan.claimInvalidates) return plan.shape === 'knittedStraight'
-    ? 'No more melds. Knitted Straight has room for only one group outside the knitted tiles.'
-    : 'Keep it closed. A chow, pung or exposed kong rules out this hand.'
+function claimAdvice(plan: StrategicScoringPlan, scenario: ScoredScenario, structural: number): { claim?: string; warning?: string } {
+  if (plan.claimInvalidates) {
+    const warning = plan.shape === 'knittedStraight'
+      ? 'No more melds. Knitted Straight has room for only one group outside the knitted tiles.'
+      : 'Keep it closed. A chow, pung or exposed kong rules out this hand.'
+    return { claim: warning, warning }
+  }
   const closed = scenario.fanMatches.filter(fan => fanPlanningMetadata(fan.fanId).requiresClosedHand)
   const closedPoints = closed.reduce((sum, fan) => sum + pointsForFanMatch(fan), 0)
   if (closedPoints && scenario.basicPoints - closedPoints < 8)
-    return 'Keep concealed to reach 8.'
-  if (plan.shape === 'knittedStraight') return 'Only one group can be claimed. Check that it fits the knitted hand.'
+    return { claim: 'Keep concealed to reach 8.', warning: 'Pass on meld claims. This finish needs the concealed hand bonus.' }
+  if (plan.shape === 'knittedStraight') {
+    const warning = 'Only claim the group outside the knitted tiles.'
+    return { claim: warning, warning }
+  }
   if (plan.fanMatches.some(fan => fanPlanningMetadata(fan.fanId).requiresClosedHand))
-    return 'Keep concealed to preserve this pattern.'
+    return { claim: 'Keep concealed to preserve this pattern.', warning: 'Pass on meld claims to keep this pattern.' }
   if (plan.fanMatches.some(fan => fan.fanId === 53))
-    return 'Melded Hand needs four exposed groups and a discard win.'
+    return { claim: 'Melded Hand needs four exposed groups and a discard win.', warning: 'For Melded Hand, expose all four groups and win on a discard.' }
   if (structural >= 8) {
     const anchor = plan.fanMatches.find(fan => pointsForFanMatch(fan) >= 8 && !fanPlanningMetadata(fan.fanId).requiresClosedHand)
     const basis = anchor ? fanMetaForMatch(anchor).name : 'These patterns'
     const claim = plan.fanMatches.some(fan => fan.fanId === 63) ? 'a matching chow' : 'a matching meld'
-    return `${basis} ${anchor ? 'reaches' : 'reach'} 8. You can consider ${claim}.`
+    return { claim: `${basis} ${anchor ? 'reaches' : 'reach'} 8. You can consider ${claim}.` }
   }
-  return 'Recheck the score before claiming.'
+  return {}
 }
 
 export function planAdvice(plan: StrategicScoringPlan) {
@@ -81,6 +87,6 @@ export function planAdvice(plan: StrategicScoringPlan) {
   return {
     plan, example, group, finish, scenario, useful,
     development: development(example, scenario, straightTiles(scenario)),
-    claim: claimAdvice(plan, scenario, subtotal),
+    ...claimAdvice(plan, scenario, subtotal),
   }
 }

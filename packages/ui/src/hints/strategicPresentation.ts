@@ -156,14 +156,6 @@ export function interchangeableDrawCount(analysis: PreTenpaiAnalysis, examples =
   return distinctSets.size === combinations ? count : undefined
 }
 
-export function retainedCommonTo(examples: readonly ScoredExample[]) {
-  if (examples.length === 0) return []
-  return examples[0]!.retainedTiles.map(tile => ({
-    type: tile.type,
-    count: Math.min(...examples.map(example => example.retainedTiles.find(other => other.type === tile.type)?.count ?? 0)),
-  })).filter(tile => tile.count > 0)
-}
-
 export function handCounts(hand: Hand, discarded?: number): Record<TileTypeId, number> {
   const result: Record<TileTypeId, number> = {}
   for (const tile of hand.concealedTiles) {

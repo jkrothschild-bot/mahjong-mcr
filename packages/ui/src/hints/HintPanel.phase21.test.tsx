@@ -190,6 +190,10 @@ describe('Phase 2.1 shared Hand Coach presentation', () => {
       expect(within(row).getAllByTestId('scenario-score').map(cell => cell.textContent)).toEqual([discardScore, drawScore])
       expect(row).toHaveTextContent('Below minimum')
     }
+    choose('Hand plan')
+    const plan = screen.getByRole('tabpanel')
+    if (key === 'E') expect(plan).toHaveTextContent('Wait to draw 6 Dots or 9 Dots yourself')
+    else expect(plan).not.toHaveTextContent('Wait to draw')
   })
 
   it.each(['unavailable', 'failed'] as const)('keeps the same below-eight fallback and visible copy count when the worker is %s', availability => {

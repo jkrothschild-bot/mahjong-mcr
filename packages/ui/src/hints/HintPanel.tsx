@@ -242,7 +242,7 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
           {strategyPending && tab !== 'tileSafety' ? <p role="status" className="py-3 text-sm text-neutral-300">Analysing scoring routes…</p> : <>
           {strategyError && tab !== 'tileSafety' && <p role="alert" className="mb-3 text-sm text-amber-200">Scoring route analysis failed: {strategyError}. Showing a structural suggestion for this position.</p>}
           {tab === 'bestMove' && <BestMoveTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} state={state} forSeat={forSeat} analysis={analysis} strategy={strategy} onHandPlan={() => setTab('handPlan')} onFanClick={onOpenEncyclopedia} />}
-          {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} state={proposal?.state ?? state} forSeat={forSeat} analysis={analysis} strategy={strategy} viewedHand={proposal?.state.players[forSeat].hand ?? hand} afterDiscard={proposal?.tileType} onScoring={() => setTab('routeToPoints')} />}
+          {tab === 'handPlan' && <HandPlanTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} rulesMode={rulesMode} state={proposal?.state ?? state} forSeat={forSeat} analysis={analysis} strategy={strategy} viewedHand={proposal?.state.players[forSeat].hand ?? hand} afterDiscard={proposal?.tileType} />}
           {tab === 'routeToPoints' && (
             <RouteToPointsTab hand={hand} prevailingWind={prevailingWind} seatWind={seatWind} analysis={analysis} strategy={strategy} viewedHand={proposal?.state.players[forSeat].hand ?? hand} afterDiscard={proposal?.tileType} forSeat={forSeat} onFanClick={onOpenEncyclopedia} />
           )}

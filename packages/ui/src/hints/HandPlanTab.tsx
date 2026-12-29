@@ -18,7 +18,6 @@ export interface HandPlanTabProps {
   strategy?: PreTenpaiAnalysis
   viewedHand?: Hand
   afterDiscard?: TileTypeId
-  onScoring?: () => void
 }
 
 const SHAPE_LABEL: Record<'standard' | 'sevenPairs' | 'thirteenOrphans', string> = {
@@ -59,14 +58,15 @@ function outsWord(n: number): string {
 // Pairs and 5-shanten by Standard is a 1-shanten gap, still within
 // VIABLE_ROUTE_SHANTEN_MARGIN, so BOTH stay listed (viable-dot marked) even
 // though only Seven Pairs is named "closest."
-export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr', state, forSeat, analysis, strategy, viewedHand = hand, afterDiscard, onScoring }: HandPlanTabProps) {
-  if (rulesMode === 'mcr' && strategy) return <StrategicHandPlan analysis={strategy} hand={hand} onScoring={onScoring} />
+export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr', state, forSeat, analysis, strategy, viewedHand = hand, afterDiscard }: HandPlanTabProps) {
+  if (rulesMode === 'mcr' && strategy) return <StrategicHandPlan analysis={strategy} hand={hand} />
   const plan = computeHandPlan(viewedHand, { prevailingWind, seatWind })
   const standardRoute = plan.routes.find((route) => route.shape === 'standard')!
   const proposed = analysis?.discards.find(discard => afterDiscard ? discard.tileType === afterDiscard : discard.tile === analysis.recommendedDiscard)
   const waits = proposed ?? analysis?.current
   if (rulesMode === 'mcr' && analysis && (analysis.currentWin || analysis.currentClaim || waits?.completions.length)) {
     const pairs = Object.entries(groupConcealedByType(viewedHand.concealedTiles)).filter(([, count]) => count >= 2)
+    const drawOnly = waits?.completions.filter(item => item.unseenCopies > 0 && !item.primary[0].meetsMinimum && item.primary[1].meetsMinimum) ?? []
     return <div className="flex flex-col gap-3 text-sm">
       <p className="text-xs text-sky-200">{afterDiscard ? `After discarding ${tileDisplayName(afterDiscard)}` : 'Current hand'}</p>
       <h4 className="font-semibold">{analysis.currentWin ? 'Your hand is complete — take the available win.' : 'Keep the tiles that support your finishing draws.'}</h4>
@@ -74,9 +74,10 @@ export function HandPlanTab({ hand, prevailingWind, seatWind, rulesMode = 'mcr',
       {!!waits?.completions.length && <section aria-label="Tiles to complete your hand">
         <h4 className="mb-2 font-semibold">Look for one of these finishing tiles</h4>
         <div className="flex flex-wrap gap-3">{waits.completions.map(item => <div key={item.tileType} className="flex max-w-24 flex-col items-center gap-1 text-center text-xs"><div className={tileFaceCompactClassName()}><TileFaceContent typeId={item.tileType} /></div>{tileDisplayName(item.tileType)}{item.unseenCopies === 0 && <span className="text-amber-200">All copies accounted for</span>}</div>)}</div>
-        <p className="mt-2 text-neutral-300">Check Scoring before claiming: the winning tile and method can change which finishes reach eight points.</p>
+        {drawOnly.length > 0 && <p className="mt-2 text-amber-200">
+          Wait to draw {drawOnly.map(item => tileDisplayName(item.tileType)).join(' or ')} yourself. A discard falls short of 8.
+        </p>}
       </section>}
-      {onScoring && <button type="button" onClick={onScoring} className="min-h-11 rounded-md border border-indigo-500 px-3 text-indigo-200">Check the points →</button>}
     </div>
   }
 

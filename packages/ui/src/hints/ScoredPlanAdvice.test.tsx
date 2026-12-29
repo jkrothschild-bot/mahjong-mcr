@@ -75,7 +75,7 @@ describe('shared scored plans across the five hand structures', () => {
       exposed: [], publicExtra: 'D9 WN', checks: [],
     })
     const analysis = analyzePreTenpai(state, 0)
-    render(<StrategicBestMove analysis={analysis} hand={state.players[0].hand} />)
+    const view = render(<StrategicBestMove analysis={analysis} hand={state.players[0].hand} />)
     const [main, alternative] = screen.getAllByTestId('advice-scoring-plan')
     expect(main).toHaveTextContent('All Chows + All Simples + Mixed Double Chow + Short Straight')
     expect(main).toHaveTextContent(/Discard win 8 points\s*Self-draw 10 points/)
@@ -88,6 +88,18 @@ describe('shared scored plans across the five hand structures', () => {
     expect(alternative).toHaveTextContent('matching chow')
     for (const card of [main, alternative]) expect(card).toHaveTextContent('4 more tiles needed')
     expect(analysis.plans![1]!.examples[0]!.missingTiles.map(tile => tile.type)).toEqual(['C2', 'C3', 'C9', 'B1'])
+    view.rerender(<StrategicHandPlan analysis={analysis} hand={state.players[0].hand} />)
+    const plan = screen.getByTestId('strategic-hand-plan')
+    expect(plan).toHaveTextContent('Pass on meld claims')
+    fireEvent.click(screen.getByText('Other ways to complete your hand'))
+    fireEvent.click(screen.getByRole('button', { name: /Another arrangement/ }))
+    expect(plan.querySelector('details')!.open).toBe(false)
+    expect(plan.querySelector('[data-tile="D8"][data-missing="true"]')).toBeInTheDocument()
+    expect(plan.querySelector('[data-tile="D2"][data-missing="true"]')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByText('Other ways to complete your hand'))
+    fireEvent.click(screen.getByRole('button', { name: /Alternative/ }))
+    expect(plan).not.toHaveTextContent('Pass on meld claims')
+    expect(plan).not.toHaveTextContent('reaches 8')
   })
 
   it('shows the West hand with one verified collection per plan and a switchable target', () => {
@@ -109,8 +121,11 @@ describe('shared scored plans across the five hand structures', () => {
     expect(targets).toEqual([['B4', 'B6', 'B7'], ['C2', 'C4', 'B4']])
     expect(within(screen.getByLabelText('Useful for both plans')).getByRole('img', { name: '4 Bamboo' })).toBeVisible()
     view.rerender(<StrategicHandPlan analysis={analysis} hand={hand} />)
-    for (const [index, name] of ['Main plan', 'Alternative'].entries()) {
-      fireEvent.click(screen.getByRole('button', { name }))
+    for (const index of [0, 1]) {
+      if (index === 1) {
+        fireEvent.click(screen.getByText('Other ways to complete your hand'))
+        fireEvent.click(screen.getByRole('button', { name: /Alternative/ }))
+      }
       const arrangement = screen.getByRole('region', { name: 'One scored arrangement' })
       expect([...arrangement.querySelectorAll('[data-missing="true"]')].map(tile => tile.getAttribute('data-tile')).sort()).toEqual(targets[index]!.sort())
       expect(arrangement.querySelectorAll('[data-missing="false"]')).toHaveLength(11)
@@ -147,7 +162,6 @@ describe('shared scored plans across the five hand structures', () => {
     expect(fallback.plan.shape).toBe('standard')
     expect(fallback.plan.key).not.toBe(plans[0]!.key)
     view.rerender(<StrategicHandPlan analysis={analysis} hand={state.players[0].hand} />)
-    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Another scoring combination within Four groups and a pair')
     expect(screen.getByTestId('strategic-fallback')).toHaveTextContent(scoringPlanName(fallback.plan))
   }, 30000)
 

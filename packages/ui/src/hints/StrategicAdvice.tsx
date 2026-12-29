@@ -8,36 +8,6 @@ import { planAdvice } from './planAdvice.js'
 import { closeAlternativeReason, discardPlanExplanation, honourPungExplanation } from './discardExplanation.js'
 export { STRATEGIC_SHAPE_LABEL } from './strategicPresentation.js'
 
-export function StrategicRoutes({ analysis }: { analysis: PreTenpaiAnalysis }) {
-  const selected = analysis.discards.find(item => item.tile === analysis.recommendedDiscard)
-  if (!selected) return null
-  const routes = selected.routes.toSorted((a, b) =>
-    (b.completedExamples > 0 ? 1 : 0) - (a.completedExamples > 0 ? 1 : 0) ||
-    (a.distance ?? Infinity) - (b.distance ?? Infinity) ||
-    b.completedExamples - a.completedExamples)
-  return (
-    <section className="flex flex-col gap-2 text-sm" aria-label="Five winning structures">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Promising structures and alternatives</h4>
-      <ul className="flex flex-col gap-2">
-        {routes.map(route => {
-          const useful = route.usefulTiles.reduce((sum, tile) => sum + tile.unseen, 0)
-          return <li key={route.shape} className="rounded border border-neutral-700 p-2">
-            <div className="flex justify-between gap-2"><strong>{STRATEGIC_SHAPE_LABEL[route.shape]}</strong><span>{route.distance === null ? 'No available structure found' : `${route.distance} incoming tile${route.distance === 1 ? '' : 's'}${route.distanceEvidence === 'structuralEstimate' ? ' (structural estimate)' : ''}`} · {useful} useful unseen cop{useful === 1 ? 'y' : 'ies'}</span></div>
-            {route.supportingTiles.length > 0 && <p className="text-neutral-300">Supporting: {route.supportingTiles.map(tileDisplayName).join(', ')}</p>}
-            {route.missingTiles.length > 0 && <p className="text-neutral-300">One example needs: {route.missingTiles.map(item => `${item.count} ${tileDisplayName(item.type)} (${item.unseen} unseen)`).join(', ')}</p>}
-            {route.completedExamples > 0 && <p className="text-emerald-300">{route.completedExamples} verified completed-hand example{route.completedExamples === 1 ? '' : 's'} reach 8 points under at least one ordinary win method.</p>}
-            {route.pointsRange && <p className="text-neutral-400">Scored completed-hand examples: {route.pointsRange[0]}–{route.pointsRange[1]} points across modeled win methods; future scores may differ.</p>}
-            <p className={route.claimInvalidates ? 'text-amber-300' : 'text-neutral-400'}>
-              {route.claimInvalidates ? 'Claiming a meld would close this structure.' : 'A meld claim does not automatically close this structure; the remaining tiles still have to fit.'}
-            </p>
-          </li>
-        })}
-      </ul>
-      <p className="text-xs text-neutral-400">{analysis.assumptions} {analysis.scoreBudgetReached ? `Only ${analysis.scoredTargets} of ${analysis.reachableTargets} available examples within the search horizon were scored.` : ''}</p>
-    </section>
-  )
-}
-
 function PlanCard({ advice, index }: { advice: NonNullable<ReturnType<typeof planAdvice>>; index: number }) {
   const { plan, example, group, finish, claim, development } = advice
   const qualifies = (s?: ScoredScenario) => s && s.basicPoints >= 8 && s.supportsPlan !== false
@@ -65,7 +35,7 @@ function PlanCard({ advice, index }: { advice: NonNullable<ReturnType<typeof pla
     </div>
     <div className="text-neutral-200">{development}</div>
     <div className="mt-auto text-amber-200">
-      {claim} {!(draw && discard) && <strong>{other && other.basicPoints >= 8
+      {claim ?? 'Recheck the score before claiming.'} {!(draw && discard) && <strong>{other && other.basicPoints >= 8
         ? `${otherMethod} scores ${other.basicPoints} with another pattern.`
         : `${method} ${other ? 'needed here' : 'verified'}. ${otherMethod} ${other ? `scores ${other.basicPoints} (below 8).` : 'unchecked.'}`}</strong>}
     </div>

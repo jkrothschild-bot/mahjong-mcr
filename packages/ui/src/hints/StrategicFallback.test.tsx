@@ -100,11 +100,9 @@ describe('evidence-based Hand plan fallback', () => {
     render(<StrategicHandPlan analysis={value} />)
     const explanation = screen.getByTestId('strategic-fallback')
     expect(explanation).toHaveTextContent(scoringPlanName(alternative))
-    expect(explanation).toHaveTextContent('Another scoring combination within Four groups and a pair')
     expect(explanation).toHaveTextContent('If you draw 1 Bamboo')
-    expect(explanation).toHaveTextContent('each would still need 2 more tiles')
-    expect(explanation).toHaveTextContent('then collect 2, 3 Bamboo')
-    expect(explanation).toHaveTextContent('Keep the main plan until the hand changes')
+    expect(explanation).toHaveTextContent('Both plans would need 2 more tiles')
+    expect(explanation).toHaveTextContent('Then collect 2, 3 Bamboo')
     expect(JSON.stringify(value)).toBe(before)
     expect(strategicFallback(value)).toEqual(fallback)
   })
@@ -170,7 +168,7 @@ describe('evidence-based Hand plan fallback', () => {
     const main = methodOnly(mainPlan(), 'selfDraw')
     const alternative = methodOnly(plan([['B1'], ['B2']], 51, 'sevenPairs'), 'selfDraw')
     render(<StrategicHandPlan analysis={analysis(main, alternative)} />)
-    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Self-draw is verified for every remaining final tile')
+    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Self-draw works with every remaining final tile')
     expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Calling a chow, pung or exposed kong would rule out this alternative')
   })
 
@@ -190,8 +188,8 @@ describe('evidence-based Hand plan fallback', () => {
     render(<StrategicHandPlan analysis={value} />)
     const explanation = screen.getByTestId('strategic-fallback')
     expect(explanation).not.toHaveTextContent(`This finish needs ${method === 'selfDraw' ? 'a self-draw' : 'a discard win'}`)
-    expect(explanation).toHaveTextContent(`${method === 'selfDraw' ? 'Self-draw' : 'A discard win'} is verified for every remaining final tile`)
-    expect(explanation).toHaveTextContent('Other methods may depend on the final tile; see Scoring')
+    expect(explanation).toHaveTextContent(`${method === 'selfDraw' ? 'Self-draw' : 'A discard win'} works with every remaining final tile`)
+    expect(explanation).toHaveTextContent('Other methods may depend on the final tile')
   })
 
   it('distinguishes closed-hand points from a structure that forbids calls', () => {
@@ -213,7 +211,7 @@ describe('evidence-based Hand plan fallback', () => {
     expect(fallback.remaining.find(tile => tile.type === 'B1')?.count).toBe(1)
     render(<StrategicHandPlan analysis={value} hand={hand} />)
     expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('If you draw 1 Bamboo')
-    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('then collect 1, 2 Bamboo')
+    expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('Then collect 1, 2 Bamboo')
   })
 
   it.each(['unsupported', 'belowEight', 'missingEvidence'] as const)('omits %s plan evidence', kind => {
@@ -232,7 +230,7 @@ describe('evidence-based Hand plan fallback', () => {
     const drawable = plan([['B1']], 51)
     render(<StrategicHandPlan analysis={analysis(mainPlan(), drawable)} />)
     expect(screen.getByTestId('strategic-fallback')).toHaveTextContent('by self-draw')
-    expect(screen.queryByText(/For that finish, then collect/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Then collect/)).not.toBeInTheDocument()
   })
 
   it('omits a redundant plan identity and old payloads without scored plans', () => {
