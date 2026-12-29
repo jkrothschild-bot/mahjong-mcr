@@ -1,26 +1,14 @@
 import { useState } from 'react'
-import { fanMetaForMatch, pointsForFanMatch, type Hand, type PreTenpaiAnalysis, type StrategicScoringPlan, type TileTypeId } from '@mahjong-mcr/engine'
+import { fanMetaForMatch, pointsForFanMatch, type Hand, type PreTenpaiAnalysis, type StrategicScoringPlan } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
-import { TileFaceContent } from '../tiles/TileFaceContent.js'
-import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
+import { TargetHand, TileStrip } from './CoachTiles.js'
+import { planAdvice } from './planAdvice.js'
 import { StrategicRoutes } from './StrategicAdvice.js'
 import { strategicFallback } from './strategicFallback.js'
 import {
-  compactTiles, groupScoredExamples, interchangeableDrawCount, primaryExamples, primaryStrategy, representativePlanFinish, retainedBlocks,
-  retainedCommonTo, scoringPlanName, selectedStrategy, supportedPlans, STRATEGIC_SHAPE_LABEL, type ScoredExample, type ScoredGroup, type ScoredScenario,
+  compactTiles, featuredPlans, handCounts, groupScoredExamples, interchangeableDrawCount, primaryExamples, primaryStrategy, representativePlanFinish,
+  retainedCommonTo, scoringPlanName, selectedStrategy, supportedPlans, STRATEGIC_SHAPE_LABEL, type ScoredGroup, type ScoredScenario,
 } from './strategicPresentation.js'
-
-export function CoachTile({ type }: { type: TileTypeId }) {
-  return <div className={tileFaceCompactClassName()} role="img" aria-label={tileDisplayName(type)} title={tileDisplayName(type)}>
-    <TileFaceContent typeId={type} />
-  </div>
-}
-
-function TileStrip({ tiles, label }: { tiles: readonly { type: TileTypeId; count: number }[]; label: string }) {
-  return <div aria-label={label} className="flex flex-wrap gap-1">
-    {tiles.flatMap(tile => Array.from({ length: tile.count }, (_, copy) => <CoachTile key={`${tile.type}-${copy}`} type={tile.type} />))}
-  </div>
-}
 
 function DiscardContext({ analysis }: { analysis: PreTenpaiAnalysis }) {
   const selected = selectedStrategy(analysis)
@@ -30,29 +18,18 @@ function DiscardContext({ analysis }: { analysis: PreTenpaiAnalysis }) {
 const disclosureClass = 'rounded-md border border-neutral-700 px-3 py-1 text-sm'
 const summaryClass = 'min-h-11 cursor-pointer py-3 font-medium text-indigo-200'
 
-function RetainedPlanBlocks({ example }: { example: ScoredExample }) {
-  const blocks = retainedBlocks(example)
-  if (blocks.length === 0) return null
-  return <section aria-label="One scored arrangement" className="flex flex-col gap-2">
-    <h5 className="font-medium text-neutral-200">One way to use your retained tiles</h5>
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{blocks.map((block, index) => <div key={index} className="rounded border border-neutral-700 p-2">
-      <p className="mb-1 text-xs font-semibold text-neutral-300">{block.kind}</p>
-      {block.retained.length > 0 && <TileStrip tiles={block.retained} label={`${block.kind} retained tiles ${index + 1}`} />}
-      {block.missing.length > 0 && <p className="mt-1 text-xs text-neutral-400">Collect {compactTiles(block.missing)} for this {block.kind.toLowerCase()}.</p>}
-    </div>)}</div>
-    <p className="text-xs text-neutral-400">Each held copy is used once in this arrangement. Other checked finishes may arrange the tiles differently.</p>
-  </section>
-}
-
-export function StrategicHandPlan({ analysis, onScoring }: { analysis: PreTenpaiAnalysis; hand?: Hand; onScoring?: () => void }) {
+export function StrategicHandPlan({ analysis, hand, onScoring }: { analysis: PreTenpaiAnalysis; hand?: Hand; onScoring?: () => void }) {
+  const [key, setKey] = useState<string>()
   const selected = selectedStrategy(analysis)
   const primary = primaryStrategy(analysis)
   if (!selected || !primary) return <p className="text-sm text-neutral-300">No plan is available for this position.</p>
-  const plans = supportedPlans(analysis)
-  const plan = plans[0]
-  const fallback = strategicFallback(analysis)
-  const representative = plan ? representativePlanFinish(plan)?.example : undefined
-  const examples = primaryExamples(analysis)
+  const plans = featuredPlans(analysis)
+  const plan = plans.find(item => item.key === key) ?? plans[0]
+  const card = plan && planAdvice(plan)
+  const alternate = plan !== plans[0]
+  const fallback = alternate ? undefined : strategicFallback(analysis)
+  const representative = card?.example
+  const examples = alternate ? plan!.examples : primaryExamples(analysis)
   const interchangeable = interchangeableDrawCount(analysis, examples)
   const retained = examples.length > 0 ? retainedCommonTo(examples) : primary.supportingTiles.map(type => ({ type, count: 1 }))
   const retainedCount = retained.reduce((sum, tile) => sum + tile.count, 0)
@@ -62,13 +39,28 @@ export function StrategicHandPlan({ analysis, onScoring }: { analysis: PreTenpai
     ? examples.flatMap(example => example.missingTiles)
     : primary.usefulTiles.map(tile => ({ ...tile, count: 1 }))).map(tile => [tile.type, tile])).values()]
   const concrete = representative?.missingTiles ?? examples[0]?.missingTiles ?? primary.missingTiles
-  const hasBlocks = !!representative && retainedBlocks(representative).length > 0
+  const held = hand ? handCounts(hand, selected.tile) : {}
+  const surplus = card ? Object.entries(held).map(([type, count]) => ({
+    type, count: count - (card.example.retainedTiles.find(tile => tile.type === type)?.count ?? 0),
+  })).filter(tile => tile.count > 0) : []
 
   return <section className="flex flex-col gap-3 text-sm" data-testid="strategic-hand-plan">
     <DiscardContext analysis={analysis} />
-    <div><p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">Main plan</p><h4 className="text-lg font-semibold text-neutral-100">{plan ? scoringPlanName(plan) : STRATEGIC_SHAPE_LABEL[primary.shape]}</h4>{plan && <p className="text-xs text-neutral-400">{STRATEGIC_SHAPE_LABEL[plan.shape]}</p>}</div>
-    {representative && hasBlocks && <RetainedPlanBlocks example={representative} />}
-    {retained.length > 0 && !hasBlocks && <div className="flex flex-col gap-2">
+    {plans.length > 1 && <div className="flex gap-2">
+      {plans.map((option, index) => <button key={option.key} type="button" aria-pressed={option === plan}
+        onClick={() => setKey(option.key)} className={`min-h-11 flex-1 rounded-md border border-indigo-500 px-2 font-medium ${option === plan ? 'bg-indigo-600 text-white' : 'text-indigo-200'}`}>
+        {index === 0 ? 'Main plan' : 'Alternative'}
+      </button>)}
+    </div>}
+    <h4 className="text-lg font-semibold text-neutral-100">{plan ? scoringPlanName(plan) : STRATEGIC_SHAPE_LABEL[primary.shape]}</h4>
+    {card && <TargetHand example={card.example} scenario={card.scenario} />}
+    {surplus.length > 0 && <div className="flex flex-wrap items-center gap-2 text-neutral-200">
+      <span>Let these go as replacements arrive</span>
+      <TileStrip tiles={surplus} label="Surplus tiles" small />
+    </div>}
+    <details className={disclosureClass} open={!card}>
+      <summary className={summaryClass}>What to keep and other draws</summary>
+      {retained.length > 0 && !card?.scenario.winningShape?.decomposition && <div className="flex flex-col gap-2">
       <p className="font-medium text-neutral-200">{examples.length === 0 ? 'Tiles supporting one possible plan' : examples.some(example => example.retainedTiles.reduce((sum, tile) => sum + tile.count, 0) !== retainedCount)
         ? 'These tiles support every shown finish' : `Keep these ${retainedCount} tiles`}</p>
       {numbered.length > 0 && <TileStrip tiles={numbered} label="Keep numbered tiles" />}
@@ -86,8 +78,9 @@ export function StrategicHandPlan({ analysis, onScoring }: { analysis: PreTenpai
         <p className="text-xs text-neutral-300">{concrete.map(tile => `${tile.count} × ${tileDisplayName(tile.type)}`).join(' · ')}</p>
       </>}
     </div>
+    </details>
     <p className={(plan?.claimInvalidates ?? primary.claimInvalidates) ? 'rounded-md border border-amber-800 bg-amber-950/20 p-2 text-amber-200' : 'text-neutral-300'}>
-      {(plan?.claimInvalidates ?? primary.claimInvalidates) ? 'Keep the hand closed. Calling a chow, pung or exposed kong would rule out this plan.' : 'Calling changes the shape and may remove points for keeping the hand closed. Recheck the new hand before committing to a call.'}
+      {plan?.claimInvalidates && plan.shape === 'knittedStraight' ? 'No more melds. The group outside your knitted tiles is already declared.' : (plan?.claimInvalidates ?? primary.claimInvalidates) ? 'Keep the hand closed. Calling a chow, pung or exposed kong would rule out this plan.' : 'Calling changes the shape and may remove points for keeping the hand closed. Recheck the new hand before committing to a call.'}
     </p>
     {fallback && <details className={disclosureClass} data-testid="strategic-fallback">
       <summary className={summaryClass}>When to consider another plan</summary>
@@ -132,7 +125,7 @@ function groupName(group: ScoredGroup) {
 
 function MethodFans({ scenario, onFanClick }: { scenario: ScoredScenario | undefined; onFanClick?: (fanId: number) => void }) {
   if (!scenario) return <p className="text-neutral-400">This method was not checked.</p>
-  return <ul className="flex flex-col gap-1 text-xs" aria-label={`${scenario.winMethod === 'discard' ? 'Discard win' : 'Self-draw'} fan contributions`}>
+  return <ul className="flex flex-col gap-1 text-sm" aria-label={`${scenario.winMethod === 'discard' ? 'Discard win' : 'Self-draw'} fan contributions`}>
     {scenario.fanMatches.map((fan, index) => <li key={index} className="flex justify-between gap-2">
       {onFanClick ? <button type="button" className="min-h-11 text-left underline decoration-dotted underline-offset-2 text-indigo-200" onClick={() => onFanClick(fan.fanId)}>{fanMetaForMatch(fan).name}{fan.count > 1 ? ` ×${fan.count}` : ''}</button>
         : <span>{fanMetaForMatch(fan).name}{fan.count > 1 ? ` ×${fan.count}` : ''}</span>}
@@ -212,6 +205,13 @@ function ScoringPlanExample({ plan, onFanClick }: { plan: StrategicScoringPlan; 
         {scenario && <span className="block text-xs font-normal">{scenario.basicPoints >= 8 ? scenario.supportsPlan === false ? 'Qualifies via another pattern' : 'At least 8 before flowers' : 'Below 8 before flowers'}</span>}
       </td>)}</tr></tbody>
     </table>
+    <p className="text-neutral-200">{finish.finalTiles.length === example.missingTiles.length
+      ? 'Any of these missing types can be the final tile for this example.'
+      : `For these totals, the final tile must be ${finish.finalTiles.map(tileDisplayName).join(' or ')}.`}</p>
+    <div className="grid grid-cols-2 gap-3">
+      <div><h6 className="mb-1 font-semibold text-neutral-200">Discard win</h6><MethodFans scenario={group.discard} onFanClick={onFanClick} /></div>
+      <div><h6 className="mb-1 font-semibold text-neutral-200">Self-draw</h6><MethodFans scenario={group.selfDraw} onFanClick={onFanClick} /></div>
+    </div>
     <details className="rounded border border-neutral-700 px-2">
       <summary className={summaryClass}>Show this plan’s worked finish</summary>
       <div className="flex flex-col gap-3 pb-2">
@@ -219,14 +219,6 @@ function ScoringPlanExample({ plan, onFanClick }: { plan: StrategicScoringPlan; 
         <p className="font-medium text-neutral-200">Collect this complete set</p>
         <TileStrip tiles={example.missingTiles} label={`Missing tiles for ${scoringPlanName(plan)}`} />
         <p className="text-xs text-neutral-300">{example.missingTiles.map(tile => `${tile.count} × ${tileDisplayName(tile.type)}`).join(' · ')}</p>
-        <p className="text-neutral-300">{finish.finalTiles.length === example.missingTiles.length
-          ? 'Any of these missing types can be the final tile for this example.'
-          : `For these totals, the final tile must be ${finish.finalTiles.map(tileDisplayName).join(' or ')}.`}</p>
-        <RetainedPlanBlocks example={example} />
-        <div className="grid grid-cols-2 gap-3">
-          <div><h6 className="mb-1 font-semibold text-neutral-200">Discard win</h6><MethodFans scenario={group.discard} onFanClick={onFanClick} /></div>
-          <div><h6 className="mb-1 font-semibold text-neutral-200">Self-draw</h6><MethodFans scenario={group.selfDraw} onFanClick={onFanClick} /></div>
-        </div>
         <p className="text-xs text-neutral-400">These are the awarded fans for one complete finish after scoring exclusions. A different final tile, call or winning method may change them.</p>
         {(example.calls?.length ?? 0) > 0 && <p className="text-xs text-neutral-300">The example keeps your {example.calls!.length} existing declared group{example.calls!.length === 1 ? '' : 's'}; it assumes no additional calls.</p>}
         {ordered.length > 1 && <button type="button" onClick={() => setExampleIndex(index => index + 1)} className="min-h-11 rounded border border-indigo-600 px-3 text-left text-indigo-200">Next checked finish →</button>}
@@ -237,8 +229,8 @@ function ScoringPlanExample({ plan, onFanClick }: { plan: StrategicScoringPlan; 
 
 function ScoredPlans({ analysis, onFanClick }: { analysis: PreTenpaiAnalysis; onFanClick?: (fanId: number) => void }) {
   const plans = supportedPlans(analysis)
-  const primary = plans.slice(0, 2)
-  const secondary = plans.slice(2)
+  const primary = featuredPlans(analysis)
+  const secondary = plans.filter(plan => !primary.includes(plan))
   const belowEight = (analysis.scoredExamples ?? []).filter(example => example.scenarios.length > 0 && example.scenarios.every(scenario => scenario.basicPoints < 8))
   return <section className="flex min-w-0 flex-col gap-3 text-sm" data-testid="strategic-scoring">
     <DiscardContext analysis={analysis} />

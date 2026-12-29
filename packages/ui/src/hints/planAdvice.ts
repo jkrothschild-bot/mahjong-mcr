@@ -1,7 +1,9 @@
 import { combinations3, fanMetaForMatch, fanPlanningMetadata, pointsForFanMatch, type StrategicScoringPlan, type TileTypeId } from '@mahjong-mcr/engine'
-import { representativePlanFinish, type ScoredExample, type ScoredScenario } from './strategicPresentation.js'
+import { compactTiles, representativePlanFinish, type ScoredExample, type ScoredScenario } from './strategicPresentation.js'
 
-type Missing = ScoredExample['missingTiles'][number]
+import { tileDisplayName } from '../board/tileNames.js'
+import { targetGroups } from './CoachTiles.js'
+
 const supports = (s?: ScoredScenario) => !!s && s.basicPoints >= 8 && s.supportsPlan !== false
 
 // Highlight the runs in an already awarded straight. The scorer supplies the
@@ -19,32 +21,27 @@ function straightTiles(scenario: ScoredScenario): Set<TileTypeId> | undefined {
   return new Set(runs[0]!.flatMap(set => set.tiles))
 }
 
-function tileAdvice(plan: StrategicScoringPlan, example: ScoredExample, scenario: ScoredScenario) {
-  const examples = plan.examples.filter(item => item.scenarios.some(supports))
-  const common: Missing[] = []
-  const other: Missing[] = []
-  const runs = straightTiles(scenario)
-  for (const tile of example.missingTiles) {
-    if (tile.unseen < tile.count) continue
-    const shared = Math.min(...examples.map(item => item.missingTiles.find(m => m.type === tile.type)?.count ?? 0))
-    const count = runs ? Number(runs.has(tile.type) && tile.count === 1) : shared
-    if (count > 0) common.push({ ...tile, count })
-    if (tile.count > count) other.push({ ...tile, count: tile.count - count })
+function development(example: ScoredExample, scenario: ScoredScenario, straight?: Set<TileTypeId>) {
+  const groups = targetGroups(example, scenario)
+  const pair = groups.find(group => group.label === 'Pair' && group.tiles.every(tile => !tile.missing))
+  const pung = groups.find(group => group.label === 'Pung' && group.tiles.some(tile => tile.missing))
+  const keptPung = groups.find(group => group.label === 'Pung' && group.tiles.every(tile => !tile.missing))
+  const name = (group: typeof groups[number]) => tileDisplayName(group.tiles[0]!.type)
+  if (straight) {
+    const needed = example.missingTiles.filter(tile => straight.has(tile.type))
+    if (needed.length) return `Build the straight with ${compactTiles(needed)}.`
   }
-  const alternatives = examples.filter(item => item !== example)
-  const extras = alternatives.map(item => item.missingTiles.filter(tile =>
-    tile.unseen >= tile.count && !common.some(m => m.type === tile.type && m.count >= tile.count)))
-  const singleChoice = !runs && other.length === 1 && extras.length > 0 && extras.every(set => set.length === 1 && set[0]!.count === 1)
-    && other[0]!.count === 1 && common.reduce((sum, tile) => sum + tile.count, 0) === example.distance - 1
-  const choices = singleChoice ? [...new Set([other[0]!, ...extras.map(set => set[0]!)].map(tile => tile.type))] : []
-  return {
-    priority: common,
-    other,
-    choices,
-    alternatives: alternatives.length > 0,
-    straight: !!runs && common.some(tile => runs.has(tile.type)),
-    useful: new Set(examples.flatMap(item => item.missingTiles.filter(tile => tile.unseen >= tile.count).map(tile => tile.type))),
-  }
+  if (example.shape === 'sevenPairs') return 'Match your single tiles to make seven pairs.'
+  if (example.shape === 'thirteenOrphans') return 'Keep one of each terminal and honour, plus a pair.'
+  if (example.shape === 'honorsAndKnittedTiles') return 'Keep the honours and spaced runs in each suit.'
+  if (example.shape === 'knittedStraight') return 'Build three spaced runs, a group and a pair.'
+  if (pung && keptPung) return `Keep your ${name(keptPung)} pung and build another with ${name(pung)}.`
+  if (pung) return `Build a pung of ${name(pung)}.`
+  if (pair && groups.some(group => group.label === 'Chow')) return `Keep your ${name(pair)} pair and finish the chows.`
+  const chow = groups.find(group => group.label === 'Chow' && group.tiles.some(tile => tile.missing))
+  if (chow) return `Complete the run of ${compactTiles(chow.tiles.map(tile => ({ type: tile.type, count: 1 })))}.`
+  if (keptPung) return `Keep your ${name(keptPung)} pung and finish the pair.`
+  return 'Keep these groups together as you draw.'
 }
 
 function claimAdvice(plan: StrategicScoringPlan, scenario: ScoredScenario, structural: number) {
@@ -54,19 +51,19 @@ function claimAdvice(plan: StrategicScoringPlan, scenario: ScoredScenario, struc
   const closed = scenario.fanMatches.filter(fan => fanPlanningMetadata(fan.fanId).requiresClosedHand)
   const closedPoints = closed.reduce((sum, fan) => sum + pointsForFanMatch(fan), 0)
   if (closedPoints && scenario.basicPoints - closedPoints < 8)
-    return 'Keep it concealed. This finish needs the bonus to reach 8.'
+    return 'Keep concealed to reach 8.'
   if (plan.shape === 'knittedStraight') return 'Only one group can be claimed. Check that it fits the knitted hand.'
   if (plan.fanMatches.some(fan => fanPlanningMetadata(fan.fanId).requiresClosedHand))
-    return 'Keep it concealed to preserve this pattern. Recheck the score before claiming.'
+    return 'Keep concealed to preserve this pattern.'
   if (plan.fanMatches.some(fan => fan.fanId === 53))
-    return 'Melded Hand needs four exposed groups and a discard win. Check the score before claiming.'
+    return 'Melded Hand needs four exposed groups and a discard win.'
   if (structural >= 8) {
     const anchor = plan.fanMatches.find(fan => pointsForFanMatch(fan) >= 8 && !fanPlanningMetadata(fan.fanId).requiresClosedHand)
     const basis = anchor ? fanMetaForMatch(anchor).name : 'These patterns'
     const claim = plan.fanMatches.some(fan => fan.fanId === 63) ? 'a matching chow' : 'a matching meld'
-    return `${basis} ${anchor ? 'reaches' : 'reach'} 8 without concealment points. Consider ${claim} if it keeps the pattern.`
+    return `${basis} ${anchor ? 'reaches' : 'reach'} 8. You can consider ${claim}.`
   }
-  return 'Check the score before claiming. The winning tile or method can change the points.'
+  return 'Recheck the score before claiming.'
 }
 
 export function planAdvice(plan: StrategicScoringPlan) {
@@ -79,10 +76,11 @@ export function planAdvice(plan: StrategicScoringPlan) {
     return meta.planIdentity && !meta.ordinaryMethodDependent && !meta.requiresClosedHand
   })
   const subtotal = structural.reduce((sum, fan) => sum + pointsForFanMatch(fan), 0)
-  const tiles = tileAdvice(plan, example, scenario)
+  const useful = new Set(plan.examples.flatMap(item => item.missingTiles
+    .filter(tile => tile.unseen >= tile.count).map(tile => tile.type)))
   return {
-    ...tiles, plan, group, finalTile: finish.finalTiles[0]!, subtotal,
-    breakdown: structural.map(pointsForFanMatch).join(' + '),
+    plan, example, group, finish, scenario, useful,
+    development: development(example, scenario, straightTiles(scenario)),
     claim: claimAdvice(plan, scenario, subtotal),
   }
 }

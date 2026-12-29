@@ -28,7 +28,7 @@ describe('focused pre-tenpai Hand Coach views', () => {
     for (const plan of analysis.plans!.slice(0, 2)) expect(advice).toHaveTextContent(scoringPlanName(plan))
     expect(screen.queryByRole('region', { name: 'Five winning structures' })).not.toBeInTheDocument()
     expect(advice).not.toHaveTextContent('27')
-    expect(advice).toHaveTextContent('5 incoming tiles including the winner')
+    expect(advice).toHaveTextContent('5 more tiles needed')
     fireEvent.click(screen.getByText('Why keep 2 Characters?'))
     expect(advice).toHaveTextContent('Discarding 2 Characters would break both runs')
     expect(advice).toHaveTextContent('one benefit')
@@ -82,7 +82,7 @@ describe('focused pre-tenpai Hand Coach views', () => {
     const missing = primaryExamples(analysis)[0]!.missingTiles[0]!
     expect(missing.count).toBe(2)
     const view = render(<StrategicBestMove analysis={analysis} hand={state.players[0].hand} />)
-    expect(screen.getAllByTestId('advice-scoring-plan')[0]).toHaveTextContent('2 ×')
+    expect(within(screen.getAllByTestId('advice-scoring-plan')[0]!).getAllByRole('img')).toHaveLength(2)
     view.rerender(<StrategicHandPlan analysis={analysis} hand={state.players[0].hand} />)
     expect(screen.queryByText(/Collect any/)).not.toBeInTheDocument()
     const completeSet = screen.getByLabelText('One complete missing set')

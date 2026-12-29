@@ -1,12 +1,12 @@
 import { fanMetaForMatch, pungValueOf, type GameState, type Hand, type PreTenpaiAnalysis, type Seat, type TileTypeId } from '@mahjong-mcr/engine'
 import { tileDisplayName } from '../board/tileNames.js'
-import { compactTiles, handCounts, representativePlanFinish, retainedBlocks, selectedStrategy, supportedPlans } from './strategicPresentation.js'
+import { compactTiles, handCounts, representativePlanFinish, retainedBlocks, selectedStrategy, supportedPlans, featuredPlans } from './strategicPresentation.js'
 
 const isHonour = (type: TileTypeId) => /^(W[ESWN]|D[RGW])$/.test(type)
 
 export function discardPlanExplanation(analysis: PreTenpaiAnalysis, hand?: Hand): string | undefined {
   const selected = selectedStrategy(analysis)
-  const plans = supportedPlans(analysis).slice(0, 2)
+  const plans = featuredPlans(analysis)
   if (!selected || plans.length === 0) return undefined
   const name = tileDisplayName(selected.tileType)
   const examples = plans.flatMap(plan => plan.examples.filter(example => example.scenarios.some(scenario =>
@@ -14,16 +14,16 @@ export function discardPlanExplanation(analysis: PreTenpaiAnalysis, hand?: Hand)
   // All Chows is evidenced by the scored plan, not inferred from a few
   // suited blocks. Its no-honours requirement is mcr_EN.pdf §3.8.1, fan63.
   if (isHonour(selected.tileType) && plans.every(plan => plan.fanMatches.some(fan => fan.fanId === 63))) {
-    return 'All Chows, which uses no honours, fits these plans. All honours must eventually leave the hand.'
+    return 'All Chows uses no honours. Start by letting this one go.'
   }
   const counts = hand ? handCounts(hand) : undefined
   const targetsKnown = examples.length > 0 && examples.every(example => example.targetCounts !== undefined)
   if (targetsKnown && examples.every(example => !example.targetCounts!.some(tile => tile.type === selected.tileType))) {
-    return `${name} is not used in the leading checked finishes. Discarding it preserves the tiles those scoring plans need.`
+    return plans.length === 1 ? `This finish doesn’t need ${name}.` : `Neither of these finishes needs ${name}.`
   }
   if (counts && targetsKnown && examples.every(example =>
     (example.targetCounts!.find(tile => tile.type === selected.tileType)?.count ?? 0) < (counts[selected.tileType] ?? 0))) {
-    return `You have more copies of ${name} than the leading checked finishes need. Release one while keeping the copies used in those plans.`
+    return `You have an extra copy of ${name}. Keep the rest for your groups.`
   }
   const example = representativePlanFinish(plans[0]!)?.example
   const blocks = example ? retainedBlocks(example).filter(block => block.retained.length > 0)

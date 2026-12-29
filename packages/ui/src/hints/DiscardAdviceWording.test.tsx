@@ -17,16 +17,16 @@ describe('evidence-based discard advice wording', () => {
     const { advice, analysis } = adviceFor(suppliedHonourAdviceState())
     expect(advice).toHaveTextContent('Discard East Wind')
     expect(screen.getByTestId('equally-effective-discards')).toHaveTextContent('Green Dragon, Red Dragon, North Wind are equally effective alternatives')
-    expect(advice).toHaveTextContent('by all checked ranking measures')
-    expect(advice).toHaveTextContent('All honours must eventually leave the hand')
+    expect(advice).toHaveTextContent('for the options checked')
+    expect(advice).toHaveTextContent('All Chows uses no honours')
     expect(advice).toHaveTextContent('East Wind (prevalent wind), Green Dragon, Red Dragon, North Wind (seat wind): 2 points')
     expect(advice).toHaveTextContent('not earned yet')
     expect(advice).toHaveTextContent('below 8')
     expect(advice).toHaveTextContent('Self-draw')
-    expect(advice).toHaveTextContent('Flexible draws for both plans')
+    expect(advice).toHaveTextContent('Useful for both plans')
     expect(advice).not.toHaveTextContent('Release this tile while keeping')
     expect(analysis.discards[0]!.nearestQualifyingDistance).toBe(4)
-    if (analysis.comparison?.partial) expect(advice).toHaveTextContent('further analysis may change this suggestion')
+    if (analysis.comparison?.partial) expect(advice).toHaveTextContent('Other finishes may be possible')
   })
 
   it.each(['east', 'south'] as const)('explains ordinary, double-value and dragon honours with seat %s', seatWind => {
@@ -84,7 +84,7 @@ describe('evidence-based discard advice wording', () => {
     const state = suppliedHonourAdviceState()
     const analysis = analyzePreTenpai(state, 0)
     render(<StrategicBestMove analysis={{ ...analysis, plans: analysis.plans!.slice(0, 2).map(plan => ({ ...plan, shape: 'knittedStraight' })) }} />)
-    expect(screen.getByTestId('strategic-best-move')).toHaveTextContent('All Chows, which uses no honours')
+    expect(screen.getByTestId('strategic-best-move')).toHaveTextContent('All Chows uses no honours')
     expect(screen.getByTestId('strategic-best-move')).not.toHaveTextContent('four chows and a pair')
   })
 
@@ -95,7 +95,7 @@ describe('evidence-based discard advice wording', () => {
       comparison: { ...analysis.comparison!, equallyEffective: analysis.comparison!.equallyEffective!.map(item => ({ ...item, methodSupport: 'conditional' })) },
     }} />)
     const equal = screen.getByTestId('equally-effective-discards')
-    expect(equal).toHaveTextContent('by all checked ranking measures')
+    expect(equal).toHaveTextContent('for the options checked')
     expect(equal).toHaveTextContent('Their scoring combinations and final-tile conditions may differ')
     expect(equal).not.toHaveTextContent('matching winning methods')
   })

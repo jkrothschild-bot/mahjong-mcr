@@ -2,7 +2,8 @@ import type { GameState, Hand, PreTenpaiAnalysis, Seat, TileTypeId } from '@mahj
 import { tileDisplayName } from '../board/tileNames.js'
 import { TileFaceContent } from '../tiles/TileFaceContent.js'
 import { tileFaceCompactClassName } from '../tiles/tileStyles.js'
-import { chowComparison, compactTiles, primaryStrategy, scoringPlanName, selectedStrategy, supportedPlans, STRATEGIC_SHAPE_LABEL, type ScoredScenario } from './strategicPresentation.js'
+import { chowComparison, featuredPlans, primaryStrategy, scoringPlanName, selectedStrategy, STRATEGIC_SHAPE_LABEL, type ScoredScenario } from './strategicPresentation.js'
+import { TileStrip } from './CoachTiles.js'
 import { planAdvice } from './planAdvice.js'
 import { closeAlternativeReason, discardPlanExplanation, honourPungExplanation } from './discardExplanation.js'
 export { STRATEGIC_SHAPE_LABEL } from './strategicPresentation.js'
@@ -37,33 +38,37 @@ export function StrategicRoutes({ analysis }: { analysis: PreTenpaiAnalysis }) {
   )
 }
 
-function MethodTotal({ label, scenario }: { label: string; scenario?: ScoredScenario }) {
-  const qualifies = scenario && scenario.basicPoints >= 8
-  return <span>{label} <strong className={qualifies ? 'text-emerald-200' : 'text-amber-200'}>
-    {scenario?.basicPoints ?? 'unchecked'}
-  </strong>{scenario && (qualifies ? scenario.supportsPlan === false ? ' (other pattern)' : '' : ' (below 8)')}</span>
-}
-
 function PlanCard({ advice, index }: { advice: NonNullable<ReturnType<typeof planAdvice>>; index: number }) {
-  const { plan, group, priority, other, choices, finalTile, subtotal, breakdown, claim, straight, alternatives } = advice
-  return <article data-testid="advice-scoring-plan" className="flex flex-col rounded-md border border-indigo-800 bg-indigo-950/30 p-2 text-sm leading-5">
-    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-xs font-semibold text-indigo-200">
-      <h5>{index === 0 ? 'Main plan' : 'Alternative'}</h5>
-      {subtotal > 0 && <span className="text-neutral-300">Structural points {breakdown.includes('+') ? `${breakdown} = ` : ''}<strong>{subtotal}</strong></span>}
-      <span>{plan.distance} incoming tile{plan.distance === 1 ? '' : 's'} including the winner</span>
+  const { plan, example, group, finish, claim, development } = advice
+  const qualifies = (s?: ScoredScenario) => s && s.basicPoints >= 8 && s.supportsPlan !== false
+  const discard = qualifies(group.discard)
+  const draw = qualifies(group.selfDraw)
+  const other = discard ? group.selfDraw : group.discard
+  const method = discard ? 'Discard win' : 'Self-draw'
+  const otherMethod = discard ? 'Self-draw' : 'Discard win'
+  const sameTotals = finish.finalTiles.length === example.missingTiles.length
+  const last = finish.finalTiles.map(tileDisplayName).join(' or ')
+  return <article data-testid="advice-scoring-plan" className={`flex min-w-0 flex-col gap-1.5 rounded-lg border p-3 text-sm leading-5 ${index === 0 ? 'border-indigo-400/70 bg-indigo-950/40' : 'border-neutral-600 bg-neutral-800/60'}`}>
+    <div className="flex flex-wrap items-center justify-between gap-x-2">
+      <h5 className="font-semibold text-indigo-200">{index === 0 ? 'Main plan' : 'Alternative'}</h5>
+      <span className="font-medium text-neutral-200">{plan.distance} more tile{plan.distance === 1 ? '' : 's'} needed</span>
     </div>
-    <p className="font-semibold text-neutral-100">{scoringPlanName(plan)}</p>
-    <div className="flex flex-wrap gap-x-3 text-neutral-200">
-      <span>With {tileDisplayName(finalTile)} last</span>
-      <MethodTotal label="Discard win" scenario={group.discard} />
-      <MethodTotal label="Self-draw" scenario={group.selfDraw} />
+    <p className="text-base font-semibold leading-5 text-neutral-100">{scoringPlanName(plan)}</p>
+    <div className="flex flex-wrap gap-x-3 text-emerald-200">
+      {discard && <span>Discard win <strong className="text-lg">{group.discard!.basicPoints}</strong> points</span>}
+      {draw && <span>Self-draw <strong className="text-lg">{group.selfDraw!.basicPoints}</strong> points</span>}
     </div>
-    {priority.length > 0 && <div className="text-neutral-100"><strong className="text-indigo-200">Priority{straight ? ' for the straight' : ''}</strong> {compactTiles(priority)}</div>}
-    {other.length > 0 && <div className="text-neutral-300">
-      {choices.length > 0 ? <>Add {choices.map(tileDisplayName).join(' or ')}</>
-        : <>{priority.length ? 'Also useful' : 'Look for'} {compactTiles(other)}{alternatives ? ' in one finish' : ''}</>}
-    </div>}
-    {claim && <div className="text-amber-200">{claim}</div>}
+    {!sameTotals && <div className="text-neutral-300">With {last} last</div>}
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="font-medium text-neutral-200">Collect</span>
+      <TileStrip label="Collect for this finish" tiles={example.missingTiles} small />
+    </div>
+    <div className="text-neutral-200">{development}</div>
+    <div className="mt-auto text-amber-200">
+      {claim} {!(draw && discard) && <strong>{other && other.basicPoints >= 8
+        ? `${otherMethod} scores ${other.basicPoints} with another pattern.`
+        : `${method} ${other ? 'needed here' : 'verified'}. ${otherMethod} ${other ? `scores ${other.basicPoints} (below 8).` : 'unchecked.'}`}</strong>}
+    </div>
   </article>
 }
 
@@ -71,7 +76,7 @@ export function StrategicBestMove({ analysis, hand, state, forSeat, unseenCounts
   const selected = selectedStrategy(analysis)
   if (!selected) return null
   const primary = primaryStrategy(analysis)
-  const plans = supportedPlans(analysis).slice(0, 2)
+  const plans = featuredPlans(analysis)
   const equal = analysis.comparison?.equallyEffective ?? []
   const differentConditions = equal.some(item => item.methodSupport === 'conditional' ||
     JSON.stringify(analysis.discards.find(discard => discard.tile === item.tile)?.planKeys?.toSorted()) !== JSON.stringify(selected.planKeys?.toSorted()))
@@ -84,23 +89,25 @@ export function StrategicBestMove({ analysis, hand, state, forSeat, unseenCounts
   const chowNames = comparison?.preserved.map(chow => `${chow.map(type => type.slice(1)).join('–')} ${tileDisplayName(chow[0]!).split(' ').slice(1).join(' ')}`)
   const cards = plans.map(planAdvice).filter(card => card !== undefined)
   const flexible = cards.length === 2 ? [...cards[0]!.useful].filter(type => cards[1]!.useful.has(type)) : []
-  const sharedClaim = cards.length === 2 && cards[0]!.claim === cards[1]!.claim ? cards[0]!.claim : undefined
-  return <div className="flex flex-col gap-1.5" data-testid="strategic-best-move">
+  return <div className="flex flex-col gap-2" data-testid="strategic-best-move">
     <div className="flex items-center gap-3">
       <div className={tileFaceCompactClassName()} role="img" aria-label={tileDisplayName(selected.tileType)}><TileFaceContent typeId={selected.tileType} /></div>
-      <div><p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">{equal.length > 0 ? 'One of the equally effective discards' : close.length > 0 ? 'Preferred discard with close alternatives' : analysis.comparison?.status === 'clearPreference' ? 'Preferred among checked discards' : 'Suggested discard'}</p><h4 className="text-lg font-semibold text-neutral-100">Discard {tileDisplayName(selected.tileType)}</h4>
-        {partial && <p className="text-xs text-amber-200">Partial search · further analysis may change this suggestion.</p>}
+      <div>
+        <h4 className="text-xl font-semibold text-neutral-100">Discard {tileDisplayName(selected.tileType)}</h4>
+        <p className="text-sm text-neutral-200">{comparison
+          ? `Keep ${chowNames!.join(' and ')} together.`
+          : reason ?? (primary ? `Explore ${STRATEGIC_SHAPE_LABEL[primary.shape]} and recheck after your next draw.` : 'Recheck after your next draw.')}</p>
       </div>
     </div>
-    {equal.length > 0 && <p className="text-xs text-indigo-200" data-testid="equally-effective-discards">{equal.map(item => tileDisplayName(item.tileType)).join(', ')} {equal.length === 1 ? 'is an equally effective alternative' : 'are equally effective alternatives'} by all checked ranking measures.{differentConditions ? ' Their scoring combinations and final-tile conditions may differ.' : ''}</p>}
-    <p className="text-sm text-neutral-200">{comparison
-      ? `Keep ${chowNames!.join(' and ')} available. These runs of three give you a choice of chows if you change plans.`
-      : reason ?? (primary ? `Explore ${STRATEGIC_SHAPE_LABEL[primary.shape]}; no scored plan yet establishes why this tile should go. Recheck after the next draw.` : 'No scored plan yet establishes a preferred discard. Recheck after the next draw.')}</p>
-    {cards.length > 0 && <section aria-label="Supported scoring plans" className="flex flex-col gap-1.5">
-      <p className="text-xs text-neutral-300">Examples before flowers · 8 to win · Scores can vary with the last tile.</p>
-      {cards.map((card, index) => <PlanCard key={card.plan.key} advice={sharedClaim ? { ...card, claim: '' } : card} index={index} />)}
-      {sharedClaim && <p className="text-sm text-amber-200">Both plans · {sharedClaim}</p>}
-      {flexible.length > 0 && <p className="text-xs text-indigo-200">Flexible draws for both plans {compactTiles(flexible.map(type => ({ type, count: 1 })))}</p>}
+    {cards.length > 0 && <section aria-label="Supported scoring plans" className="flex flex-col gap-2">
+      <div className="grid gap-2 sm:grid-cols-2">
+        {cards.map((card, index) => <PlanCard key={card.plan.key} advice={card} index={index} />)}
+      </div>
+      {flexible.length > 0 && <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm font-semibold text-indigo-200">Useful for both plans</p>
+        <TileStrip label="Useful for both plans" tiles={flexible.map(type => ({ type, count: 1 }))} small />
+      </div>}
+      <p className="text-sm text-neutral-300">Examples before flowers · 8 to win. {partial ? 'Other finishes may be possible.' : 'The last tile can change the score.'}</p>
     </section>}
     {analysis.tieBreakExplanation && <p className="text-sm text-neutral-300">{analysis.tieBreakExplanation}</p>}
     {unseenCounts?.[selected.tileType] === 0 && /^[CDB][1-9]$/.test(selected.tileType) && <p className="text-sm text-neutral-300">No unseen copies of {tileDisplayName(selected.tileType)} remain. You cannot collect another copy for a pair or pung; its use in chows, existing groups and special structures is assessed separately.</p>}
@@ -109,11 +116,15 @@ export function StrategicBestMove({ analysis, hand, state, forSeat, unseenCounts
       <p className="pb-2 text-neutral-300">Discarding {tileDisplayName(comparison.other.tileType)} would break {comparison.preserved.length === 2 ? 'both runs' : `these ${comparison.preserved.length} runs`}. Both discards retain the same number of nearest checked scoring finishes. Keeping the runs is one benefit of this recommendation.</p>
     </details>}
     {selected.nearestQualifyingDistance === null && <p className="text-sm text-amber-200">No eight-point finish was verified within the current search. Treat this as a shape suggestion and reassess after the next draw.</p>}
-    {close.length > 0 && <p className="text-xs text-neutral-400" data-testid="close-discards">{close.map(item => tileDisplayName(item.tileType)).join(' or ')} {close.length === 1 ? 'is a close alternative' : 'are close alternatives'}{analysis.comparison?.closeAlternatives && selected.nearestQualifyingDistance !== null ? ', with different checked results.' : ' under the checked conditions.'} {closeReason}</p>}
-    {(analysis.comparison?.unknownCloser || (analysis.comparison?.closeCall && analysis.comparison.alternatives.length === 0))
+    <div className="flex flex-wrap items-start gap-2 text-sm text-indigo-200">
+      {(close.length > 0 || equal.length > 0) && <details className="min-w-0 flex-1 text-sm text-neutral-300">
+      <summary className="min-h-11 cursor-pointer py-3 text-indigo-200">Other discards</summary>
+      {equal.length > 0 && <p data-testid="equally-effective-discards">{equal.map(item => tileDisplayName(item.tileType)).join(', ')} {equal.length === 1 ? 'is an equally effective alternative' : 'are equally effective alternatives'} for the options checked.{differentConditions ? ' Their scoring combinations and final-tile conditions may differ.' : ''}</p>}
+      {close.length > 0 && <p data-testid="close-discards">{close.map(item => tileDisplayName(item.tileType)).join(' or ')} {close.length === 1 ? 'is a close alternative' : 'are close alternatives'}{analysis.comparison?.closeAlternatives && selected.nearestQualifyingDistance !== null ? ', with different checked results.' : ' under the checked conditions.'} {closeReason}</p>}
+    </details>}
+      {(analysis.comparison?.unknownCloser || (analysis.comparison?.closeCall && analysis.comparison.alternatives.length === 0))
       ? <p className="text-xs text-amber-200">A closer structure remains unchecked. More scoring may change this suggestion.</p>
       : null}
-    <div className="flex flex-wrap items-start gap-2 text-sm text-indigo-200">
       {honour && <details className="min-w-0 flex-1 text-neutral-300">
         <summary className="min-h-11 cursor-pointer py-3 text-indigo-200">Honour points</summary>
         <p data-testid="honour-pung-potential">{honour}</p>

@@ -86,6 +86,11 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
     return () => { active = false; worker.terminate() }
   }, [state, forSeat, needsStrategy])
 
+  useEffect(() => {
+    // Move keyboard focus off the toolbar so its tooltip clears the Coach.
+    panelRef.current?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true })
+  }, [])
+
   const strategyPending = needsStrategy && !strategy && !strategyError
   // Choose and project once for every view. Projection preserves the discarded
   // identity in the public river, so it never becomes an unseen copy.
@@ -168,7 +173,7 @@ export function HintPanel({ hand, prevailingWind, seatWind, state, forSeat, sele
         aria-label="Hand Coach"
         data-testid="hint-panel"
         style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0)` }}
-        className="pointer-events-auto flex max-h-[85vh] w-full max-w-xl flex-col gap-3 overflow-hidden rounded-lg border border-indigo-700 bg-neutral-900 p-3 shadow-2xl sm:p-4"
+        className={`pointer-events-auto flex max-h-[85vh] w-full ${strategy ? 'max-w-2xl' : 'max-w-xl'} flex-col gap-3 overflow-hidden rounded-lg border border-indigo-700 bg-neutral-900 p-3 shadow-2xl sm:p-4`}
       >
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold text-indigo-300">Hand Coach</h3>

@@ -60,6 +60,20 @@ export function supportedPlans(analysis: PreTenpaiAnalysis): StrategicScoringPla
     example.scenarios.some(scenario => scenario.basicPoints >= 8 && scenario.supportsPlan !== false)))
 }
 
+/** Choose a second card from the engine's order. A nearby plan that works
+ * with either winning method can be more useful than another restricted one. */
+export function featuredPlans(analysis: PreTenpaiAnalysis): StrategicScoringPlan[] {
+  const [main, ...others] = supportedPlans(analysis)
+  if (!main) return []
+  const nearby = others.filter(plan => plan.distance <= main.distance + 1 && scoringPlanName(plan) !== scoringPlanName(main))
+  const flexible = main.methodSupport !== 'bothMethods' && nearby.find(plan =>
+    plan.methodSupport === 'bothMethods' && (!plan.claimInvalidates || main.claimInvalidates))
+  const claimable = main.claimInvalidates && nearby.find(plan =>
+    plan.distance === main.distance && !plan.claimInvalidates && !plan.requiresConcealmentPoints)
+  const alternative = flexible || claimable || nearby[0]
+  return alternative ? [main, alternative] : [main]
+}
+
 export function scoringPlanName(plan: StrategicScoringPlan): string {
   return plan.fanMatches.map(fan => `${fanMetaForMatch(fan).name}${fan.count > 1 ? ` ×${fan.count}` : ''}`).join(' + ') || STRATEGIC_SHAPE_LABEL[plan.shape]
 }

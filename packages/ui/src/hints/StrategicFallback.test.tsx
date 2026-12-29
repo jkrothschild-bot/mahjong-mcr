@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { buildDeck, typeIdOfInstance, type Hand, type PreTenpaiAnalysis, type StrategicScoringPlan, type TileTypeId } from '@mahjong-mcr/engine'
 import { StrategicHandPlan } from './StrategicViews.js'
-import { scoringPlanName } from './strategicPresentation.js'
+import { featuredPlans, scoringPlanName } from './strategicPresentation.js'
 import { strategicFallback } from './strategicFallback.js'
 
 type Shape = StrategicScoringPlan['shape']
@@ -37,6 +37,19 @@ function analysis(...plans: StrategicScoringPlan[]): PreTenpaiAnalysis {
     scoredTargets: 2, generatedTargets: 10, reachableTargets: 10, scoreBudgetReached: true, generationBounded: true, assumptions: '',
   }
 }
+
+it('offers a flexible finish one tile farther away but keeps distant options out of Advice', () => {
+  const main = plan([['C1'], ['C2']])
+  const similar = plan([['B1'], ['B2']], 51)
+  for (const option of [main, similar]) {
+    option.methodSupport = 'selfDrawOnly'
+    option.examples[0]!.scenarios = option.examples[0]!.scenarios.filter(s => s.winMethod === 'selfDraw')
+  }
+  const distant = plan([['B4'], ['B5'], ['B6'], ['B7']], 28)
+  const flexible = plan([['C5'], ['C6'], ['C7']], 41)
+  expect(featuredPlans(analysis(main, similar, distant, flexible))).toEqual([main, flexible])
+  expect(featuredPlans(analysis(main, similar, distant))).toEqual([main, similar])
+})
 
 const mainPlan = () => plan([['C1'], ['C2']])
 const methodOnly = (value: StrategicScoringPlan, method: 'discard' | 'selfDraw') => {
