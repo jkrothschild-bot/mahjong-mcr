@@ -46,13 +46,16 @@ In Supabase Authentication → URL Configuration, set the Site URL to the final
 deployment origin and allow these redirect patterns:
 
 ```text
-https://YOUR_DOMAIN/mahjong-mcr/account
-http://localhost:5173/mahjong-mcr/account
+https://mymahjongguide.pages.dev/**
+http://localhost:5173/**
 ```
 
-The production domain is still an owner decision. Email verification and
-password recovery return to the account route; recovery mode presents the
-new-password form.
+Any other address that serves the game needs its own entry. Supabase sends
+links for an unlisted address to the Site URL instead.
+
+Email verification and password recovery return to the account route. A
+recovery link opens the new-password form from whichever page it lands on. An
+expired or used link opens the reset page with an explanation.
 
 ## Save and recovery behaviour
 

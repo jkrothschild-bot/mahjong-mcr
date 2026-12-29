@@ -55,7 +55,7 @@ export function AccountControl({ user, onSignOut, tone = 'light' }: AccountContr
 
   const dark = tone === 'dark'
   return <div ref={rootRef} className="relative shrink-0">
-    <Tooltip content={name}><button
+    <Tooltip content={name} hidden={open}><button
       ref={triggerRef}
       type="button"
       aria-label="Account"

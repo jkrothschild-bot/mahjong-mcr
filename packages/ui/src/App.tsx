@@ -227,7 +227,8 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
         available-space logic is the thing actually responsible for making
         content fit, rather than manually-tuned per-component pixel budgets. */}
     <div className="h-svh overflow-hidden bg-neutral-900 text-neutral-100 flex flex-col">
-      <header className="flex items-center overflow-hidden border-b border-neutral-700 px-4 py-1">
+      {/* Clipped sideways only: the account menu drops below the header. */}
+      <header className="flex items-center overflow-x-clip border-b border-neutral-700 px-4 py-1">
         <div className="relative z-10 flex shrink-0 items-center gap-2 bg-neutral-900 pr-2">
           <Tooltip content={rulesModeFor(config) === 'practice' ? 'Back to Learning Path' : 'Return to the home page.'}><button type="button" aria-label={rulesModeFor(config) === 'practice' ? 'Back to Learning Path' : homePending ? 'Saving and returning home' : 'Home'} disabled={homePending || logoutPending} onClick={() => void leaveToHome()} className={`inline-grid min-h-11 shrink-0 place-items-center rounded-md border border-neutral-600 hover:bg-neutral-800 disabled:opacity-60 ${rulesModeFor(config) === 'practice' ? 'px-2 text-xs' : 'size-11'}`}>{rulesModeFor(config) === 'practice' ? 'Learning Path' : <HomeIcon className="size-5" />}</button></Tooltip>
           <span aria-hidden="true" className="h-6 w-px bg-neutral-700" />

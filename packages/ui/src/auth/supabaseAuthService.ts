@@ -23,7 +23,18 @@ function mapUser(user: User): AuthUser {
 export class SupabaseAuthService implements AuthService {
   readonly configured = true
   private readonly client: SupabaseClient
-  constructor(client: SupabaseClient) { this.client = client }
+  // The user from a PASSWORD_RECOVERY event, until the password is changed.
+  private recovery: { user: AuthUser | null } | null = null
+
+  // Supabase sends PASSWORD_RECOVERY once and never repeats it, so listen from
+  // the moment the client exists. subscribe() passes it on to late listeners.
+  constructor(client: SupabaseClient) {
+    this.client = client
+    client.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') this.recovery = { user: session?.user ? mapUser(session.user) : null }
+      else if (event === 'SIGNED_OUT') this.recovery = null
+    })
+  }
 
   async getCurrentUser(): Promise<AuthUser | null> {
     const { data, error } = await this.client.auth.getSession()
@@ -58,7 +69,7 @@ export class SupabaseAuthService implements AuthService {
     const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo })
     if (error) throw error
   }
-  async updatePassword(password: string): Promise<void> { const { error } = await this.client.auth.updateUser({ password }); if (error) throw error }
+  async updatePassword(password: string): Promise<void> { const { error } = await this.client.auth.updateUser({ password }); if (error) throw error; this.recovery = null }
   async updateAccount(updates: AuthAccountUpdates): Promise<AuthUser> {
     const attributes: UserAttributes = {}
     if (updates.email !== undefined) attributes.email = updates.email
@@ -69,7 +80,10 @@ export class SupabaseAuthService implements AuthService {
   }
   subscribe(handler: (user: AuthUser | null, event?: string) => void): () => void {
     const { data } = this.client.auth.onAuthStateChange((event, session) => handler(session?.user ? mapUser(session.user) : null, event))
-    return () => data.subscription.unsubscribe()
+    let active = true
+    const missed = this.recovery
+    if (missed) queueMicrotask(() => { if (active) handler(missed.user, 'PASSWORD_RECOVERY') })
+    return () => { active = false; data.subscription.unsubscribe() }
   }
 }
 

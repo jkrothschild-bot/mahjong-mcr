@@ -42,6 +42,15 @@ describe('AccountControl', () => {
     expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument()
   })
 
+  it('hides the name tooltip while the menu is open', () => {
+    renderControl()
+    const trigger = screen.getByRole('button', { name: 'Account' })
+    fireEvent.mouseEnter(trigger)
+    fireEvent.click(trigger)
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
   it('closes with Escape, returns focus, and closes on an outside press', () => {
     renderControl()
     const trigger = screen.getByRole('button', { name: 'Account' })
