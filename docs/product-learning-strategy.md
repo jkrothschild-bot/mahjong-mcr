@@ -288,6 +288,11 @@ Ongoing work on board clarity and usability:
 > When changing board layout, evaluate the worst-case game state, not an early-game
 > screenshot. A layout tuned for a near-empty discard area is not done.
 
+> **Match totals (owner decision, Dec 2026):** running totals are not shown on the table
+> by default, because they don't help a learner choose a move. Full MCR shows them at the
+> end of each hand, in Stats, and on the table if the player opts in. Practice does not
+> show them.
+
 ---
 
 ## 11. Implementation status — verified 2026-08-23

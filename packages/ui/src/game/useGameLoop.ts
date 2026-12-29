@@ -93,6 +93,15 @@ export function applySettlement(endedGameState: GameState, scores: Record<Seat, 
   return next
 }
 
+// The totals a player should see right now. matchScores only takes in a
+// finished hand when the next one begins (or at once, for hand 16), so while
+// a result is on screen it is one hand behind. Display only: the stored value
+// and its timing are unchanged.
+export function displayMatchTotals({ gameState, matchState, matchScores }: Pick<LoopState, 'gameState' | 'matchState' | 'matchScores'>): Record<Seat, number> {
+  if (gameState.phase !== 'handEnded' || matchState.completed) return matchScores
+  return applySettlement(gameState, matchScores)
+}
+
 function loopReducer(state: LoopState, action: LoopAction): LoopState {
   switch (action.type) {
     case 'apply': {

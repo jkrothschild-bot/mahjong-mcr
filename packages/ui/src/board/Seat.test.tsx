@@ -152,10 +152,18 @@ describe('Seat', () => {
     expect(screen.queryByRole('button', { name: 'Sort hand' })).not.toBeInTheDocument()
   })
 
-  it('shows the match score', () => {
+  it('shows only the wind and badges when no match total is passed', () => {
+    render(<Seat seat={1} role="west" player={player({ seat: 1 })} isDealer={false} isCurrentTurn={false} isHuman={false} />)
+    expect(screen.getByTestId('seat-1-wind')).toHaveTextContent('South')
+    expect(screen.queryByTestId('seat-1-score')).not.toBeInTheDocument()
+    expect(screen.queryByText(/match total|overall score/i)).not.toBeInTheDocument()
+  })
+
+  it('labels the match total when one is passed', () => {
     const p = player({ seat: 1 })
-    render(<Seat seat={1} role="west" player={p} isDealer={false} isCurrentTurn={false} isHuman={false} matchScore={1500} />)
-    expect(screen.getByTestId('seat-1-score')).toHaveTextContent('1500')
+    render(<Seat seat={1} role="west" player={p} isDealer={false} isCurrentTurn={false} isHuman={false} matchScore={-16} />)
+    expect(screen.getByText('Match total:')).toBeInTheDocument()
+    expect(screen.getByTestId('seat-1-score')).toHaveTextContent('-16')
   })
 
   describe('discard hint', () => {

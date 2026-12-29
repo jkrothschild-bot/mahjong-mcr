@@ -1,10 +1,12 @@
 import { computeHandPlan, fanMetaForMatch, pointsForFanMatch, type GameState, type Seat } from '@mahjong-mcr/engine'
-import { deriveHandOutcome } from '../game/deriveScoreContext.js'
+import { deriveHandOutcome, type HandOutcome } from '../game/deriveScoreContext.js'
+import { formatSigned, humanResultSentence } from '../game/handResultText.js'
 import { HUMAN_SEAT } from '../game/humanSeat.js'
 import { seatDisplayName } from '../game/seatDisplayName.js'
 
 export interface ScoreScreenProps {
   state: GameState
+  // Match totals including this hand (useGameLoop.ts's displayMatchTotals).
   matchScores: Record<Seat, number>
   onNextHand: () => void
   // SPEC.md §6: "linked from... the end-of-hand screen (tap a fan name →
@@ -29,10 +31,6 @@ const WIN_METHOD_LABEL: Record<'selfDraw' | 'discard' | 'robKong', string> = {
   robKong: 'won by robbing a kong',
 }
 
-function formatSigned(amount: number): string {
-  return amount > 0 ? `+${amount}` : String(amount)
-}
-
 // SPEC.md §9's end-of-hand screen: shown whenever the hand has ended,
 // either an exhaustive draw (no winner) or a win (fan breakdown +
 // settlement). Fan names/points come straight from FAN_REGISTRY, and
@@ -55,24 +53,15 @@ export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onRevi
           <div data-testid="score-screen-draw">
             <h2 className="text-lg font-semibold">No winner</h2>
             <p className="text-sm text-neutral-400">The wall ran out — this hand is a draw.</p>
+            {rulesMode === 'mcr' && <HandPoints state={state} outcome={null} matchScores={matchScores} />}
           </div>
         ) : (
-          <WinDetails state={state} onFanClick={onFanClick} rulesMode={rulesMode} />
+          <WinDetails state={state} matchScores={matchScores} onFanClick={onFanClick} rulesMode={rulesMode} />
         )}
 
-        {rulesMode === 'practice' ? (
+        {rulesMode === 'practice' && (
           <div data-testid="practice-no-match-score" className="rounded-lg border border-sky-800 bg-sky-950/35 p-3 text-sm text-sky-100">
             This is a practice result and does not affect match score.
-          </div>
-        ) : (
-          <div className="flex flex-col gap-1 border-t border-neutral-700 pt-3">
-            <h3 className="text-sm font-semibold text-neutral-300">Match scores</h3>
-            {ALL_SEATS.map((seat) => (
-              <div key={seat} data-testid={`score-screen-match-score-${seat}`} className="flex justify-between text-sm font-mono">
-                <span>{seatDisplayName(seat, state)}</span>
-                <span>{formatSigned(matchScores[seat])}</span>
-              </div>
-            ))}
           </div>
         )}
 
@@ -91,7 +80,38 @@ export function ScoreScreen({ state, matchScores, onNextHand, onFanClick, onRevi
   )
 }
 
-function WinDetails({ state, onFanClick, rulesMode }: { state: GameState; onFanClick?: (fanId: number) => void; rulesMode: 'mcr' | 'practice' }) {
+// Full MCR only: what the hand cost or paid the human player and why, then
+// everyone's change and new match total. Names are read from the finished
+// hand's own state, so they are the winds held in that hand.
+function HandPoints({ state, outcome, matchScores }: { state: GameState; outcome: HandOutcome | null; matchScores: Record<Seat, number> }) {
+  return (
+    <section aria-label="Points this hand" className="mt-3">
+      <p data-testid="score-screen-human-result" className="rounded-lg border border-neutral-600 bg-neutral-900 p-3 text-sm font-semibold">
+        {humanResultSentence(state.result!, outcome, (seat) => seatDisplayName(seat, state))}
+      </p>
+      <table className="mt-2 w-full text-sm">
+        <thead className="text-neutral-300">
+          <tr>
+            <th scope="col" className="py-1 text-left font-semibold">Player</th>
+            <th scope="col" className="py-1 text-right font-semibold">This hand</th>
+            <th scope="col" className="py-1 text-right font-semibold">Match total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ALL_SEATS.map((seat) => (
+            <tr key={seat} className="border-t border-neutral-700">
+              <th scope="row" className={`py-1 text-left ${seat === HUMAN_SEAT ? 'font-semibold' : 'font-normal'}`}>{seatDisplayName(seat, state)}</th>
+              <td data-testid={`score-screen-settlement-${seat}`} className="py-1 text-right font-mono">{formatSigned(outcome?.settlement.payments[seat] ?? 0)}</td>
+              <td data-testid={`score-screen-match-score-${seat}`} className="py-1 text-right font-mono">{formatSigned(matchScores[seat])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+function WinDetails({ state, matchScores, onFanClick, rulesMode }: { state: GameState; matchScores: Record<Seat, number>; onFanClick?: (fanId: number) => void; rulesMode: 'mcr' | 'practice' }) {
   const result = state.result!
   const winnerSeat = result.winnerSeats![0]!
   const outcome = deriveHandOutcome(state)
@@ -107,6 +127,7 @@ function WinDetails({ state, onFanClick, rulesMode }: { state: GameState; onFanC
         {rulesMode === 'practice' ? `${winnerName} ${winnerSeat === HUMAN_SEAT ? 'win' : 'wins'} the hand` : `${winnerName} won`}
       </h2>
       <p className="mt-1 text-sm text-neutral-300">Winning method: {WIN_METHOD_LABEL[result.winMethod!]}</p>
+      {rulesMode === 'mcr' && <HandPoints state={state} outcome={outcome} matchScores={matchScores} />}
       {rulesMode === 'practice' && (
         <div className="mt-2 rounded-lg border border-emerald-700 bg-emerald-950/50 p-3 text-sm">
           <p>{winnerSeat === HUMAN_SEAT ? 'You completed' : `${winnerName} completed`} four groups and a pair.</p>
@@ -144,16 +165,6 @@ function WinDetails({ state, onFanClick, rulesMode }: { state: GameState; onFanC
       </ul>
 
       <p className="mt-2 text-sm font-semibold">MCR point total: {winnerTotal} points</p>
-
-      {rulesMode === 'mcr' && <div className="mt-3 flex flex-col gap-1 border-t border-neutral-700 pt-2">
-        <h3 className="text-sm font-semibold text-neutral-300">Settlement</h3>
-        {ALL_SEATS.map((seat) => (
-          <div key={seat} data-testid={`score-screen-settlement-${seat}`} className="flex justify-between text-sm font-mono">
-            <span>{seatDisplayName(seat, state)}</span>
-            <span>{formatSigned(settlement.payments[seat])}</span>
-          </div>
-        ))}
-      </div>}
 
       {rulesMode === 'practice' && winnerSeat !== HUMAN_SEAT && <HumanHandAtEnd state={state} />}
     </div>

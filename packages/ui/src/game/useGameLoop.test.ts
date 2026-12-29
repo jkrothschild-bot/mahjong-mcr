@@ -12,7 +12,7 @@ import {
   type Seat,
   type TileTypeId,
 } from '@mahjong-mcr/engine'
-import { applySettlement, initLoopState, useGameLoop } from './useGameLoop.js'
+import { applySettlement, displayMatchTotals, initLoopState, useGameLoop } from './useGameLoop.js'
 import { HUMAN_SEAT } from './humanSeat.js'
 
 const ZERO_SCORES: Record<Seat, number> = { 0: 0, 1: 0, 2: 0, 3: 0 }
@@ -94,6 +94,22 @@ describe('applySettlement', () => {
     const existingScores: Record<Seat, number> = { 0: 12, 1: -4, 2: -4, 3: -4 }
 
     expect(applySettlement(state, existingScores)).toBe(existingScores)
+  })
+})
+
+describe('displayMatchTotals', () => {
+  it('includes the hand just finished, without counting hand 16 twice', () => {
+    const [c5] = idsFor('C5', 1)
+    let gameState = baseState([handWith(tenpaiWaitingOnC5()), handWith([]), handWith([]), handWith([])])
+    gameState.wall = { tiles: [c5!, ...idsFor('C6', 4)], frontIndex: 0, backIndex: 4 }
+    const { matchState } = initLoopState(1)
+    expect(displayMatchTotals({ gameState, matchState, matchScores: ZERO_SCORES })).toBe(ZERO_SCORES)
+
+    gameState = applyMove(applyMove(gameState, 0, { kind: 'draw' }), 0, { kind: 'selfDrawWin' })
+    const after = applySettlement(gameState, ZERO_SCORES)
+    expect(after[0]).toBeGreaterThan(0)
+    expect(displayMatchTotals({ gameState, matchState, matchScores: ZERO_SCORES })).toEqual(after)
+    expect(displayMatchTotals({ gameState, matchState: { ...matchState, completed: true }, matchScores: after })).toBe(after)
   })
 })
 

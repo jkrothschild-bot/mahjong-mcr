@@ -38,7 +38,9 @@ import { BoardHelpOverlay } from '../help/BoardHelpOverlay.js'
 export interface BoardProps {
   state: GameState
   matchState: MatchState
-  matchScores: Record<SeatId, number>
+  // Running match totals for the seat labels. Omit to leave them off the
+  // table, which is the default (see useSettings.ts's showMatchTotals).
+  matchScores?: Record<SeatId, number>
   isHumanTurn: boolean
   selectedTileId: number | null
   onTileClick: (id: number) => void
@@ -319,7 +321,7 @@ export function Board({
                   isDealer={player.seat === state.dealerSeat}
                   isCurrentTurn={player.seat === state.currentSeat}
                   isHuman={isHuman}
-                  matchScore={matchScores[player.seat]}
+                  matchScore={matchScores?.[player.seat]}
                   selectedTypeId={selectedTypeId ?? undefined}
                   handOrder={isHuman ? order : undefined}
                   selectedTileId={isHuman ? selectedTileId : undefined}

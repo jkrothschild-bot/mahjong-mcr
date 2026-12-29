@@ -108,6 +108,8 @@ describe('ScoreScreen', () => {
     render(<ScoreScreen state={state} matchScores={ZERO_SCORES} onNextHand={() => {}} />)
     expect(screen.getByTestId('score-screen-draw')).toBeInTheDocument()
     expect(screen.queryByTestId('score-screen-win')).not.toBeInTheDocument()
+    expect(screen.getByTestId('score-screen-human-result')).toHaveTextContent('Nobody won, so no points changed hands.')
+    for (const seat of [0, 1, 2, 3]) expect(screen.getByTestId(`score-screen-settlement-${seat}`)).toHaveTextContent(/^0$/)
   })
 
   it('shows the winner, a non-empty fan breakdown, and a balanced settlement for a self-draw win', () => {
@@ -115,14 +117,14 @@ describe('ScoreScreen', () => {
     render(<ScoreScreen state={state} matchScores={ZERO_SCORES} onNextHand={() => {}} />)
 
     expect(screen.getByTestId('score-screen-win')).toHaveTextContent('You won')
+    expect(screen.getByTestId('score-screen-human-result')).toHaveTextContent(/^You received \d+: \d+ from each player\.$/)
     const fanItems = screen.getByRole('list', { name: 'Fan breakdown' }).querySelectorAll('[role="listitem"]')
     expect(fanItems.length).toBeGreaterThan(0)
 
     const total = ([0, 1, 2, 3] as const)
       .map((seat) => {
         const el = screen.getByTestId(`score-screen-settlement-${seat}`)
-        const amountText = el.querySelector('span:last-child')!.textContent!
-        return Number(amountText)
+        return Number(el.textContent)
       })
       .reduce((sum, amount) => sum + amount, 0)
     expect(total).toBe(0)
@@ -138,8 +140,9 @@ describe('ScoreScreen', () => {
     expect(screen.getByText(/MCR point total: 6 points/i)).toBeInTheDocument()
     expect(screen.getByText(/ignores the normal 8-point minimum/i)).toBeInTheDocument()
     expect(screen.getByTestId('practice-no-match-score')).toHaveTextContent(/does not affect match score/i)
-    expect(screen.queryByText('Settlement')).not.toBeInTheDocument()
-    expect(screen.queryByText('Match scores')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('score-screen-human-result')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('score-screen-settlement-0')).not.toBeInTheDocument()
+    expect(screen.queryByText('Match total')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Practice Another Hand' }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue Learning' }))
     expect(onNextHand).toHaveBeenCalledOnce()

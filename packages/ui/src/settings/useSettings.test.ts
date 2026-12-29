@@ -17,7 +17,7 @@ describe('loadSettings', () => {
   })
 
   it('round-trips a fully valid settings object', () => {
-    const settings = { botSpeedMs: 3000, tileScale: 'large' as const, soundEffects: false, showControlTips: false }
+    const settings = { botSpeedMs: 3000, tileScale: 'large' as const, soundEffects: false, showControlTips: false, showMatchTotals: true }
     expect(loadSettings(serializeSettings(settings))).toEqual(settings)
   })
 
@@ -40,7 +40,7 @@ describe('loadSettings', () => {
       reducedMotion: true,
       stepMode: true,
     })
-    expect(loadSettings(raw)).toEqual({ botSpeedMs: 3000, tileScale: 'large', soundEffects: true, showControlTips: true })
+    expect(loadSettings(raw)).toEqual({ botSpeedMs: 3000, tileScale: 'large', soundEffects: true, showControlTips: true, showMatchTotals: false })
   })
 
   it('normalizes legacy tileScale values to Large', () => {
@@ -62,6 +62,17 @@ describe('showControlTips', () => {
 
   it('loads a stored choice to hide the tip', () => {
     expect(loadSettings(JSON.stringify({ showControlTips: false })).showControlTips).toBe(false)
+  })
+})
+
+describe('showMatchTotals', () => {
+  it('stays off for stored settings that predate it or hold an invalid value', () => {
+    expect(loadSettings(JSON.stringify({ botSpeedMs: 500 })).showMatchTotals).toBe(false)
+    expect(loadSettings(JSON.stringify({ showMatchTotals: 'true' })).showMatchTotals).toBe(false)
+  })
+
+  it('loads a stored choice to show totals', () => {
+    expect(loadSettings(JSON.stringify({ showMatchTotals: true })).showMatchTotals).toBe(true)
   })
 })
 

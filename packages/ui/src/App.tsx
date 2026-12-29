@@ -12,7 +12,8 @@ import { HUMAN_SEAT } from './game/humanSeat.js'
 import { RestartConfirmModal } from './game/RestartConfirmModal.js'
 import { TurnActionPrompt } from './game/TurnActionPrompt.js'
 import { useDiscardFlow } from './game/useDiscardFlow.js'
-import { useGameLoop, type HandMoveLog, type LoopState } from './game/useGameLoop.js'
+import { seatDisplayName } from './game/seatDisplayName.js'
+import { displayMatchTotals, useGameLoop, type HandMoveLog, type LoopState } from './game/useGameLoop.js'
 import { FanEncyclopedia } from './hints/FanEncyclopedia.js'
 import { HintPanel } from './hints/HintPanel.js'
 import { ReplayView } from './replay/ReplayView.js'
@@ -170,6 +171,11 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
     return () => window.clearTimeout(timeout)
   }, [presentedWinKey, winPresentationKey])
   const resultPresentationReady = winPresentationKey === null || presentedWinKey === winPresentationKey
+
+  const matchTotals = displayMatchTotals({ gameState: state, matchState, matchScores })
+  // Practice keeps no match totals, so it shows none and ignores (without
+  // clearing) a saved "on" preference.
+  const showsMatchTotals = rulesModeFor(config) === 'mcr'
 
   const openReplay = () => setReplaySnapshot(matchMoveLogs)
 
@@ -345,7 +351,7 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
           state={displayState}
           enableSharedLayout={!boardPreviewActive && devOccupancyMode === null}
           matchState={matchState}
-          matchScores={matchScores}
+          matchScores={showsMatchTotals && settings.showMatchTotals ? matchTotals : undefined}
           isHumanTurn={boardPreviewActive ? false : isHumanTurn}
           selectedTileId={selectedTileId}
           onTileClick={selectTile}
@@ -398,7 +404,7 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
       {resultPresentationReady && <ScoreScreen
         state={state}
         rulesMode={rulesModeFor(config)}
-        matchScores={matchScores}
+        matchScores={matchTotals}
         onNextHand={beginNextHand}
         onFanClick={capabilities.showScoringHelp ? openEncyclopedia : undefined}
         onReviewHand={openReplay}
@@ -413,7 +419,17 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
 
       <ExportPositionModal open={exportOpen} state={state} forSeat={HUMAN_SEAT} onClose={() => setExportOpen(false)} />
 
-      <StatsPanel open={statsOpen} stats={stats} onClose={() => setStatsOpen(false)} />
+      <StatsPanel
+        open={statsOpen}
+        stats={stats}
+        onClose={() => setStatsOpen(false)}
+        match={showsMatchTotals ? {
+          handNumber: matchState.matchHandNumber,
+          totals: state.players.map(({ seat }) => ({ name: seatDisplayName(seat, state), total: matchTotals[seat] })),
+          showOnTable: settings.showMatchTotals,
+          onShowOnTableChange: (showMatchTotals) => update({ showMatchTotals }),
+        } : undefined}
+      />
 
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onUpdate={update} />
 

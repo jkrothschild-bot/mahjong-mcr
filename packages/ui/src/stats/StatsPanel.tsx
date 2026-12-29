@@ -1,10 +1,20 @@
 import { FAN_REGISTRY } from '@mahjong-mcr/engine'
+import { formatSigned } from '../game/handResultText.js'
 import type { SessionStats } from './sessionStats.js'
+
+export interface CurrentMatchStats {
+  handNumber: number
+  totals: readonly { name: string; total: number }[]
+  showOnTable: boolean
+  onShowOnTableChange: (show: boolean) => void
+}
 
 export interface StatsPanelProps {
   open: boolean
   stats: SessionStats
   onClose: () => void
+  // Omitted in Practice, which keeps no match totals.
+  match?: CurrentMatchStats
 }
 
 const TOP_FAN_COUNT = 5
@@ -20,7 +30,7 @@ function formatAverage(numerator: number, denominator: number): string {
 // SPEC.md §9's session stats: a small always-available summary of this
 // session's play, mirroring TileCountGrid's own modal shape. In-memory +
 // localStorage only (useSessionStats), same posture as settings/match state.
-export function StatsPanel({ open, stats, onClose }: StatsPanelProps) {
+export function StatsPanel({ open, stats, onClose, match }: StatsPanelProps) {
   if (!open) return null
 
   const topFans = Object.entries(stats.winsByFan)
@@ -46,6 +56,40 @@ export function StatsPanel({ open, stats, onClose }: StatsPanelProps) {
             Close
           </button>
         </div>
+
+        {match && (
+          <section aria-label="This match" className="rounded-md border border-neutral-700 p-3 text-sm">
+            <div className="flex items-baseline justify-between">
+              <h3 className="font-semibold">This match</h3>
+              <span className="text-neutral-300">Hand {match.handNumber} of 16</span>
+            </div>
+            <table className="mt-1 w-full">
+              <thead className="text-neutral-300">
+                <tr>
+                  <th scope="col" className="py-1 text-left font-normal">Player</th>
+                  <th scope="col" className="py-1 text-right font-normal">Match total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {match.totals.map(({ name, total }) => (
+                  <tr key={name} className="border-t border-neutral-700">
+                    <th scope="row" className="py-1 text-left font-normal">{name}</th>
+                    <td className="py-1 text-right font-mono">{formatSigned(total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <label className="mt-1 flex min-h-11 items-center justify-between gap-3 border-t border-neutral-700">
+              <span>Show match totals on the table</span>
+              <input
+                type="checkbox"
+                checked={match.showOnTable}
+                onChange={(event) => match.onShowOnTableChange(event.target.checked)}
+                className="size-5"
+              />
+            </label>
+          </section>
+        )}
 
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div data-testid="stats-hands-played" className="rounded-md border border-neutral-700 p-2">

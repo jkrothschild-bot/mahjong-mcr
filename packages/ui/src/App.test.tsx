@@ -123,6 +123,29 @@ describe('App', () => {
     expect(screen.getByTestId('discard-hint')).toBeInTheDocument()
   })
 
+  it('keeps match totals off the table until the player opts in from Stats, then remembers it', () => {
+    window.localStorage.removeItem('mcr-mahjong:settings:v1')
+    const first = render(<App matchSeed={42} />)
+    expect(screen.queryByText('Match total:')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Stats' }))
+    const section = screen.getByRole('region', { name: 'This match' })
+    expect(section).toHaveTextContent('Hand 1 of 16')
+    for (const name of ['You', 'South', 'West', 'North']) expect(within(section).getByRole('row', { name: `${name} 0` })).toBeInTheDocument()
+    fireEvent.click(within(section).getByRole('checkbox', { name: 'Show match totals on the table' }))
+    expect(screen.getAllByText('Match total:')).toHaveLength(4)
+    first.unmount()
+
+    const practice = render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'learning' }} />)
+    expect(screen.queryByText('Match total:')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Stats' }))
+    expect(screen.queryByRole('region', { name: 'This match' })).not.toBeInTheDocument()
+    practice.unmount()
+
+    render(<App matchSeed={42} />)
+    expect(screen.getAllByText('Match total:')).toHaveLength(4)
+    window.localStorage.removeItem('mcr-mahjong:settings:v1')
+  })
+
   it('hides MCR Scoring Basics from Practice Help', () => {
     render(<App matchSeed={42} config={{ variant: 'mcr', rules: 'practice', mode: 'solo', assistance: 'learning' }} />)
     fireEvent.click(screen.getByRole('button', { name: 'How to play' }))

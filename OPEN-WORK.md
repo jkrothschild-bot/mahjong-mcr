@@ -66,6 +66,15 @@ this release task. No deployment or publication is authorized here.
 
 ## A. UI & layout open work
 
+### A19. Seat labels are slightly clipped by the table edge — measured 2026-12-29
+
+Each seat label extends 2-5px past the edge of the table and is clipped there, at all three
+Playwright viewports; the player's own label at the bottom shows it most. The side labels
+also overlap the edge of the bots' tiles by a few pixels. Neither depends on match totals:
+both happen with totals off. Found while checking the match-total labels and deliberately
+not fixed there. With totals on in `?occupancy=worst`, the longer label at the bottom
+touches one more of the player's tiles on desktop and iPad portrait. See also §A3.
+
 ### A18. Persistent controls tip — known limits, 2026-12-29
 
 The discard/arrange tip and its Hide tip / Show tip button (`hand/DiscardHint.tsx`) sit in

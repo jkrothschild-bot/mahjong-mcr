@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { replayToIndex, type GameState, type MatchState, type Seat } from '@mahjong-mcr/engine'
+import { replayToIndex, type GameState, type MatchState } from '@mahjong-mcr/engine'
 import { Board } from '../board/Board.js'
 import type { HandMoveLog } from '../game/useGameLoop.js'
 
@@ -9,9 +9,7 @@ export interface ReplayViewProps {
   onClose: () => void
 }
 
-const ZERO_SCORES: Record<Seat, number> = { 0: 0, 1: 0, 2: 0, 3: 0 }
-
-// Board needs a MatchState to render the wind indicator ("East 2 of 16"),
+// Board needs a MatchState to render the wind indicator ("East round · Hand 2 of 16"),
 // but a HandMoveLog only keeps what replayToIndex needs (StartHandParams +
 // moves) — deliberately minimal, see useGameLoop.ts's own doc comment.
 // roundHandIndex is fully derivable from handNumber alone (the dealer
@@ -86,7 +84,6 @@ export function ReplayView({ handMoveLogs, initialHandIndex, onClose }: ReplayVi
       <Board
         state={state}
         matchState={displayMatchState(state)}
-        matchScores={ZERO_SCORES}
         isHumanTurn={false}
         selectedTileId={null}
         onTileClick={() => {}}

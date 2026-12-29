@@ -30,6 +30,10 @@ export interface Settings {
   // only by its own in-place Hide tip / Show tip button — deliberately not
   // listed in SettingsPanel, which was cut down on purpose (see above).
   showControlTips: boolean
+  // Running match totals on the seat labels. Off by default because they
+  // don't help a learner choose a move; toggled from Stats, Full MCR only.
+  // Practice ignores it without clearing it.
+  showMatchTotals: boolean
 }
 
 // SPEC.md §7's bot-speed presets. A named preset, not a raw slider value,
@@ -48,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tileScale: 'large',
   soundEffects: true,
   showControlTips: true,
+  showMatchTotals: false,
 }
 
 const STORAGE_KEY = 'mcr-mahjong:settings:v1'
@@ -83,6 +88,7 @@ export function loadSettings(raw: string | null): Settings {
     tileScale: 'large',
     soundEffects: typeof candidate.soundEffects === 'boolean' ? candidate.soundEffects : DEFAULT_SETTINGS.soundEffects,
     showControlTips: typeof candidate.showControlTips === 'boolean' ? candidate.showControlTips : DEFAULT_SETTINGS.showControlTips,
+    showMatchTotals: typeof candidate.showMatchTotals === 'boolean' ? candidate.showMatchTotals : DEFAULT_SETTINGS.showMatchTotals,
   }
 }
 

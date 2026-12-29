@@ -4,6 +4,7 @@ import type { SortMode } from '../hand/handOrder.js'
 import { DISCARD_ZONE_ID, END_ZONE_ID } from '../hand/resolveReorderTarget.js'
 import { HandTiles, HUMAN_RACK_PAD_PX } from '../hand/HandTiles.js'
 import { DiscardHint, DiscardHintToggle } from '../hand/DiscardHint.js'
+import { formatSigned } from '../game/handResultText.js'
 import { SortToolbar } from '../hand/SortToolbar.js'
 import { useSettingsContext } from '../settings/SettingsContext.js'
 import { useStageMetrics } from '../stage/StageMetricsContext.js'
@@ -85,7 +86,8 @@ export interface SeatProps {
   isDealer: boolean
   isCurrentTurn: boolean
   isHuman: boolean
-  matchScore: number
+  // Running match total. Omitted unless the player opted in (App.tsx).
+  matchScore?: number
   selectedTypeId?: string
   // Only used when isHuman — the player's own reorderable hand. Reordering
   // itself happens via the lifted DndContext in Board.tsx now (it has to
@@ -270,16 +272,16 @@ export function Seat({
               {isHuman ? 'Your turn' : 'Turn'}
             </span>
           )}
-          {/* Labelled rather than a bare number: the score used to be the
-              only unlabelled figure on the board, and "35" next to a wind
-              letter reads just as easily as this hand's points, the seat's
-              fan, or a tile count. Kept as a separate span from the number so
-              the number stays independently addressable (seat-N-score) and
-              can carry its own mono/tabular treatment. */}
-          <span className="text-neutral-400">Overall Score:</span>
-          <span data-testid={`seat-${seat}-score`} className="font-mono" title="Cumulative match score across every hand this session">
-            {matchScore}
-          </span>
+          {/* Labelled rather than a bare number: "35" next to a wind reads
+              just as easily as this hand's points or a tile count. */}
+          {matchScore !== undefined && (
+            <>
+              <span className="text-neutral-400">Match total:</span>
+              <span data-testid={`seat-${seat}-score`} className="font-mono">
+                {formatSigned(matchScore)}
+              </span>
+            </>
+          )}
         </div>
       </div>
     </Positioned>
