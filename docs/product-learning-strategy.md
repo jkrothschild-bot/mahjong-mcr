@@ -112,7 +112,7 @@ visible on the board.
 - hand plan
 - route toward a winning hand
 - route toward the MCR 8-point minimum
-- tile safety
+- a warning when an opponent is one tile away
 - visible tile information
 - improving tiles / outs where supported
 

@@ -100,7 +100,7 @@ const MAX_ALTERNATIVES_SHOWN = 6
 // — follows the owner's mockup's information design (numbered reasons, a
 // route table, alternatives with relative weight, a confidence chip), but
 // its visual styling is aspirational per that doc; this keeps the current
-// app's own panel look (matches HandPlanTab/TileSafetyTab) where they'd
+// app's own panel look (matches HandPlanTab) where they'd
 // conflict.
 //
 // prevailingWind/seatWind (decisions.md #42, item 1): still needed for the

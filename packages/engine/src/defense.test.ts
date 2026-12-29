@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assessTileSafety } from './defense.js'
+import { assessTileSafety, opponentsOneTileAway } from './defense.js'
 import { seatWindFor, type GameState, type PlayerState } from './game-state.js'
 import { emptyHand, type Hand } from './hand.js'
 import type { Meld, Seat } from './meld.js'
@@ -52,7 +52,7 @@ describe('assessTileSafety', () => {
     const state = baseState([handWith(), handWith(), handWith(), handWith()], [[], [c5!], [c5!], [c5!]])
     const safety = assessTileSafety(state, 0, 'C5')
     expect(safety.level).toBe('low')
-    expect(safety.reasons[0]).toMatch(/already discarded/)
+    expect(safety.reasons[0]).toBe('Every other player has already discarded this tile. That is mild evidence, not a guarantee: MCR lets a player win on a tile they discarded earlier.')
   })
 
   it('rates a tile high risk against a seat with 2+ same-suit exposed melds that hasn\'t discarded it', () => {
@@ -84,5 +84,30 @@ describe('assessTileSafety', () => {
   it('defaults to medium for a neutral tile with no strong signal either way', () => {
     const safety = assessTileSafety(baseState([handWith(), handWith(), handWith(), handWith()]), 0, 'C5')
     expect(safety.level).toBe('medium')
+  })
+})
+
+describe('opponentsOneTileAway', () => {
+  const pung = (ownerSeat: Seat, typeId: TileTypeId): Meld => ({ id: `${ownerSeat}-${typeId}`, kind: 'pung', exposure: 'exposed', tiles: idsFor(typeId, 3), ownerSeat })
+  const chow: Meld = { id: '1-chow', kind: 'chow', exposure: 'exposed', tiles: [...idsFor('B1', 1), ...idsFor('B2', 1), ...idsFor('B3', 1)], ownerSeat: 1 }
+  const concealedKong: Meld = { id: '1-kong', kind: 'kong', exposure: 'concealed', kongSource: 'concealed', tiles: idsFor('C9', 4), ownerSeat: 1 }
+  const three = [pung(1, 'D2'), pung(1, 'WE'), chow]
+  const four = (seat: Seat) => [pung(seat, 'D2'), pung(seat, 'D4'), pung(seat, 'D6'), pung(seat, 'D8')]
+
+  it('needs four sets, and counts a concealed kong as one of them', () => {
+    expect(opponentsOneTileAway(baseState([handWith(), handWith([], three), handWith(), handWith()]), 0)).toEqual([])
+    expect(opponentsOneTileAway(baseState([handWith(), handWith([], [...three, concealedKong]), handWith(), handWith()]), 0)).toEqual([1])
+  })
+
+  it('returns every qualifying opponent but never the player asking', () => {
+    const state = baseState([handWith([], four(0)), handWith(), handWith([], four(2)), handWith([], four(3))])
+    expect(opponentsOneTileAway(state, 0)).toEqual([2, 3])
+    expect(opponentsOneTileAway(state, 2)).toEqual([0, 3])
+  })
+
+  it("ignores opponents' concealed tiles", () => {
+    const withConcealed = (tiles: number[]) => baseState([handWith(), handWith(tiles, four(1)), handWith(tiles), handWith()])
+    expect(opponentsOneTileAway(withConcealed(idsFor('C1', 1)), 0)).toEqual([1])
+    expect(opponentsOneTileAway(withConcealed(idsFor('DR', 1)), 0)).toEqual([1])
   })
 })

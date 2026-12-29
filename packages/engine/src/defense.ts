@@ -3,13 +3,13 @@ import type { Seat } from './meld.js'
 import { parseSuited } from './scoring/set-helpers.js'
 import { typeIdOfInstance, type TileTypeId } from './tiles.js'
 
-// SPEC.md §9's defense/danger indicator: "a subtle per-tile risk rating in
-// hand based on what's visible." Explicitly a TEACHING HEURISTIC, not a
+// SPEC.md §9's defense/danger rating, no longer displayed (decisions.md #68):
+// it now only breaks ties between otherwise equal discards
+// (strategy/availability-tie.ts, ready-hand.ts). Explicitly a TEACHING HEURISTIC, not a
 // rulebook mechanic — unlike every fan/shanten module in this package, none
 // of this is cited to mcr_EN.pdf, and it isn't meant to be: it's a rough,
 // honest approximation of the kind of reasoning experienced players use,
-// not a claim about what the rules require. Doubles as the Tile Safety tab
-// in the Hint panel (SPEC.md §6).
+// not a claim about what the rules require.
 export type DangerLevel = 'low' | 'medium' | 'high'
 
 export interface TileSafety {
@@ -31,17 +31,23 @@ function suitOf(tileType: TileTypeId): 'C' | 'D' | 'B' | null {
   return parseSuited(tileType)?.suit ?? null
 }
 
+// Opponents with four sets on the table: chow, pung or kong, exposed or
+// concealed. Only a pair is left, so they are one tile from a complete hand.
+// Reads melds only, which every player can see; never concealed tiles.
+export function opponentsOneTileAway(state: GameState, forSeat: Seat): Seat[] {
+  return state.players.filter((player) => player.seat !== forSeat && player.hand.melds.length === 4).map((player) => player.seat)
+}
+
 export function assessTileSafety(state: GameState, forSeat: Seat, tileType: TileTypeId): TileSafety {
   const otherSeats = state.players.map((p) => p.seat).filter((seat) => seat !== forSeat)
 
-  // (a) Every opponent has already discarded this exact type — none of them
-  // can still be waiting on it (the classic "genbutsu" safety signal used
-  // across most mahjong variants, kept honest here as a heuristic since
-  // MCR's own furiten status is unconfirmed — see docs/rules/decisions.md).
+  // (a) Every opponent has already discarded this exact type. Only mild
+  // evidence: MCR has no furiten rule, so a player may still win on a tile
+  // they discarded earlier (docs/rules/decisions.md #68).
   if (otherSeats.every((seat) => discardedBy(state, seat, tileType))) {
     return {
       level: 'low',
-      reasons: ['Every other player has already discarded this tile — none of them can still be waiting on it.'],
+      reasons: ['Every other player has already discarded this tile. That is mild evidence, not a guarantee: MCR lets a player win on a tile they discarded earlier.'],
     }
   }
 

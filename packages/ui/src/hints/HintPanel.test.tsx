@@ -21,13 +21,13 @@ const state = startHand({ seed: 1, handNumber: 1, prevailingWind: 'east', dealer
 describe('HintPanel', () => {
   it('opens on the Advice tab by default, with real content', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
-    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
+    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
     expect(screen.getByRole('tab', { name: 'Advice' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('switches among all four tabs with correct selection state', () => {
+  it('switches among all three tabs with correct selection state', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
-    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
+    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
 
     fireEvent.click(screen.getByRole('tab', { name: 'Hand plan' }))
     expect(screen.getByRole('tab', { name: 'Hand plan' })).toHaveAttribute('aria-selected', 'true')
@@ -41,35 +41,22 @@ describe('HintPanel', () => {
     expect(screen.getByRole('tab', { name: 'Scoring' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Hand plan' })).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByTestId('route-to-points-panel')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Safety' }))
-    expect(screen.getByRole('tab', { name: 'Safety' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText(/Tap any tile/)).toBeInTheDocument()
   })
 
   it('keeps Practice guidance completion-focused and removes Scoring', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
-    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} rulesMode="practice" />)
-    expect(screen.queryByRole('tab', { name: 'Scoring' })).not.toBeInTheDocument()
+    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} onClose={() => {}} onOpenEncyclopedia={() => {}} rulesMode="practice" />)
+    expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Advice', 'Hand plan'])
     fireEvent.click(screen.getByRole('tab', { name: 'Hand plan' }))
     expect(screen.getByText(/make four groups and a pair/i)).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Route table' }).querySelectorAll('[role="listitem"]')).toHaveLength(1)
     expect(screen.getByRole('list', { name: 'Route table' })).toHaveTextContent('Standard')
   })
 
-  it('shows a safety rating on the Safety tab once a tile is selected', () => {
-    const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
-    render(
-      <HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId="C5" onClose={() => {}} onOpenEncyclopedia={() => {}} />,
-    )
-    fireEvent.click(screen.getByRole('tab', { name: 'Safety' }))
-    expect(screen.getByTestId('tile-safety-rating')).toBeInTheDocument()
-  })
-
   it('calls onClose when the Close button is clicked', () => {
     const onClose = vi.fn()
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
-    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={onClose} onOpenEncyclopedia={() => {}} />)
+    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} onClose={onClose} onOpenEncyclopedia={() => {}} />)
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledOnce()
   })
@@ -84,7 +71,6 @@ describe('HintPanel', () => {
         seatWind="east"
         state={state}
         forSeat={0}
-        selectedTypeId={null}
         onClose={() => {}}
         onOpenEncyclopedia={onOpenEncyclopedia}
       />,
@@ -95,7 +81,7 @@ describe('HintPanel', () => {
 
   it('moves by pointer drag while leaving the surrounding board layer interactive', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
-    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
+    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
 
     const layer = screen.getByTestId('hint-window-layer')
     const panel = screen.getByTestId('hint-panel')
@@ -112,7 +98,7 @@ describe('HintPanel', () => {
 
   it('supports keyboard movement and Home to recenter', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
-    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
+    render(<HintPanel hand={hand} prevailingWind="east" seatWind="east" state={state} forSeat={0} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
 
     const panel = screen.getByTestId('hint-panel')
     const move = screen.getByRole('button', { name: 'Move Hand Coach window' })
@@ -126,7 +112,7 @@ describe('HintPanel', () => {
 
   it('does not render the Hand Coach for a bot seat', () => {
     const hand = handWith([...idsFor('C1', 1), ...idsFor('C4', 1), ...idsFor('C7', 1)])
-    render(<HintPanel hand={hand} prevailingWind="east" seatWind="south" state={state} forSeat={1} selectedTypeId={null} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
+    render(<HintPanel hand={hand} prevailingWind="east" seatWind="south" state={state} forSeat={1} onClose={() => {}} onOpenEncyclopedia={() => {}} />)
     expect(screen.queryByTestId('hint-panel')).not.toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Scoring' })).not.toBeInTheDocument()
   })

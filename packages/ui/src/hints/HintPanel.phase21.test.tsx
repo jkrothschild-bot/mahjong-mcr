@@ -23,7 +23,7 @@ function propsFor(state: GameState) {
   return {
     hand: state.players[0].hand, state, forSeat: 0 as const,
     prevailingWind: state.prevailingWind, seatWind: state.players[0].seatWind,
-    selectedTypeId: null, onClose: vi.fn(), onOpenEncyclopedia: vi.fn(),
+    onClose: vi.fn(), onOpenEncyclopedia: vi.fn(),
   }
 }
 
@@ -64,13 +64,13 @@ describe('Phase 2.1 shared Hand Coach presentation', () => {
     expect(new Set(physicalTiles).size).toBe(144)
   })
 
-  it('gives Advice, Hand plan, Scoring and Safety distinct jobs for one immutable proposal', () => {
+  it('gives Advice, Hand plan and Scoring distinct jobs for one immutable proposal', () => {
     const state = phase21CoachState()
     const before = JSON.stringify(state)
     const props = propsFor(state)
     render(<HintPanel {...props} />)
     expect(screen.getByRole('dialog', { name: 'Hand Coach' })).toBeInTheDocument()
-    expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Advice', 'Hand plan', 'Scoring', 'Safety'])
+    expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Advice', 'Hand plan', 'Scoring'])
     expect(screen.getByRole('tab', { name: 'Advice' })).toHaveAttribute('aria-selected', 'true')
     expect(CoachWorker.instances).toHaveLength(1)
     expect(CoachWorker.instances[0]!.postMessage).toHaveBeenCalledWith({ state, forSeat: 0 })
@@ -107,26 +107,10 @@ describe('Phase 2.1 shared Hand Coach presentation', () => {
     expect(cards.map(card => Number(card.textContent?.match(/(\d+) checked finish/)?.[1])).toSorted((a, b) => a - b)).toEqual([3, 6, 12])
     expect(within(scoring).queryByRole('region', { name: 'Five winning structures' })).not.toBeInTheDocument()
 
-    choose('Safety')
-    const safety = screen.getByRole('tabpanel')
-    expect(safety).toHaveTextContent('6 Bamboo')
-    expect(safety).toHaveTextContent('3 unseen of 4')
-    expect(safety).not.toHaveTextContent('Knitted')
-    expect(safety).not.toHaveTextContent(/points/)
     expect(CoachWorker.instances).toHaveLength(1)
     expect(JSON.stringify(state)).toBe(before)
     expect(state.players[0].hand.concealedTiles).toContain(exampleAnalysis.recommendedDiscard)
     expect(state.players[0].discards).toEqual([])
-  })
-
-  it('keeps a user-selected tile as the Safety subject while retaining the shared proposal', () => {
-    render(<HintPanel {...propsFor(phase21CoachState())} selectedTypeId="WW" />)
-    deliver(exampleAnalysis)
-    choose('Safety')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('West')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('3 unseen of 4')
-    choose('Hand plan')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('After discarding 6 Bamboo')
   })
 
   it('keeps all views pending together and ignores replaced workers including late errors', () => {
@@ -161,8 +145,8 @@ describe('Phase 2.1 shared Hand Coach presentation', () => {
     }
   })
 
-  it('connects the focused tab and panel for keyboard navigation', () => {
-    render(<HintPanel {...propsFor(phase21CoachState())} />)
+  it.each([['mcr', 'Scoring'], ['practice', 'Hand plan']] as const)('connects the focused tab and panel for keyboard navigation in %s', (rulesMode, last) => {
+    render(<HintPanel {...propsFor(phase21CoachState())} rulesMode={rulesMode} />)
     const advice = screen.getByRole('tab', { name: 'Advice' })
     fireEvent.keyDown(advice, { key: 'ArrowRight' })
     const plan = screen.getByRole('tab', { name: 'Hand plan' })
@@ -171,8 +155,13 @@ describe('Phase 2.1 shared Hand Coach presentation', () => {
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', plan.id)
     expect(plan).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
     fireEvent.keyDown(plan, { key: 'End' })
-    expect(screen.getByRole('tab', { name: 'Safety' })).toHaveFocus()
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Safety' }), { key: 'Home' })
+    const end = screen.getByRole('tab', { name: last })
+    expect(end).toHaveFocus()
+    fireEvent.keyDown(end, { key: 'Home' })
+    expect(advice).toHaveFocus()
+    fireEvent.keyDown(advice, { key: 'ArrowLeft' })
+    expect(end).toHaveFocus()
+    fireEvent.keyDown(end, { key: 'ArrowRight' })
     expect(advice).toHaveFocus()
   })
 
@@ -203,7 +192,7 @@ describe('Phase 2.1 shared Hand Coach presentation', () => {
     const before = JSON.stringify(state)
     expect(analyzeReadyHand(state, 0).recommendedDiscard).toBeUndefined()
     if (availability === 'unavailable') vi.stubGlobal('Worker', undefined)
-    render(<HintPanel {...propsFor(state)} selectedTypeId="D9" />)
+    render(<HintPanel {...propsFor(state)} />)
     if (availability === 'failed') act(() => CoachWorker.instances[0]!.fail())
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Discard 9 Dots')
     for (const tab of ['Advice', 'Scoring']) {
@@ -216,9 +205,6 @@ describe('Phase 2.1 shared Hand Coach presentation', () => {
     choose('Hand plan')
     expect(screen.getByRole('tabpanel')).toHaveTextContent('After discarding 9 Dots')
     expect(screen.getByRole('tabpanel')).toHaveTextContent('6 Characters')
-    choose('Safety')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('9 Dots')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('3 unseen of 4')
     expect(JSON.stringify(state)).toBe(before)
   })
 

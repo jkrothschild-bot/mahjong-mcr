@@ -103,8 +103,7 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
     setEncyclopediaFanId(fanId)
     setEncyclopediaOpen(true)
   }
-  // Tile inspector (SPEC.md §5): lifted here (not owned inside Board) so the
-  // Hint panel's Tile Safety tab (M5) can share the exact same selection.
+  // Tile inspector (SPEC.md §5): the tile whose unseen copies the board shows.
   const [selectedTypeId, setSelectedTypeId] = useState<TileTypeId | null>(null)
   const inspectTile = (id: number) => setSelectedTypeId(typeIdOfInstance(id))
   // A fresh random seed per mount, used only when the caller doesn't pin one
@@ -279,7 +278,7 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
           >
             ?
           </button></Tooltip>
-          {capabilities.showStrategyCoach && <Tooltip content={rulesModeFor(config) === 'practice' ? 'See the discard that best helps you complete four groups and a pair.' : 'See your recommended next move, how to build towards 8 points, which tiles are safer to discard, and a plan for your hand.'}><button
+          {capabilities.showStrategyCoach && <Tooltip content={rulesModeFor(config) === 'practice' ? 'See the discard that best helps you complete four groups and a pair.' : 'See your recommended next move, how to build towards 8 points, and a plan for your hand.'}><button
             type="button"
             onClick={() => setHintOpen((open) => { if (!open) trackSafely(analytics, 'hint_viewed'); return !open })}
             className="min-h-11 min-w-11 rounded-md border border-indigo-500 px-3 text-sm text-indigo-300 hover:bg-indigo-950"
@@ -386,7 +385,6 @@ function App({ config = DEFAULT_GAME_CONFIG, initialSnapshot, matchSeed, onSnaps
             seatWind={state.players[HUMAN_SEAT].seatWind}
             state={state}
             forSeat={HUMAN_SEAT}
-            selectedTypeId={selectedTypeId}
             onClose={() => setHintOpen(false)}
             onOpenEncyclopedia={openEncyclopedia}
             rulesMode={rulesModeFor(config)}

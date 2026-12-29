@@ -10,10 +10,8 @@ export type TileScale = 'normal' | 'large'
 // - `reducedMotion`: this only ever OR'd with the OS-level
 //   prefers-reduced-motion query, which App.tsx still honours on its own —
 //   so removing the toggle costs nobody the behaviour.
-// - `colorBlindPalette`: removed with its Okabe-Ito alternative triad. See
-//   TileSafetyTab.tsx's own note; the danger levels remain labelled in text
-//   ("Low/Medium/High risk"), which is the non-colour channel that keeps
-//   them readable, but the colour cue itself is now red/amber/emerald only.
+// - `colorBlindPalette`: removed with its Okabe-Ito alternative triad. Its
+//   only user, the Safety tab, has since been removed too (decisions.md #68).
 //   Recorded here rather than silently dropped because SPEC.md §8/§9 and
 //   PLAN.md M7 both still list a colour-blind palette as a goal.
 // - `stepMode`: advanced bots one decision per tap instead of on the speed

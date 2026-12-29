@@ -28,7 +28,7 @@ from that intent.
   clear physical separation — never similar enough to require guessing.
 - The Strategy Coach (hint system) is hidden by default and only appears when
   the player taps Hint — never automatic, never shown for bots. See SPEC.md
-  §6 for its four focused views (Advice / Hand plan / Scoring / Safety),
+  §6 for its three focused views (Advice / Hand plan / Scoring),
   with deeper explanation available on demand.
 - Any new or changed UI must be checked against SPEC.md §5a (information
   clarity) AND §5c (tactile/physical feel) before it's considered done — these

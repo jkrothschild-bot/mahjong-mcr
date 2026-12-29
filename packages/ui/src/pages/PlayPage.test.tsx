@@ -89,7 +89,7 @@ describe('PlayPage new-game guard', () => {
     expect(headings).toEqual(['Learn Mahjong', 'Practice Mahjong', 'Learn MCR Scoring', 'Play MCR'])
     expect(screen.getByRole('button', { name: 'Learn Scoring' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start Learning Game' })).toBeInTheDocument()
-    expect(screen.getByText(/full 8-point minimum, strategy hints, hand planning and discard safety/i)).toBeInTheDocument()
+    expect(screen.getByText(/full 8-point minimum, strategy hints and hand planning/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start Practice' })).toBeInTheDocument()
   })
 

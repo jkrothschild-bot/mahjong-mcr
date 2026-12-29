@@ -85,7 +85,7 @@ export function PlayPage() {
           <LearningStepCard step="01" title="Learn Mahjong" description="Learn the tiles, turns, groups and how to make a Mahjong hand." action="Learn MCR Mahjong" completed={milestoneCompleted(progress, 'tutorial')} onClick={() => setGuideOpen(true)} tone="green" />
           <LearningStepCard step="02" title="Practice Mahjong" description="Make four groups and a pair. There is no 8-point minimum." action="Start Practice" completed={milestoneCompleted(progress, 'practice')} onClick={() => void startGame('practice')} tone="amber" />
           <LearningStepCard step="03" title="Learn MCR Scoring" description="Learn a few common ways to reach the 8-point minimum. You don’t need to memorise all 81 patterns." action="Learn Scoring" completed={milestoneCompleted(progress, 'scoringBasics')} onClick={() => setScoringGuideOpen(true)} tone="green" />
-          <LearningStepCard step="04" title="Play MCR" description="Play with the full 8-point minimum, strategy hints, hand planning and discard safety." action="Start Learning Game" status="Full game" onClick={() => void startGame('mcr')} tone="plain" />
+          <LearningStepCard step="04" title="Play MCR" description="Play with the full 8-point minimum, strategy hints and hand planning." action="Start Learning Game" status="Full game" onClick={() => void startGame('mcr')} tone="plain" />
         </div>
         <button type="button" onClick={() => setLearningChoice(false)} className="mx-auto mt-6 min-h-11 px-4 font-semibold text-emerald-900 underline">Back</button>
         </> : <>
@@ -93,7 +93,7 @@ export function PlayPage() {
         <h1 className="mt-3 text-center font-serif text-4xl font-semibold text-emerald-950 sm:text-5xl">How much guidance would you like?</h1>
         <p className="mx-auto mt-4 max-w-2xl text-center leading-7 text-stone-600">Both options use the full MCR rules and 8-point minimum. Choose how much help you’d like while you play.</p>
         <fieldset className="mt-10 grid gap-4 md:grid-cols-2"><legend className="sr-only">Assistance mode</legend>
-          <ModeCard checked={assistance === 'learning'} onChange={() => setAssistance('learning')} title="Guide Me As I Play" badge="Recommended" description="I’m still learning. Give me hints, explain my options and help me understand how to build a winning hand." secondary="Includes strategy hints, hand planning, scoring guidance and discard safety." />
+          <ModeCard checked={assistance === 'learning'} onChange={() => setAssistance('learning')} title="Guide Me As I Play" badge="Recommended" description="I’m still learning. Give me hints, explain my options and help me understand how to build a winning hand." secondary="Includes strategy hints, hand planning and scoring guidance." />
           <ModeCard checked={assistance === 'none'} onChange={() => setAssistance('none')} title="I'll Play Independently" description="I know how to play MCR and don’t need strategy or scoring guidance while I play." secondary="Play the same full MCR game without coaching or recommendations." />
         </fieldset>
         <button type="button" onClick={continueFromModeChoice} className="mx-auto mt-8 min-h-12 min-w-48 rounded-xl bg-amber-400 px-7 py-3 font-bold text-emerald-950 shadow-lg shadow-amber-700/15 hover:bg-amber-300">{assistance === 'learning' ? 'Start Learning Game' : 'Start Game'}</button>

@@ -35,7 +35,7 @@ nothing pointed at any more.
 | Validation harness | `KICKOFF-validation-harness.md § What's actually still open` | Live, 5 items |
 | Strategy Coach (Phase 10) | `KICKOFF-phase10-strategy-coach.md § State of play / resume here` | **Superseded 2026-09-06 by Hand Coach v1 (`docs/rules/decisions.md #58`) — read #58 first; the KICKOFF file's own ranking/credibility-gate work is removed, not resumable as written** |
 | Hand Coach Phase 2 | `docs/rules/decisions.md #58/#59/#63 § Open follow-up work` | Five-structure pre-tenpai advice is implemented for Full MCR. Bounded score coverage, gameplay-outcome validation, and the existing three-shape bot policy remain open under #63. Earlier scorer fuzzing/1-shanten work and the opportunity-row compatibility gap remain tracked under #58. |
-| Hand Coach Phase 2.1 verification | [Verification report](docs/verification/phase-2.1-report.md) | Focused Advice / Hand plan / Scoring / Safety presentation; before/after screenshots, regression coverage and unchanged-analysis evidence. |
+| Hand Coach Phase 2.1 verification | [Verification report](docs/verification/phase-2.1-report.md) | Focused Advice / Hand plan / Scoring / Safety presentation (Safety since removed, decisions.md #68); before/after screenshots, regression coverage and unchanged-analysis evidence. |
 | UI acceptance gaps | `SPEC.md §5b` | Live, but see §C — partly stale |
 | Product-level deferrals | `SPEC.md §11` | Live, coarse |
 | Milestones | `PLAN.md §2` | M0–M6 and M8 complete, M7 ongoing |
@@ -65,6 +65,15 @@ deferrals below keep their own status and were not silently absorbed into
 this release task. No deployment or publication is authorized here.
 
 ## A. UI & layout open work
+
+### A20. Safety tie-break may not be justified — found 2026-12-29
+
+Between otherwise equal discards, the coach prefers the one with the lower safety rating and
+sometimes says "visible-table safety evidence favours this discard"
+(`strategy/availability-tie.ts`, `ready-hand.ts`, `pre-tenpai.ts`, `ReadyHandAdvice.tsx`).
+That can rest on the same-suit signal, which did not separate risky tiles from others when
+tested (`docs/rules/decisions.md` #68). Decide separately whether to remove the tie-break and
+its message, or replace it with something that tests better. Changing it changes advice.
 
 ### A19. Seat labels are slightly clipped by the table edge — measured 2026-12-29
 
@@ -281,7 +290,7 @@ once actually verified), but recorded here rather than edited directly per this 
 instruction not to touch `SPEC.md`.
 
 ### ~~A13. Strategy Coach now has a fourth tab, so the three-depth mapping docs are stale~~ — closed 2026-12-27
-The owner's explicit Phase 2.1 brief establishes the four purposes. `CLAUDE.md` and `SPEC.md §6` now describe Advice / Hand plan / Scoring / Safety together; see the verification report in the map above.
+The owner's explicit Phase 2.1 brief establishes the four purposes. `CLAUDE.md` and `SPEC.md §6` now describe Advice / Hand plan / Scoring / Safety together (Safety removed 2026-12-29, decisions.md #68); see the verification report in the map above.
 
 Historical finding `[code-verified 2026-08-22]`:
 The owner-reviewed Route to Eight Points implementation adds an **8-point route** tab alongside

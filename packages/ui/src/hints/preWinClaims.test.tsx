@@ -1,7 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { emptyHand, startHand, TILE_TYPE_BY_ID, typeIdOfInstance, type GameState, type Hand, type TileInstanceId, type TileTypeId } from '@mahjong-mcr/engine'
 import { HintPanel } from './HintPanel.js'
+import { withTableSets } from './tableSetsFixture.js'
+import { phase21CoachState } from '../../../engine/src/testing/phase21-coach-state.js'
 
 function idsFor(typeId: TileTypeId, count: number): TileInstanceId[] {
   const ids: TileInstanceId[] = []
@@ -47,14 +49,13 @@ function sweepAllTabs(hand: Hand, state: GameState, rulesMode: 'mcr' | 'practice
       seatWind="east"
       state={state}
       forSeat={0}
-      selectedTypeId={null}
       onClose={() => {}}
       onOpenEncyclopedia={() => {}}
       rulesMode={rulesMode}
     />,
   )
   texts.push(document.body.textContent ?? '')
-  for (const name of ['Hand plan', 'Scoring', 'Safety']) {
+  for (const name of ['Hand plan', 'Scoring']) {
     const tab = screen.queryByRole('tab', { name })
     if (!tab) continue
     fireEvent.click(tab)
@@ -98,6 +99,16 @@ describe('property: no player-facing string claims a completion cannot qualify p
     ])
     const text = sweepAllTabs(hand, state, 'mcr')
     for (const pattern of FORBIDDEN_PATTERNS) expect(text).not.toMatch(pattern)
+  })
+
+  it('the one-tile-away warning never renders a forbidden phrase, for one or several opponents', () => {
+    for (const seats of [[1], [1, 3]] as const) {
+      const state = withTableSets(phase21CoachState(), ...seats)
+      const text = sweepAllTabs(state.players[0].hand, state, 'mcr')
+      expect(text).toContain('One tile away:')
+      for (const pattern of FORBIDDEN_PATTERNS) expect(text).not.toMatch(pattern)
+      cleanup()
+    }
   })
 
   it('Practice mode never renders a forbidden phrase either', () => {

@@ -52,9 +52,7 @@ export interface BoardProps {
   // submit a discard — the old select-then-press-a-button flow (and its
   // HudBar button) is gone.
   onRequestDiscardTile?: (id: number) => void
-  // Tile inspector (SPEC.md §5): lifted to App (not owned here) so the Hint
-  // panel's Tile Safety tab (M5) can share the exact same selection instead
-  // of maintaining an independent one.
+  // Tile inspector (SPEC.md §5): the selection is owned by App.
   selectedTypeId: TileTypeId | null
   onInspectTile: (id: number) => void
   // The discard/arrange tip beside the Sort button, and its Hide/Show toggle.

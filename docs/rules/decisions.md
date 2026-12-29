@@ -315,6 +315,8 @@ corrected to match. See each item's status.
     convention — MCR's own furiten status is genuinely unconfirmed in the available rulebook
     text (never addressed anywhere in `mcr_EN.pdf`), so this is presented in the UI as a
     heuristic signal, not a guarantee.
+    **Furiten point resolved by #68, 2026-12-29:** treated as no such rule in MCR. The rating
+    is no longer shown in the UI.
 
 17. **Wall pointer model — CORRECTED, was wrong (Phase 8 live-wall investigation).** Kong
     replacement draws (concealed, added, claimed) and every flower replacement — including
@@ -3723,6 +3725,56 @@ corrected to match. See each item's status.
     for all81 fans and generated comparisons are evidence, not exhaustive
     proof of all combinations. Future kong forecasting and win-rate strategy
     remain deferred.
+
+68. **Safety tab removed; "one tile away" warning added (2026-12-29).**
+
+    Owner's decision. The Hand Coach's Safety tab showed `assessTileSafety`'s
+    Low/Medium/High rating (item #16). The owner's brief measured it in
+    bot-only games, checking each possible discard against whether an
+    opponent could actually win on it. These figures are quoted from that
+    brief and were not re-measured when the change was made:
+
+    - **It rarely said anything.** 98% of ratings in Practice and 93% in Full
+      MCR were Medium.
+    - **High did not pick out dangerous tiles.** On turns when an opponent had
+      two or more exposed sets in one suit (385 Full MCR games):
+
+      | Tile discarded | An opponent could win |
+      |---|---|
+      | In that suit | 363 / 15,248 = 2.4% |
+      | In another suit | 633 / 27,208 = 2.3% |
+      | Honour | 32 / 2,523 = 1.3% |
+
+    - **The number of sets did matter.** Full MCR, all tiles:
+
+      | Most exposed sets held by any opponent | An opponent could win |
+      |---|---|
+      | 0 to 2 | 0.5% |
+      | 3 | 2.0% |
+      | 4 | 4.7% |
+
+    Limits: these are bot games, and turns within a game are related, so small
+    differences are noise. Bots are also the opponents players face here.
+
+    **Replacement.** Full MCR Advice now states one public fact: an opponent
+    with four sets on the table (`opponentsOneTileAway`, `defense.ts`) needs
+    only a pair. It gives no rating and does not change the recommended
+    discard. In the same games some opponent had four exposed sets on about 7%
+    of turns, and seat 0 met this in 87 of 385 games.
+
+    **Furiten (item #16's open point) resolved: MCR has no such rule.** The old
+    Low reason said an opponent who had discarded a tile could not be waiting
+    on it. That is Japanese furiten. `mcr_EN.pdf` is silent: it states no such
+    restriction, and the engine has never enforced one. Two secondary sources
+    agree that a player may win on a tile they discarded earlier:
+    [Tom Sloper's column 33](https://sloperama.com/mahjongg/column033.html)
+    describes such a win in a story and contrasts it with Japanese rules, and
+    [A Quick Introduction to MCR](https://mahjongsingapore.blogspot.com/2007/06/quick-introduction-to-mcr.html)
+    says so directly ("No tile discard is sacred!"). Neither is an official
+    rules text. Only the wording of the reason changed.
+
+    **Unchanged:** the rating's levels and logic, which still break ties between
+    otherwise equal discards. Whether they should is open: OPEN-WORK.md §A20.
 
 ## Open follow-up work
 

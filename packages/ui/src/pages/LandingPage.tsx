@@ -17,7 +17,7 @@ const VISITED_KEY = 'mcr-mahjong:has-visited:v1'
 const BENEFITS = [
   ['Learn by playing', 'Don’t memorise all the rules before you begin. Learn tiles, turns and hands inside a real game.'],
   ['Understand why', 'See scoring patterns, useful tiles and hand-building concepts as they become relevant.'],
-  ['Get help when you want it', 'Use the coach for discard guidance, scoring routes and tile safety — while you still make the decision.'],
+  ['Get help when you want it', 'Use the coach for discard guidance, hand plans and scoring routes — while you still make the decision.'],
 ] as const
 
 export function LandingPage() {

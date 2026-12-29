@@ -181,7 +181,7 @@ export const MELD_SHELF_CLASSES =
   'rounded-md border border-[#351708] bg-[repeating-linear-gradient(7deg,rgba(255,218,155,0.05)_0_1px,transparent_1px_5px),linear-gradient(180deg,#8b4d25,#54250f_68%,#351508)] shadow-[inset_0_3px_2px_rgba(255,211,145,0.3),inset_0_-5px_6px_rgba(24,8,2,0.66),0_4px_7px_rgba(0,0,0,0.42)]'
 
 // Small-icon compact size — still used by the hint tabs (BestMoveTab,
-// TileSafetyTab, WaitsPanel), which render a handful of tiles inline in
+// WaitsPanel), which render a handful of tiles inline in
 // prose/panel UI, not on the stage. Board rendering (discard field, seat
 // lines) moved to its own Phase 7 sizing below — this one predates that
 // split and is unrelated to it now.

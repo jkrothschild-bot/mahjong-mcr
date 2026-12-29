@@ -170,7 +170,7 @@ describe('App', () => {
     const cases = [
       ['Home', 'Return to the home page.'],
       ['Tile counts', 'See how many of each tile are already visible on the board.'],
-      ['Hint', 'See your recommended next move, how to build towards 8 points, which tiles are safer to discard, and a plan for your hand.'],
+      ['Hint', 'See your recommended next move, how to build towards 8 points, and a plan for your hand.'],
       ['Fan encyclopedia', 'Learn about MCR scoring patterns and how many points each one is worth.'],
       ['Replay', 'Review the game move by move.'],
       ['Export', 'Copy the current position for sharing or later review.'],
