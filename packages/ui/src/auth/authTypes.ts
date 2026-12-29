@@ -15,3 +15,12 @@ export interface AuthAccountUpdates {
 }
 
 export type AuthChangeHandler = (user: AuthUser | null, event?: string) => void
+
+// Sign-up failures the page can explain. Anything else keeps its original error
+// and the page's generic message.
+export type SignUpErrorType = 'accountExists' | 'weakPassword' | 'rateLimited' | 'invalidEmail' | 'emailNotAuthorized'
+
+export class SignUpError extends Error {
+  readonly type: SignUpErrorType
+  constructor(type: SignUpErrorType) { super(type); this.name = 'SignUpError'; this.type = type }
+}

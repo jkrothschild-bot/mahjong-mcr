@@ -1,8 +1,19 @@
 import type { SupabaseClient, User, UserAttributes } from '@supabase/supabase-js'
 import type { AuthService } from './AuthService.js'
 import { UnavailableAuthService } from './AuthService.js'
-import type { AuthAccountUpdates, AuthResult, AuthUser } from './authTypes.js'
+import { SignUpError, type AuthAccountUpdates, type AuthResult, type AuthUser, type SignUpErrorType } from './authTypes.js'
 import { getSupabaseClient } from './supabaseClient.js'
+
+// Keyed by Supabase's stable error.code; its message text can change.
+const SIGN_UP_ERROR_TYPES = new Map<string | undefined, SignUpErrorType>([
+  ['user_already_exists', 'accountExists'],
+  ['email_exists', 'accountExists'],
+  ['weak_password', 'weakPassword'],
+  ['over_email_send_rate_limit', 'rateLimited'],
+  ['over_request_rate_limit', 'rateLimited'],
+  ['email_address_invalid', 'invalidEmail'],
+  ['email_address_not_authorized', 'emailNotAuthorized'],
+])
 
 function mapUser(user: User): AuthUser {
   const displayName = typeof user.user_metadata.display_name === 'string' ? user.user_metadata.display_name : undefined
@@ -23,7 +34,15 @@ export class SupabaseAuthService implements AuthService {
   async signUp(email: string, password: string, displayName?: string): Promise<AuthResult> {
     const emailRedirectTo = new URL(`${import.meta.env.BASE_URL}account`, window.location.origin).toString()
     const { data, error } = await this.client.auth.signUp({ email, password, options: { emailRedirectTo, data: displayName ? { display_name: displayName } : undefined } })
-    if (error) throw error
+    if (error) {
+      // The code only: the message can contain the email address.
+      if (import.meta.env.DEV) console.warn('Sign-up failed:', error.code ?? 'no error code')
+      const type = SIGN_UP_ERROR_TYPES.get(error.code)
+      throw type ? new SignUpError(type) : error
+    }
+    // With email confirmation on, Supabase reports success for an address that
+    // is already registered, but returns a user with no identities.
+    if (data.user?.identities?.length === 0) throw new SignUpError('accountExists')
     return { user: data.session?.user ? mapUser(data.session.user) : null, requiresEmailVerification: data.session === null }
   }
 
