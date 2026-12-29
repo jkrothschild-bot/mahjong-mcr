@@ -10,6 +10,7 @@ Copy `packages/ui/.env.example` to `packages/ui/.env.local` and set:
 ```text
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+VITE_TURNSTILE_SITE_KEY=YOUR_PUBLIC_SITE_KEY   # optional, see Turnstile below
 ```
 
 The anon key is designed for browser use with RLS. Never put a service-role
@@ -78,16 +79,56 @@ Vite is configured under `/mahjong-mcr/`. The build copies `index.html` to
 `404.html`, giving GitHub Pages a fallback while preserving the pathname for
 BrowserRouter. Other hosts need an equivalent rewrite to `index.html`.
 
-## Dependency advisory
+## Development server
 
-`npm audit --omit=dev` currently reports
-[GHSA-qwww-vcr4-c8h2](https://github.com/advisories/GHSA-qwww-vcr4-c8h2)
-through `react-router-dom@7.18.2`. The advisory applies only to React Router's
-unstable React Server Components mode; this app uses the declarative browser
-router and does not import or enable the RSC APIs. The patched router core is
-not yet available through a compatible `react-router-dom` release. Keep the
-browser package on its latest compatible version and upgrade when a patched
-DOM package is published.
+`npm run dev` accepts connections from this computer only. To open the game on
+an iPad or phone on the same network, run `npm run dev:lan` from the repository
+root, use the Network address it prints, and stop it when finished.
+
+## Security headers
+
+`packages/ui/public/_headers` is copied into the build and applied by
+Cloudflare Pages. It stops other sites framing the game and limits what a page
+may load to this site, the Supabase project and Cloudflare Turnstile. The
+browser tests serve the build with the same headers
+(`e2e/security-headers.spec.ts`).
+
+- If the Supabase project changes, change its address in this file as well.
+- A new outside service (fonts, images, analytics) must be added here first.
+- GitHub Pages cannot send custom headers, so that copy of the site is not
+  protected by them.
+
+## Turnstile on the account forms
+
+Sign-up, login and password reset send a Turnstile token to Supabase, which
+checks it. Without `VITE_TURNSTILE_SITE_KEY` the forms show no check and work
+as before. Supabase ignores tokens until its own setting is on, so turn that
+on **last**:
+
+1. **Cloudflare → Turnstile → Add widget.** Mode: Managed. Hostnames:
+   `mymahjongguide.pages.dev`, `jkrothschild-bot.github.io` and `localhost`.
+   Copy both keys. The site key is public; the secret key is not.
+2. **Add the site key** as `VITE_TURNSTILE_SITE_KEY` in three places:
+   Cloudflare Pages → Settings → Variables and Secrets (production and
+   preview); GitHub → Settings → Secrets and variables → Actions → Variables;
+   and `packages/ui/.env.local`.
+3. **Publish**, or redeploy: the key is built in, so adding it alone changes
+   nothing.
+4. **Check both live sites.** The box appears on `/login`, `/register` and
+   `/reset`, and login works.
+5. **Wait a day**, so tabs still open on the old version are gone. They send no
+   token and could not log in until refreshed.
+6. **Supabase → Authentication → Attack Protection** (Bot and Abuse
+   Protection). Turn on CAPTCHA protection, choose Turnstile, paste the
+   **secret** key and save.
+7. **Test at once** on both sites: login, sign-up and reset. If anything fails,
+   turn the Supabase setting off; login recovers immediately.
+
+People already logged in stay logged in: Supabase does not check session
+refreshes. Any later tool that logs in with a password needs a token too.
+
+Never put the secret key in the repository, a `VITE_` variable, Cloudflare
+Pages or GitHub.
 
 ## Pre-launch owner checks
 
