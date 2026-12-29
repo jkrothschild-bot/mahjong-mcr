@@ -38,7 +38,11 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: |
+          if [ -z "$VITE_TURNSTILE_SITE_KEY" ]; then
+            echo "::warning::VITE_TURNSTILE_SITE_KEY is not set. Login fails on this site once Supabase requires the security check."
+          fi
           if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
             echo "Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY before deploying accounts."
             exit 1

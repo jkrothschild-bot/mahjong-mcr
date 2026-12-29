@@ -6,9 +6,6 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/mahjong-mcr/',
-  server: {
-    host: true,
-  },
   plugins: [react(), tailwindcss()],
   // tileImages.ts assumes every tile-face asset resolves to a real, hashed
   // URL (see its own doc comment) — without this, Vite inlines small assets
@@ -20,6 +17,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // A local .env must not make page tests load the real Turnstile script.
+    env: { VITE_TURNSTILE_SITE_KEY: '' },
     setupFiles: ['./src/test/setup.ts'],
     // e2e/ holds Playwright specs (run via `test:e2e`), not Vitest tests.
     exclude: ['**/node_modules/**', 'e2e/**'],

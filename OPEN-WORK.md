@@ -66,6 +66,18 @@ this release task. No deployment or publication is authorized here.
 
 ## A. UI & layout open work
 
+### A21. Security hardening: owner steps and later work, 2026-12-29
+
+- **Turnstile is built but off** until the owner completes the steps, in order, in
+  `docs/product-shell-setup.md` § Turnstile on the account forms.
+- **Row size limits** are drafted, not applied: `supabase/drafts/limit_client_json_sizes.sql`.
+  They limit the size of a row, not how many rows someone can send.
+- **"Delete my account"** is designed and its owner decisions are made, but it is not built:
+  `docs/account-deletion-design.md`.
+- **The GitHub Pages copy cannot send security headers**, so it can still be framed.
+- **Email confirmation is off** in the live Supabase project (public settings, checked
+  2026-12-29), so an account can be made with an address its owner never confirmed.
+
 ### A20. Safety tie-break may not be justified — found 2026-12-29
 
 Between otherwise equal discards, the coach prefers the one with the lower safety rating and

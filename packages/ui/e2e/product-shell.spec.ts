@@ -307,7 +307,12 @@ test('Full MCR Help teaches scoring in a compact five-page guide', async ({ page
   expect(printType.tileWidth).toBeGreaterThanOrEqual(12)
   // Also exercise systems without Arial/Aptos Narrow. Keep the default-font
   // checks above, then require the wider fallback to fit without clipping.
-  await page.addStyleTag({ content: '@media print { .cheat-sheet-fan-name, .cheat-sheet-fan-description { font-family: Arial, sans-serif !important; } }' })
+  // A constructed sheet, because the security policy blocks injected style tags.
+  await page.evaluate(`{
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync('@media print { .cheat-sheet-fan-name, .cheat-sheet-fan-description { font-family: Arial, sans-serif !important; } }')
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+  }`)
   expect(await printPages.evaluateAll((pages) => pages.every((sheetPage) => {
     const pageRect = sheetPage.getBoundingClientRect()
     const footerTop = sheetPage.querySelector('footer')!.getBoundingClientRect().top
