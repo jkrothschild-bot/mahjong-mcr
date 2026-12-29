@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+// Must load first: takes any auth error out of the URL before the client reads it.
+import './authLanding.js'
 
 let cachedClient: SupabaseClient | null | undefined
 

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import type { GameConfig } from '../app/gameConfig.js'
 import { loadPreferredAssistance, storePreferredAssistance } from '../app/gameConfigStorage.js'
 import { useAuth, type AuthContextValue } from '../auth/AuthContext.js'
@@ -11,7 +11,7 @@ export function AccountPage() {
   const auth = useAuth()
   const [params] = useSearchParams()
   const [password, setPassword] = useState('')
-  const [passwordMessage, setPasswordMessage] = useState<string | null>(null)
+  const [passwordUpdated, setPasswordUpdated] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
 
   if (!auth.loading && !auth.user) return <Navigate to="/login" replace />
@@ -23,7 +23,7 @@ export function AccountPage() {
     try {
       await auth.updatePassword(password)
       setPassword('')
-      setPasswordMessage('Password updated.')
+      setPasswordUpdated(true)
     } catch {
       setPasswordError('Unable to update the password. Please request a new reset link.')
     }
@@ -32,7 +32,7 @@ export function AccountPage() {
 
   return <AuthPageShell title="Your account" intro="Manage your profile and preferred way to play.">
     <AccountDetailsForm auth={auth} user={auth.user} />
-    {showPassword && <form className="mt-7 space-y-4 border-t border-stone-200 pt-6" onSubmit={(event) => void updatePassword(event)}><h2 className="font-serif text-xl font-semibold text-emerald-950">Choose a new password</h2><label className="block text-sm font-semibold">New password<input className={INPUT_CLASS} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{passwordError && <p role="alert" className="text-sm text-red-800">{passwordError}</p>}{passwordMessage && <p role="status" className="text-sm text-emerald-800">{passwordMessage}</p>}<button className={PRIMARY_BUTTON_CLASS} type="submit">Update password</button></form>}
+    {passwordUpdated ? <div className="mt-7 rounded-lg bg-emerald-50 p-4 text-emerald-900"><p role="status" className="font-semibold">Your password has been changed.</p><Link className="mt-2 inline-block underline" to="/">Go to the homepage</Link></div> : showPassword && <form className="mt-7 space-y-4 border-t border-stone-200 pt-6" onSubmit={(event) => void updatePassword(event)}><h2 className="font-serif text-xl font-semibold text-emerald-950">Choose a new password</h2><label className="block text-sm font-semibold">New password<input className={INPUT_CLASS} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{passwordError && <p role="alert" className="text-sm text-red-800">{passwordError}</p>}<button className={PRIMARY_BUTTON_CLASS} type="submit">Update password</button></form>}
   </AuthPageShell>
 }
 
