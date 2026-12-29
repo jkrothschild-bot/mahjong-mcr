@@ -14,7 +14,7 @@ export function discardPlanExplanation(analysis: PreTenpaiAnalysis, hand?: Hand)
   // All Chows is evidenced by the scored plan, not inferred from a few
   // suited blocks. Its no-honours requirement is mcr_EN.pdf §3.8.1, fan63.
   if (isHonour(selected.tileType) && plans.every(plan => plan.fanMatches.some(fan => fan.fanId === 63))) {
-    return 'The leading checked plans use All Chows, which uses no honours. All honours must eventually leave the hand for those plans; this discard starts that process.'
+    return 'All Chows, which uses no honours, fits these plans. All honours must eventually leave the hand.'
   }
   const counts = hand ? handCounts(hand) : undefined
   const targetsKnown = examples.length > 0 && examples.every(example => example.targetCounts !== undefined)

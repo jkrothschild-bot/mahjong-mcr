@@ -37,8 +37,9 @@ try {
           await expect(advice.getByTestId('equally-effective-discards')).toContainText('Green Dragon, Red Dragon, North Wind')
           await expect(advice).toContainText('All honours must eventually leave')
           await expect(advice.getByTestId('honour-pung-potential')).toContainText('2 points each')
-          await expect(advice).toContainText('The shown combination uses self-draw')
-          await expect(advice).toContainText('Look for 5 Bamboo or 8 Characters')
+          await expect(advice).toContainText('below 8')
+          await expect(advice).toContainText('Self-draw')
+          await expect(advice).toContainText('Flexible draws for both plans')
           row.layout = await panel.evaluate(element => {
             const rect = element.getBoundingClientRect()
             const content = element.querySelector('[role="tabpanel"]')
@@ -57,6 +58,8 @@ try {
           if (view !== 'narrow') expect(row.layout.contentScrollHeight).toBeLessThanOrEqual(row.layout.contentHeight + 1)
           row.advice = await advice.innerText()
           await panel.screenshot({ path: fileURLToPath(new URL(`${name}-${view}.png`, output)) })
+          await advice.getByText('Honour points').click()
+          await expect(advice.getByTestId('honour-pung-potential')).toBeVisible()
           await panel.getByRole('tab', { name: 'Hand plan', exact: true }).click()
           await expect(panel).toContainText('After discarding East Wind')
           await panel.getByRole('tab', { name: 'Scoring', exact: true }).click()
@@ -72,5 +75,7 @@ try {
   }
 } finally { await server.close() }
 await writeFile(new URL('results.json', output), `${JSON.stringify(rows, null, 2)}\n`)
-console.log(JSON.stringify(rows.map(({ advice, ...row }) => row), null, 2))
+for (const { browser, viewport, layout, status, error } of rows) {
+  console.log(browser, viewport, status, layout?.contentScrollHeight, error ?? '')
+}
 if (rows.some(row => row.status !== 'passed')) process.exitCode = 1

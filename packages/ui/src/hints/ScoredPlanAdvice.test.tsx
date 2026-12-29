@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { analyzePreTenpai } from '@mahjong-mcr/engine'
 import { mixedChowsCoachState, targetedCoachPositions } from '../../../engine/src/testing/coach-audit-corpus.js'
+import { buildScoringCoachState } from '../../../engine/src/testing/scoring-coach-fixtures.js'
 import { StrategicBestMove } from './StrategicAdvice.js'
 import { StrategicHandPlan, StrategicScoring } from './StrategicViews.js'
 import { handCounts, retainedBlocks, scoringPlanName } from './strategicPresentation.js'
@@ -21,7 +22,11 @@ describe('shared scored plans across the five hand structures', () => {
     const advice = screen.getByTestId('strategic-best-move')
     const expected = plans.slice(0, 2).map(scoringPlanName)
     expect(within(advice).getAllByTestId('advice-scoring-plan').map(item => item.querySelector('p')!.textContent)).toEqual(expected)
-    expect(advice).toHaveTextContent('Look for')
+    expect(advice).toHaveTextContent(/Priority|Look for/)
+    expect(advice).toHaveTextContent('before flowers')
+    if (plans[0]!.claimInvalidates) {
+      expect(advice).toHaveTextContent(/Keep it closed|No more melds/)
+    }
     expect(within(advice).queryByRole('region', { name: 'Five winning structures' })).not.toBeInTheDocument()
 
     view.rerender(<StrategicHandPlan analysis={analysis} hand={position.state.players[0].hand} />)
@@ -59,6 +64,32 @@ describe('shared scored plans across the five hand structures', () => {
       expect(cells.some(cell => /At least 8/.test(cell.textContent ?? ''))).toBe(true)
     }
   }, 30000)
+
+  it('explains the North hand using the actual ranked finishes and their winning tiles', () => {
+    const state = buildScoringCoachState({
+      key: 'advice-straight', seat: 'north', round: 'east',
+      hand: 'C1 C7 C8 C8 C8 D4 D5 D6 D7 B2 B3 WW WN DR',
+      exposed: [], publicExtra: 'D9 WN', checks: [],
+    })
+    const analysis = analyzePreTenpai(state, 0)
+    render(<StrategicBestMove analysis={analysis} hand={state.players[0].hand} />)
+    const [main, alternative] = screen.getAllByTestId('advice-scoring-plan')
+    expect(main).toHaveTextContent('All Chows + All Simples + Mixed Double Chow + Short Straight')
+    expect(main).toHaveTextContent('Structural points 2 + 2 + 1 + 1 = 6')
+    expect(main).toHaveTextContent(/With 6 Characters last\s*Discard win 8\s*Self-draw 10/)
+    expect(main).toHaveTextContent('Priority 6 Characters; 3 Dots; 4 Bamboo')
+    expect(main).toHaveTextContent('Add 2 Dots or 8 Dots')
+    expect(main).toHaveTextContent('Keep it concealed')
+    expect(alternative).toHaveTextContent('Mixed Straight + All Chows + Mixed Double Chow')
+    expect(alternative).toHaveTextContent('Structural points 8 + 2 + 1 = 11')
+    expect(alternative).toHaveTextContent(/With 2 Characters last\s*Discard win 14\s*Self-draw 16/)
+    expect(alternative).toHaveTextContent('Priority for the straight 9 Characters; 1 Bamboo')
+    expect(alternative).toHaveTextContent('Also useful 2, 3 Characters')
+    expect(alternative).toHaveTextContent('Mixed Straight reaches 8 without concealment points')
+    expect(alternative).toHaveTextContent('matching chow')
+    for (const card of [main, alternative]) expect(card).toHaveTextContent('4 incoming tiles including the winner')
+    expect(analysis.plans![1]!.examples[0]!.missingTiles.map(tile => tile.type)).toEqual(['C2', 'C3', 'C9', 'B1'])
+  })
 
   it('surfaces scoring ideas on the mixed-chows replay without a shape-only recommendation', () => {
     const state = mixedChowsCoachState()
@@ -99,7 +130,8 @@ describe('shared scored plans across the five hand structures', () => {
     const melded = analysis.plans!.find(plan => plan.fanMatches.some(fan => fan.fanId === 53))!
     const focused = { ...analysis, plans: [melded] }
     const view = render(<StrategicBestMove analysis={focused} hand={state.players[0].hand} />)
-    expect(screen.getByTestId('strategic-best-move')).toHaveTextContent('The shown combination uses a discard win.')
+    expect(screen.getByTestId('strategic-best-move')).toHaveTextContent('Melded Hand needs four exposed groups and a discard win')
+    expect(screen.getByTestId('strategic-best-move')).toHaveTextContent('other pattern')
     view.rerender(<StrategicScoring analysis={focused} />)
     const card = screen.getByTestId('scoring-plan')
     expect(within(card).getByText('Qualifies via another pattern')).toBeInTheDocument()
