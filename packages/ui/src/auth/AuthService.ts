@@ -4,10 +4,10 @@ export interface AuthService {
   readonly configured: boolean
   readonly configurationMessage?: string
   getCurrentUser(): Promise<AuthUser | null>
-  signUp(email: string, password: string, displayName?: string): Promise<AuthResult>
-  signIn(email: string, password: string): Promise<AuthUser>
+  signUp(email: string, password: string, displayName?: string, captchaToken?: string): Promise<AuthResult>
+  signIn(email: string, password: string, captchaToken?: string): Promise<AuthUser>
   signOut(): Promise<void>
-  resetPassword(email: string): Promise<void>
+  resetPassword(email: string, captchaToken?: string): Promise<void>
   updatePassword(password: string): Promise<void>
   updateAccount(updates: AuthAccountUpdates): Promise<AuthUser>
   subscribe(handler: AuthChangeHandler): () => void

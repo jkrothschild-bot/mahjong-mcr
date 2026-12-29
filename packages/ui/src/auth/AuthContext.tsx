@@ -10,10 +10,10 @@ export interface AuthContextValue {
   configured: boolean
   configurationMessage?: string
   passwordRecovery: boolean
-  signUp(email: string, password: string, displayName?: string): Promise<AuthResult>
-  signIn(email: string, password: string): Promise<void>
+  signUp(email: string, password: string, displayName?: string, captchaToken?: string): Promise<AuthResult>
+  signIn(email: string, password: string, captchaToken?: string): Promise<void>
   signOut(): Promise<void>
-  resetPassword(email: string): Promise<void>
+  resetPassword(email: string, captchaToken?: string): Promise<void>
   updatePassword(password: string): Promise<void>
   updateAccount(updates: AuthAccountUpdates): Promise<AuthUser>
 }
@@ -25,10 +25,10 @@ const AuthContext = createContext<AuthContextValue>({
   configured: false,
   configurationMessage: defaultService.configurationMessage,
   passwordRecovery: false,
-  async signUp(email, password, displayName) { return defaultService.signUp(email, password, displayName) },
-  async signIn(email, password) { await defaultService.signIn(email, password) },
+  async signUp(email, password, displayName, captchaToken) { return defaultService.signUp(email, password, displayName, captchaToken) },
+  async signIn(email, password, captchaToken) { await defaultService.signIn(email, password, captchaToken) },
   async signOut() { await defaultService.signOut() },
-  async resetPassword(email) { await defaultService.resetPassword(email) },
+  async resetPassword(email, captchaToken) { await defaultService.resetPassword(email, captchaToken) },
   async updatePassword(password) { await defaultService.updatePassword(password) },
   async updateAccount(updates) { return defaultService.updateAccount(updates) },
 })
@@ -45,10 +45,10 @@ export function AuthProvider({ children, service = defaultService }: { children:
     return () => { active = false; unsubscribe() }
   }, [service])
 
-  const signUp = useCallback(async (email: string, password: string, displayName?: string) => { const result = await service.signUp(email, password, displayName); if (result.user) setUser(result.user); return result }, [service])
-  const signIn = useCallback(async (email: string, password: string) => { setUser(await service.signIn(email, password)) }, [service])
+  const signUp = useCallback(async (email: string, password: string, displayName?: string, captchaToken?: string) => { const result = await service.signUp(email, password, displayName, captchaToken); if (result.user) setUser(result.user); return result }, [service])
+  const signIn = useCallback(async (email: string, password: string, captchaToken?: string) => { setUser(await service.signIn(email, password, captchaToken)) }, [service])
   const signOut = useCallback(async () => { await service.signOut(); setUser(null) }, [service])
-  const resetPassword = useCallback((email: string) => service.resetPassword(email), [service])
+  const resetPassword = useCallback((email: string, captchaToken?: string) => service.resetPassword(email, captchaToken), [service])
   const updatePassword = useCallback(async (password: string) => { await service.updatePassword(password); setPasswordRecovery(false) }, [service])
   const updateAccount = useCallback(async (updates: AuthAccountUpdates) => { const next = await service.updateAccount(updates); setUser(next); return next }, [service])
 

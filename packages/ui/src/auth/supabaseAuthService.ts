@@ -1,7 +1,7 @@
 import type { SupabaseClient, User, UserAttributes } from '@supabase/supabase-js'
 import type { AuthService } from './AuthService.js'
 import { UnavailableAuthService } from './AuthService.js'
-import { SignUpError, type AuthAccountUpdates, type AuthResult, type AuthUser, type SignUpErrorType } from './authTypes.js'
+import { SecurityCheckError, SignUpError, type AuthAccountUpdates, type AuthResult, type AuthUser, type SignUpErrorType } from './authTypes.js'
 import { getSupabaseClient } from './supabaseClient.js'
 
 // Keyed by Supabase's stable error.code; its message text can change.
@@ -14,6 +14,8 @@ const SIGN_UP_ERROR_TYPES = new Map<string | undefined, SignUpErrorType>([
   ['email_address_invalid', 'invalidEmail'],
   ['email_address_not_authorized', 'emailNotAuthorized'],
 ])
+
+const isSecurityCheckFailure = (error: { code?: string }) => error.code === 'captcha_failed'
 
 function mapUser(user: User): AuthUser {
   const displayName = typeof user.user_metadata.display_name === 'string' ? user.user_metadata.display_name : undefined
@@ -42,12 +44,13 @@ export class SupabaseAuthService implements AuthService {
     return data.session?.user ? mapUser(data.session.user) : null
   }
 
-  async signUp(email: string, password: string, displayName?: string): Promise<AuthResult> {
+  async signUp(email: string, password: string, displayName?: string, captchaToken?: string): Promise<AuthResult> {
     const emailRedirectTo = new URL(`${import.meta.env.BASE_URL}account`, window.location.origin).toString()
-    const { data, error } = await this.client.auth.signUp({ email, password, options: { emailRedirectTo, data: displayName ? { display_name: displayName } : undefined } })
+    const { data, error } = await this.client.auth.signUp({ email, password, options: { emailRedirectTo, captchaToken, data: displayName ? { display_name: displayName } : undefined } })
     if (error) {
       // The code only: the message can contain the email address.
       if (import.meta.env.DEV) console.warn('Sign-up failed:', error.code ?? 'no error code')
+      if (isSecurityCheckFailure(error)) throw new SecurityCheckError()
       const type = SIGN_UP_ERROR_TYPES.get(error.code)
       throw type ? new SignUpError(type) : error
     }
@@ -57,17 +60,17 @@ export class SupabaseAuthService implements AuthService {
     return { user: data.session?.user ? mapUser(data.session.user) : null, requiresEmailVerification: data.session === null }
   }
 
-  async signIn(email: string, password: string): Promise<AuthUser> {
-    const { data, error } = await this.client.auth.signInWithPassword({ email, password })
-    if (error) throw error
+  async signIn(email: string, password: string, captchaToken?: string): Promise<AuthUser> {
+    const { data, error } = await this.client.auth.signInWithPassword({ email, password, options: { captchaToken } })
+    if (error) throw isSecurityCheckFailure(error) ? new SecurityCheckError() : error
     return mapUser(data.user)
   }
 
   async signOut(): Promise<void> { const { error } = await this.client.auth.signOut(); if (error) throw error }
-  async resetPassword(email: string): Promise<void> {
+  async resetPassword(email: string, captchaToken?: string): Promise<void> {
     const redirectTo = new URL(`${import.meta.env.BASE_URL}account?reset=1`, window.location.origin).toString()
-    const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo })
-    if (error) throw error
+    const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo, captchaToken })
+    if (error) throw isSecurityCheckFailure(error) ? new SecurityCheckError() : error
   }
   async updatePassword(password: string): Promise<void> { const { error } = await this.client.auth.updateUser({ password }); if (error) throw error; this.recovery = null }
   async updateAccount(updates: AuthAccountUpdates): Promise<AuthUser> {

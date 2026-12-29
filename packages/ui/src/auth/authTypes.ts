@@ -20,6 +20,11 @@ export type AuthChangeHandler = (user: AuthUser | null, event?: string) => void
 // and the page's generic message.
 export type SignUpErrorType = 'accountExists' | 'weakPassword' | 'rateLimited' | 'invalidEmail' | 'emailNotAuthorized'
 
+// Supabase refused the request because the Turnstile check was missing or failed.
+export class SecurityCheckError extends Error {
+  constructor() { super('Security check failed'); this.name = 'SecurityCheckError' }
+}
+
 export class SignUpError extends Error {
   readonly type: SignUpErrorType
   constructor(type: SignUpErrorType) { super(type); this.name = 'SignUpError'; this.type = type }
