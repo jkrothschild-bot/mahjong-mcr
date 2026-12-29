@@ -1,0 +1,7 @@
+# Cloudflare Pages applies these to every page and file. GitHub Pages ignores
+# this file. challenges.cloudflare.com is the Turnstile check on the account
+# forms. If the Supabase project changes, change its address here too, or
+# accounts and cloud saves stop working.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'none'; connect-src 'self' https://lhstzijvctnbmquxukeq.supabase.co; worker-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
