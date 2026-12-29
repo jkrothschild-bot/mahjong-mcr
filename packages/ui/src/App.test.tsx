@@ -70,7 +70,7 @@ describe('App', () => {
 
   it('does not expose full-board preview to an ordinary authenticated user', async () => {
     renderAppForRole('user')
-    await waitFor(() => expect(screen.getByText('MCR Mahjong Mentor')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('My Mahjong Guide')).toBeInTheDocument())
     expect(screen.queryByRole('button', { name: /full board/i })).not.toBeInTheDocument()
   })
 
@@ -157,7 +157,7 @@ describe('App', () => {
   it('renders the header and all four seats', () => {
     render(<App matchSeed={42} />)
 
-    expect(screen.getByText('MCR Mahjong Mentor')).toBeInTheDocument()
+    expect(screen.getByText('My Mahjong Guide')).toBeInTheDocument()
     expect(screen.getByText('Learn while you play')).toBeInTheDocument()
     expect(screen.getByTestId('game-stage')).toBeInTheDocument()
     for (const seat of [0, 1, 2, 3]) {

@@ -1,6 +1,6 @@
-# MCR Mahjong Mentor UI
+# My Mahjong Guide UI
 
-React/Vite product shell and game UI for MCR Mahjong Mentor.
+React/Vite product shell and game UI for My Mahjong Guide.
 
 ## Local development
 

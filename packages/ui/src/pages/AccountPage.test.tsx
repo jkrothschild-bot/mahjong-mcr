@@ -73,7 +73,7 @@ describe('AccountPage navigation', () => {
 
   it('keeps the branded title as an additional Home shortcut', async () => {
     renderAccount()
-    fireEvent.click(await screen.findByRole('link', { name: 'MCR Mahjong Mentor home' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'My Mahjong Guide home' }))
     expect(screen.getByRole('heading', { name: 'Landing destination' })).toBeInTheDocument()
   })
 
