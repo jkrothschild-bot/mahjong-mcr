@@ -8,7 +8,7 @@ export function AppHeader() {
   const navigate = useNavigate()
   const logout = async () => { navigate('/'); await auth.signOut() }
   return (
-    <header className="border-b border-emerald-950/10 bg-[#fbfaf5]/95 backdrop-blur">
+    <header className="relative z-40 border-b border-emerald-950/10 bg-[#fbfaf5]/95 backdrop-blur">
       <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <Link to="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-950/5"><HomeIcon />Home</Link>

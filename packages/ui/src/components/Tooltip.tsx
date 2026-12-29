@@ -10,6 +10,8 @@ interface TooltipChildProps {
 }
 
 export interface TooltipProps {
+  // For a trigger whose own menu is open, so the two never overlap.
+  hidden?: boolean
   content: string
   children: ReactElement<TooltipChildProps>
 }
@@ -27,7 +29,7 @@ function positionFor(element: HTMLElement): Position {
 // Portalled so the toolbar's deliberate overflow clipping/scrolling cannot
 // clip the explanation or make it participate in layout. Hover is additive;
 // focus uses the same tooltip without changing touch/click behaviour.
-export function Tooltip({ content, children }: TooltipProps) {
+export function Tooltip({ content, children, hidden = false }: TooltipProps) {
   const id = useId()
   const [position, setPosition] = useState<Position | null>(null)
   const hovered = useRef(false)
@@ -62,7 +64,7 @@ export function Tooltip({ content, children }: TooltipProps) {
     },
   })
 
-  return <>{child}{position && createPortal(
+  return <>{child}{position && !hidden && createPortal(
     <div
       id={id}
       role="tooltip"
