@@ -12,5 +12,6 @@ export type AnalyticsEventName =
   | 'registration_completed'
   | 'return_visit'
   | 'saved_game_resumed'
+  | 'time_spent'
 
 export type AnalyticsProperties = Record<string, string | number | boolean | null>

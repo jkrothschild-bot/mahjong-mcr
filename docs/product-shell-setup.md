@@ -137,6 +137,28 @@ Pages or GitHub.
 - Approve the privacy, terms and feedback wording and contact details.
 - Run a final interaction check on a physical iPad in both orientations.
 
+## Player report (administrators)
+
+`/admin/players`, linked from the account menu for administrators, lists the
+browsers in `analytics_events` and separates the administrator's own. Apply
+`supabase/migrations/202612300001_player_report.sql`, then
+`202612300002_player_report_country.sql`, then
+`202612300003_player_report_time.sql` before deploying it.
+
+- `analytics_events` stays unreadable to clients. The report uses database
+  functions that check `user_roles` themselves, so hiding the link is not the
+  protection.
+- A browser is the administrator's own if they ever signed in on it, opened the
+  report on it, or marked it with "This is me".
+- Each event records a two-letter country code, never the IP address. It comes
+  from Cloudflare's `cf-ipcountry` header, which Supabase passes on but does not
+  document. Events from before the update have no country.
+- Time counts only while the page is visible and the player has clicked, typed
+  or scrolled in the last three minutes. Closing the page can lose up to about
+  30 seconds. `/game` counts as playing; every page counts towards site time.
+- Events are not sent from localhost or home-network addresses, so development
+  and Playwright runs do not appear as players.
+
 ## Analytics and privacy
 
 Analytics uses a random locally persisted visitor ID and no fingerprinting.

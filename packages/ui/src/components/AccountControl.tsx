@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { AuthUser } from '../auth/authTypes.js'
+import { useCurrentUserRole } from '../auth/CurrentUserRoleContext.js'
 import { AccountIcon } from './AccountIcon.js'
 import { Tooltip } from './Tooltip.js'
 
@@ -24,6 +25,7 @@ export function AccountControl({ user, onSignOut, tone = 'light' }: AccountContr
   const triggerRef = useRef<HTMLButtonElement>(null)
   const accountLinkRef = useRef<HTMLAnchorElement>(null)
   const name = accountDisplayName(user)
+  const { isAdmin } = useCurrentUserRole()
 
   useEffect(() => {
     if (!open) return
@@ -70,6 +72,7 @@ export function AccountControl({ user, onSignOut, tone = 'light' }: AccountContr
         <p className={`mt-0.5 break-all text-xs ${dark ? 'text-neutral-400' : 'text-stone-500'}`}>{user.email}</p>
       </div>
       <Link ref={accountLinkRef} role="menuitem" to="/account" onClick={() => setOpen(false)} className={`mt-1 flex min-h-11 items-center rounded-lg px-3 text-sm font-medium ${dark ? 'hover:bg-neutral-800' : 'hover:bg-stone-100'}`}>Account</Link>
+      {isAdmin && <Link role="menuitem" to="/admin/players" onClick={() => setOpen(false)} className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-medium ${dark ? 'hover:bg-neutral-800' : 'hover:bg-stone-100'}`}>Player report</Link>}
       <button type="button" role="menuitem" disabled={signingOut} onClick={() => void signOut()} className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-medium disabled:opacity-60 ${dark ? 'hover:bg-neutral-800' : 'hover:bg-stone-100'}`}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
     </div>}
   </div>
