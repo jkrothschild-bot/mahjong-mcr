@@ -11,7 +11,7 @@ import { PlayerReportPage } from './PlayerReportPage.js'
 
 const player = (visitorId: string, changes: Partial<PlayerRow> = {}): PlayerRow => ({
   visitorId, firstSeen: '2026-12-29T01:00:00Z', lastSeen: '2026-12-30T01:00:00Z', firstPlayed: '2026-12-30T00:00:00Z',
-  visits: 1, gamesStarted: 1, handsFinished: 2, hintsOpened: 0, country: null, hasAccount: false, own: null, ...changes,
+  visits: 1, gamesStarted: 1, handsFinished: 2, hintsOpened: 0, country: null, siteSeconds: null, playSeconds: null, hasAccount: false, own: null, ...changes,
 })
 
 function setup(visitors: PlayerRow[], { role = 'admin' as AppRole, signedIn = true, seenAt = '2026-12-29T12:00:00Z' as string | null } = {}) {
@@ -46,6 +46,13 @@ describe('PlayerReportPage', () => {
     setup([player('canada00-1', { country: 'CA' }), player('nowhere0-1')])
     expect(await screen.findByText(/Canada/)).toBeInTheDocument()
     expect(screen.getByText(/Country unknown/)).toBeInTheDocument()
+  })
+
+  it('shows time playing and on the site', async () => {
+    setup([player('longplay-1', { siteSeconds: 4500, playSeconds: 3720 }), player('looker00-1', { firstPlayed: null, siteSeconds: 20 }), player('before00-1')])
+    expect(await screen.findByText('1 h 2 min playing, 1 h 15 min on the site in total')).toBeInTheDocument()
+    expect(screen.getByText('under 1 min on the site')).toBeInTheDocument()
+    expect(screen.getByText('Time not recorded')).toBeInTheDocument()
   })
 
   it('claims the current browser before loading the report', async () => {

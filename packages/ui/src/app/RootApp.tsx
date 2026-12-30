@@ -12,6 +12,7 @@ import { AuthRedirects } from '../auth/AuthRedirects.js'
 import { CurrentUserRoleProvider } from '../auth/CurrentUserRoleContext.js'
 import { GuestSaveMigration } from '../components/GuestSaveMigration.js'
 import { AnalyticsProvider } from '../analytics/AnalyticsContext.js'
+import { TimeSpentTracker } from '../analytics/TimeSpentTracker.js'
 import { soundEffectsPlayer, type SoundEffectsPlayer } from '../audio/soundEffects.js'
 import { storedSoundEffectsEnabled } from '../settings/useSettings.js'
 import { LearningProgressProvider } from '../learning/LearningProgressContext.js'
@@ -20,7 +21,7 @@ const GamePage = lazy(async () => ({ default: (await import('../pages/GamePage.j
 const PlayerReportPage = lazy(async () => ({ default: (await import('../pages/PlayerReportPage.js')).PlayerReportPage }))
 
 export function RootApp() {
-  return <SoundUnlockBoundary><BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><LearningProgressProvider><CurrentUserRoleProvider><AnalyticsProvider><GuestSaveMigration /><AppRoutes /><AuthRedirects /></AnalyticsProvider></CurrentUserRoleProvider></LearningProgressProvider></AuthProvider></BrowserRouter></SoundUnlockBoundary>
+  return <SoundUnlockBoundary><BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><LearningProgressProvider><CurrentUserRoleProvider><AnalyticsProvider><TimeSpentTracker /><GuestSaveMigration /><AppRoutes /><AuthRedirects /></AnalyticsProvider></CurrentUserRoleProvider></LearningProgressProvider></AuthProvider></BrowserRouter></SoundUnlockBoundary>
 }
 
 export function SoundUnlockBoundary({ children, player = soundEffectsPlayer }: { children: ReactNode; player?: SoundEffectsPlayer }) {

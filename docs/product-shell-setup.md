@@ -141,8 +141,9 @@ Pages or GitHub.
 
 `/admin/players`, linked from the account menu for administrators, lists the
 browsers in `analytics_events` and separates the administrator's own. Apply
-`supabase/migrations/202612300001_player_report.sql` and then
-`202612300002_player_report_country.sql` before deploying it.
+`supabase/migrations/202612300001_player_report.sql`, then
+`202612300002_player_report_country.sql`, then
+`202612300003_player_report_time.sql` before deploying it.
 
 - `analytics_events` stays unreadable to clients. The report uses database
   functions that check `user_roles` themselves, so hiding the link is not the
@@ -152,6 +153,9 @@ browsers in `analytics_events` and separates the administrator's own. Apply
 - Each event records a two-letter country code, never the IP address. It comes
   from Cloudflare's `cf-ipcountry` header, which Supabase passes on but does not
   document. Events from before the update have no country.
+- Time counts only while the page is visible and the player has clicked, typed
+  or scrolled in the last three minutes. Closing the page can lose up to about
+  30 seconds. `/game` counts as playing; every page counts towards site time.
 - Events are not sent from localhost or home-network addresses, so development
   and Playwright runs do not appear as players.
 

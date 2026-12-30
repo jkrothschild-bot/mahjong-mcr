@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { Navigate } from 'react-router-dom'
 import { getVisitorId } from '../analytics/analyticsIdentity.js'
-import { countryName, isNewPlayer, playerReportService, type PlayerReport, type PlayerReportService, type PlayerRow } from '../analytics/playerReport.js'
+import { countryName, isNewPlayer, playerReportService, timeSpent, type PlayerReport, type PlayerReportService, type PlayerRow } from '../analytics/playerReport.js'
 import { useCurrentUserRole } from '../auth/CurrentUserRoleContext.js'
 import { AppHeader } from '../components/AppHeader.js'
 import { SiteFooter } from '../components/SiteFooter.js'
@@ -106,6 +106,7 @@ function VisitorRow({ visitor, fresh, thisBrowser, busy, onSetOwn }: { visitor: 
   return <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
     <div className="min-w-0">
       <p className="font-semibold">{name}<span className="font-normal text-stone-700"> · {countryName(visitor.country)}</span>{fresh && <span className="ml-2 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-emerald-950">New</span>}</p>
+      <p className="mt-1 text-sm font-semibold text-emerald-900">{timeSpent(visitor)}</p>
       <p className="mt-1 text-sm text-stone-700">{plural(visitor.gamesStarted, 'game')} started · {plural(visitor.handsFinished, 'hand')} finished · {plural(visitor.hintsOpened, 'hint')} opened · {plural(visitor.visits, 'visit')}</p>
       <p className="mt-1 text-sm text-stone-600">First seen {TIME.format(new Date(visitor.firstSeen))} · Last active {TIME.format(new Date(visitor.lastSeen))}</p>
     </div>
